@@ -184,7 +184,7 @@ const AMOSTRAS={"g":[[6615,114660,"go",40.142],[122598,114660,"go",44.17],[23858
 /* ===== 1. SIMULAÇÃO: músicas, notas e regras. Não usa a tela. ===== */
 /* Dois jogos saem deste arquivo: Rock de Garagem e o gospel. build.py troca os textos marcados com chaves duplas */
 const GOSPEL=0;
-const TX=GOSPEL?{cod:'LOU1.',cheio:'Louvor perfeito!',bom:'Que louvor lindo!',fim:'Fim do louvor',perdeu:'Vamos de novo?',perdeu2:'A banda saiu do tempo e a igreja parou de cantar.',liga:'Aleluia!',ligar:'toque em Aleluia e os pontos dobram',abas:['Rock','Soul'],logo0:'Cruz'}
+const TX=GOSPEL?{cod:'LOU1.',cheio:'Louvor perfeito!',bom:'Que louvor lindo!',fim:'Fim do louvor',perdeu:'Vamos de novo?',perdeu2:'A banda saiu do tempo e a igreja parou de cantar.',liga:'Aleluia!',ligar:'toque em Aleluia e os pontos dobram',abas:['Nível 1 e 2','Nível 3','Nível 4 e 5'],logo0:'Cruz'}
  :{cod:'RNL1.',cheio:'Show perfeito!',bom:'A garagem tremeu!',fim:'Fim do show',perdeu:'Acabou a luz!',perdeu2:'A galera desanimou e desligaram o som.',liga:'Ligou no 220!',ligar:'ligue no 220 e os pontos dobram',abas:['Originais','Clássicas','Cantigas'],logo0:'RG'};
 /* chaves do progresso: nunca mudar. A do Rock de Garagem é do tempo em que ele se chamava Rock na Laje */
 const VERSAO=1, CHAVE='rock-na-laje-1';
@@ -217,7 +217,7 @@ const FAM=[[SOLO_MAI,
  ['14:4 12:2 11:2 9:4','11:2 12:2 14:4 11:4','10:4 12:4 14:2 15:2','14:8 10:4','9:2 11:2 14:4 16:4','15:4 13:2 11:2 13:4','14:2 12:2 11:2 9:2 8:2 9:2','7:12'],
  ['7:2 9:2 11:4 14:4','16:4 14:2 12:2 11:4','12:2 14:2 15:4 12:4','10:4 12:2 10:2 12:4','14:6 12:2 11:2 9:2','11:4 13:4 15:4','16:2 14:2 12:2 11:2 9:4','7:12']]];
 /* Músicas curtas tocam o miolo duas vezes */
-function ordemLonga(m){const o=m.ordem.split(' ');let a=0;while(o[a]==='I')a++;const b=o[o.length-1]==='F'?o.length-1:o.length,corpo=o.slice(a,b),cs=(m.cp||16)*60/m.bpm/(m.sub||4),dc=corpo.reduce((x,s)=>x+m[s.replace('+','')].ch.length,0)*cs;
+function ordemLonga(m){const o=m.ordem.split(' ');let a=0;while(o[a]==='I')a++;const b=o[o.length-1]==='F'?o.length-1:o.length,corpo=o.slice(a,b),cs=(m.cp||16)*60/m.bpm/(m.sub||4),dc=corpo.reduce((x,s)=>x+m[s.replace(/[+*]/,'')].ch.length,0)*cs;
  return dc<=78?[...o.slice(0,a),...corpo,...corpo,...o.slice(b)]:o}
 const nomeI=(im,ii)=>INST[ii];
 const INST=['Guitarra','Baixo','Bateria'],SUF=['','b','d'],chave=(im,id,ii)=>MUS[im].id+id+SUF[ii|0];
@@ -362,43 +362,43 @@ const MUS=[
  V:{ch:[0,3,0,4,0,3,4,0],bat:'a',base:'P',solo:['11:6 11:2 12:2 11:2 9:2 7:2','7:8 5:4 r:4','4:6 7:2 9:2 7:2 11:2 9:2','8:12 r:4','11:6 11:2 12:2 11:2 9:2 7:2','7:8 5:4 r:4','4:6 7:2 9:2 8:2 7:2 6:2','7:12 r:4']},
  R:{ch:[4,0,3,4,0,3,4,0],bat:'b',base:'S',solo:['8:6 7#:2 8:2 9:2 10:2 8:2','9:8 11:4 r:4','12:6 12:2 11:2 9:2 10:2 9:2','8:12 r:4','11:6 11:2 12:2 11:2 9:2 7:2','7:8 5:4 r:4','4:6 7:2 9:2 8:2 7:2 6:2','7:12 r:4']},
  S:{ch:[0,0,3,3,4,4,0,4],bat:'d',base:'C',solo:SOLO_MAI},
- F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},/* soul:1 troca o peso pelo groove: guitarra com pouca distorção, acordes de sétima, baixo caminhando, bateria leve e improviso. cp: passos por compasso. sub: passos por tempo (3 = balanço, 4 = reto) */
-{id:'graca',tipo:3,soul:1,cp:12,sub:4,nome:'Sublime Graça',estilo:'Hino tradicional · soul',bpm:96,tom:43,esc:MAI,pede:0,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:1,
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},/* cp: passos por compasso. sub: passos por tempo (3 = balanço, 4 = reto) */
+{id:'graca',tipo:3,cp:12,sub:4,nome:'Sublime Graça',estilo:'Hino tradicional · soul',bpm:96,tom:43,esc:MAI,pede:0,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:1,
  ordem:'I A S A+ F',
  S:{ch:[0,0,3,3,0,4,0,4],bat:'w',base:'W',solo:SOLO_34},
 I:{ch:[0,3,0,4],bat:'w',base:'W',solo:['0p:8 2:4','3p:8 4:4','0p:8 2:4','4p:8 4:4']},
  A:{ch:[0,0,3,0,0,0,4,4,0,0,3,0,0,4,0,0],bat:'w',base:'W',solo:['7:8 9:2 7:2','9:8 8:4','7:8 5:4','4:8 4:4','7:8 9:2 7:2','9:8 8:2 9:2','11:12','11:8 9:4','11:6 9:2 11:2 9:2','7:8 4:4','5:6 7:2 7:2 5:2','4:8 4:4','7:8 9:2 7:2','9:8 8:4','7:12','r:8 4:4']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
-{id:'noite',tipo:3,soul:1,cp:12,sub:4,nome:'Noite Feliz',estilo:'Hino de Natal · soul',bpm:126,tom:37,esc:MAI,pede:0,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:1,
+{id:'noite',tipo:3,cp:12,sub:4,nome:'Noite Feliz',estilo:'Hino de Natal · soul',bpm:126,tom:37,esc:MAI,pede:0,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:1,
  ordem:'A S A+ F',
  S:{ch:[0,0,3,3,0,4,0,4],bat:'w',base:'W',solo:SOLO_34},
 
  A:{ch:[0,0,0,0,4,4,0,0,3,3,0,0,3,3,0,0,4,4,0,0,0,4,0,0],bat:'w',base:'W',solo:['11:6 12:2 11:4','9:12','11:6 12:2 11:4','9:12','15:8 15:4','13:12','14:8 14:4','11:12','12:8 12:4','14:6 13:2 12:4','11:6 12:2 11:4','9:12','12:8 12:4','14:6 13:2 12:4','11:6 12:2 11:4','9:12','15:8 15:4','17:6 15:2 13:4','14:12','16:12','14:6 11:2 9:4','11:6 10:2 8:4','7:12','r:12']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
-{id:'pertoS',tipo:3,soul:1,cp:12,sub:6,nome:'Mais Perto, Meu Deus, de Ti',estilo:'Harpa Cristã 187 · soul',bpm:58,tom:42,esc:MAI,pede:1,cena:1,amp:{solo:[5,2,4600]},harm:'',nivel:2,
+{id:'pertoS',tipo:3,cp:12,sub:6,nome:'Mais Perto, Meu Deus, de Ti',estilo:'Harpa Cristã 187 · soul',bpm:58,tom:42,esc:MAI,pede:1,cena:1,amp:{solo:[5,2,4600]},harm:'',nivel:2,
  ordem:'V R V R F',
  V:{ch:[0,3,0,4,0,3,4,0],bat:'y',base:'Z',solo:['9:6 8:4 7:2','7:4 5:2 5:4 r:2','4:6 7:4 9:2','8:10 r:2','9:6 8:4 7:2','7:4 5:2 5:4 r:2','4:4 7:2 6:4 8:2','7:10 r:2']},
  R:{ch:[0,0,0,4,0,3,4,0],bat:'y',base:'Z',solo:['11:6 12:4 11:2','11:4 9:2 11:4 r:2','11:6 12:4 11:2','11:4 9:2 8:6','9:6 8:4 7:2','7:4 5:2 5:4 r:2','4:4 7:2 6:4 8:2','7:10 r:2']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
-{id:'amigoS',tipo:3,soul:1,cp:12,sub:3,nome:'O Bondoso Amigo',estilo:'Harpa Cristã 200 · soul',bpm:88,tom:44,esc:MAI,pede:4,cena:0,amp:{solo:[5,2,4600]},harm:'',nivel:2,
+{id:'amigoS',tipo:3,cp:12,sub:3,nome:'O Bondoso Amigo',estilo:'Harpa Cristã 200 · soul',bpm:88,tom:44,esc:MAI,pede:4,cena:0,amp:{solo:[5,2,4600]},harm:'',nivel:2,
  ordem:'I V R S V R F',
 S:{ch:[0,0,3,3,0,4,0,4],bat:'s',base:'T',solo:SOLO_12},
 I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  V:{ch:[0,3,0,4,0,3,4,0],bat:'s',base:'T',solo:['11:5 11:1 12:2 11:1 9:2 7:1','7:6 5:3 r:3','4:5 7:1 9:2 7:1 11:2 9:1','8:9 r:3','11:5 11:1 12:2 11:1 9:2 7:1','7:6 5:3 r:3','4:5 7:1 9:2 8:1 7:2 6:1','7:9 r:3']},
  R:{ch:[4,0,3,4,0,3,4,0],bat:'o',base:'T',solo:['8:5 7#:1 8:2 9:1 10:2 8:1','9:6 11:3 r:3','12:5 12:1 11:2 9:1 10:2 9:1','8:9 r:3','11:5 11:1 12:2 11:1 9:2 7:1','7:6 5:3 r:3','4:5 7:1 9:2 8:1 7:2 6:1','7:9 r:3']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
-{id:'vencendoS',tipo:3,soul:1,cp:12,sub:3,nome:'Vencendo Vem Jesus',estilo:'Harpa Cristã 525 · soul',bpm:100,tom:38,esc:MAI,pede:8,cena:4,amp:{solo:[5,2,4600]},harm:'',nivel:3,
+{id:'vencendoS',tipo:3,cp:12,sub:3,nome:'Vencendo Vem Jesus',estilo:'Harpa Cristã 525 · soul',bpm:100,tom:38,esc:MAI,pede:8,cena:4,amp:{solo:[5,2,4600]},harm:'',nivel:3,
  ordem:'I V R S V R F',
 S:{ch:[0,0,3,3,0,4,0,4],bat:'s',base:'T',solo:SOLO_12},
 I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  V:{ch:[0,0,3,0,0,0,4,0],bat:'s',base:'T',solo:['11:2 11:1 11:2 10:1 9:2 11:1 14:2 15:1','16:2 16:1 16:2 15:1 14:3 14:2 13:1','12:2 12:1 12:2 13:1 14:2 13:1 14:2 12:1','11:2 12:1 11:2 9:1 11:3 11:2 11:1','11:2 11:1 11:2 10:1 9:2 11:1 14:2 15:1','16:2 16:1 16:2 15:1 14:3 14:3','15:3 15:3 14:3 13:3','14:12']},
  R:{ch:[0,0,3,0,0,0,4,0],bat:'o',base:'T',solo:['11:5 10:1 9:2 11:1 14:2 15:1','16:6 14:6','12:5 13:1 14:2 13:1 14:2 12:1','11:6 9:6','11:5 10:1 9:2 11:1 14:2 15:1','16:6 14:3 14:3','15:3 15:3 14:3 13:3','14:9 11:2 11:1']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},/* hinos lidos da partitura da Harpa Cristã em si bemol que o Leandro enviou. Compasso 6/8: cp 12, sub 6 */
-{id:'chuvas',tipo:3,soul:1,cp:12,sub:6,nome:'Chuvas de Graça',estilo:'Harpa Cristã 1 · soul',bpm:60,tom:39,esc:MAI,pede:0,cena:1,amp:{solo:[5,2,4600]},harm:'',nivel:1,
+{id:'chuvas',tipo:3,cp:12,sub:6,nome:'Chuvas de Graça',estilo:'Harpa Cristã 1 · soul',bpm:60,tom:39,esc:MAI,pede:0,cena:1,amp:{solo:[5,2,4600]},harm:'',nivel:1,
  ordem:'A A F',
  A:{ch:[0,0,4,0,3,0,1,4,0,0,0,4,0,0,4,0],bat:'y',base:'Z',solo:['11:2 11:2 11:2 12:2 12:2 13:2','14:6 11:6','13:2 13:2 13:2 13:2 14:2 15:2','14:12','12:2 12:2 12:2 14:2 13:2 12:2','11:6 13:6','14:2 14:2 14:2 14:2 13:2 14:2','15:12','16:6 16:2 15#:2 16:2','14:6 11:6','16:2 15:2 14:2 14:2 13:2 14:2','15:12','16:2 16:2 16:2 15:2 14:2 12:2','11:6 14:6','13:2 13:2 13:2 13:2 14:2 15:2','14:12']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
-{id:'cruz',tipo:3,soul:1,cp:12,sub:6,nome:'A Mensagem da Cruz',estilo:'Harpa Cristã 291 · soul',bpm:58,tom:41,esc:MAI,pede:2,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:2,
+{id:'cruz',tipo:3,cp:12,sub:6,nome:'A Mensagem da Cruz',estilo:'Harpa Cristã 291 · soul',bpm:58,tom:41,esc:MAI,pede:2,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:2,
  ordem:'A A F',
  A:{ch:[0,0,3,4,0,0,3,4,0,4,0,3,0,0,3,4,0],bat:'y',base:'Z',solo:['r:10 9:1 10:1','11:3 10#:1 12:2 11:4 11:1 11:1','12:3 11#:1 13:2 12:4 12:1 12:1','13:3 12:1 11:2 10:2 9:2 10:2','9:10 9:1 10:1','11:3 10#:1 12:2 11:4 11:1 11:1','12:3 11#:1 13:2 12:4 12:1 12:1','13:3 12:1 11:2 17:2 16:2 15:2','14:10 13:1 14:1','15:3 15:1 15:2 15:2 14:2 13:2','14:10 14:1 13:1','12:3 12:1 12:2 14:2 13:2 12:2','11:10 11:1 14:1','16:3 16:1 16:2 16:2 17:2 16:2','12:10 17:1 17:1','16:3 15:1 14:2 11:2 13:2 15:2','14:12']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
@@ -415,7 +415,7 @@ I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
 {id:'castelo',tipo:3,nome:'Castelo Forte',estilo:'Harpa Cristã 581 · metal',bpm:132,tom:36,esc:MAI,pede:10,cena:2,amp:{solo:[24,4,5000]},harm:'A',nivel:2,
  ordem:'A A+ F',
  A:{ch:[0,0,0,4,0,0,0,4,0,4,4,4,0,3,4,3,0,4,0],bat:'a',base:'P',batUp:'e',baseUp:'C',solo:['r:12 14:4','14:4 14:4 11:4 13:4','14:2 13:2 12:4 11:4 14:4','13:4 12:4 11:4 12:4','10:2 9:2 8:4 7:4 14:4','14:4 14:4 11:4 13:4','14:2 13:2 12:4 11:4 14:4','13:4 12:4 11:4 12:4','10:2 9:2 8:4 7:4 7:4','11:4 12:4 11:4 10#:4','11:12 7:4','11:4 11:4 12:4 13:4','14:12 13:4','14:4 13:4 12:4 12:4','11:12 12:4','12:4 11:4 12:4 10:4','9:12 14:4','13:4 12:4 11:4 12:4','10:2 9:2 8:4 7:8']},
- F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},{id:'fala',tipo:3,soul:1,cp:12,sub:6,nome:'Fala, Jesus Querido',estilo:'Harpa Cristã 151 · soul',bpm:56,tom:40,esc:MAI,pede:3,cena:0,amp:{solo:[5,2,4600]},harm:'',nivel:1,
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},{id:'fala',tipo:3,cp:12,sub:6,nome:'Fala, Jesus Querido',estilo:'Harpa Cristã 151 · soul',bpm:56,tom:40,esc:MAI,pede:3,cena:0,amp:{solo:[5,2,4600]},harm:'',nivel:1,
  ordem:'V R F',
  V:{ch:[0,4,4,0,0,4,4,0,0,4,4,0,0,4,4,0],bat:'y',base:'Z',solo:['11:2 12:2 11:2 9:4 11:2','10:6 10:4 r:2','10:2 11:2 10:2 8:4 10:2','9:10 r:2','9:2 10:2 9:2 7:4 9:2','8:6 8:4 r:2','8:2 9:2 10:2 9:4 8:2','9:10 r:2','11:2 12:2 11:2 9:4 11:2','10:6 10:4 r:2','10:2 11:2 10:2 8:4 10:2','9:10 r:2','9:2 10:2 9:2 7:4 9:2','8:6 8:4 r:2','8:2 9:2 10:2 9:4 8:2','7:10 r:2']},
  R:{ch:[0,4,4,0,1,4,4,0,0,4,4,0,1,4,4,0],bat:'y',base:'Z',solo:['11:2 12:2 13:2 14:4 14:2','13:6 10:4 r:2','10:2 11:2 12:2 13:4 12:2','11:10 r:2','9:2 10:2 11:2 12:4 9:2','11:6 10:4 r:2','8:2 9:2 10:2 9:4 8:2','9:10 r:2','11:2 12:2 13:2 14:4 14:2','13:6 10:4 r:2','10:2 11:2 12:2 13:4 12:2','11:10 r:2','9:2 10:2 11:2 12:4 9:2','11:6 10:4 r:2','8:2 9:2 10:2 9:4 8:2','7:10 r:2']},
@@ -425,7 +425,7 @@ I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  V:{ch:[0,0,0,4,3,0,4,0],bat:'a',base:'P',solo:['9:4 9:4 9:4 8:2 7:2','9:2 7:2 7:2 5:2 4:4 7:2 8:2','9:2 11:2 11:2 12:2 11:4 9:4','8:12 8:2 9:2','10:4 10:4 10:4 9:2 8:2','9:2 9:2 9:2 9:2 9:4 8:2 7:2','8:2 8:2 8:2 8:2 7:4 6:4','7:12 9:2 9:2']},
  R:{ch:[4,0,0,4,0,3,0,0],bat:'b',base:'S',solo:['6:2 8:2 8:8 8:2 8:2','7:2 9:2 9:8 9:2 10:2','11:6 11:2 10:4 9:4','8:12 9:2 10:2','11:4 11:4 11:4 10:2 9:2','12:2 12:2 12:2 12:2 14:4 7:2 8:2','9:2 11:2 11:2 10:2 9:4 8:4','7:12 4:2 7:2']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
-{id:'valor',tipo:3,soul:1,cp:12,sub:6,nome:'De Valor em Valor',estilo:'Harpa Cristã 186 · soul',bpm:58,tom:38,esc:MAI,pede:9,cena:4,amp:{solo:[5,2,4600]},harm:'',nivel:2,
+{id:'valor',tipo:3,cp:12,sub:6,nome:'De Valor em Valor',estilo:'Harpa Cristã 186 · soul',bpm:58,tom:38,esc:MAI,pede:9,cena:4,amp:{solo:[5,2,4600]},harm:'',nivel:2,
  ordem:'A A F',
  A:{ch:[0,0,4,4,0,0,3,0,0,0,4,4,0,0,3,0,0],bat:'y',base:'Z',solo:['r:10 7:1 8:1','9:3 9:1 9:2 9:2 8:2 7:2','6:2 8:8 8:1 9:1','10:3 10:1 10:2 10:2 9:2 8:2','9:10 9:1 10:1','11:3 11:1 11:2 11:2 10:2 9:2','8:2 10:8 9:1 8:1','7:3 7:1 7:2 6:2 7:2 8:2','7:10 9:1 10:1','11:3 11:1 11:2 12:2 11:2 9:2','10:10 8:1 9:1','10:3 10:1 10:2 11:2 10:2 8:2','9:10 9:1 10:1','11:3 11:1 11:2 11:2 10:2 9:2','8:2 10:8 9:1 8:1','7:3 7:1 7:2 6:2 7:2 8:2','7:12']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
@@ -433,12 +433,12 @@ I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  ordem:'I V R V R F',I:{ch:[0,3,0,3],bat:'d',base:'P',uni:1,solo:['0p:4 0:2 2:2 4:4 2:2 0:2','3p:4 3:2 5:2 4p:8','0p:4 0:2 2:2 4:4 5:2 4:2','3p:4 4p:4 0p:4 4:4']},
  V:{ch:[0,4,4,0,0,3,0,0],bat:'d',base:'P',solo:['7:2 7:2 7:2 8:2 9:2 9:2 8:2 7:2','8:12 4:4','8:2 8:2 8:2 9:2 10:2 10:2 9:2 8:2','9:12 9:2 10:2','11:2 11:2 9:2 8:2 7:4 8:2 9:2','10:2 10:2 5:2 5:2 7:4 7:2 5:2','4:4 7:4 9:4 8:4','7:12 11:3 10:1']},
  R:{ch:[0,0,0,4,0,3,0,0],bat:'b',base:'S',solo:['9:12 11:3 9:1','7:12 7:3 8:1','9:2 9:2 9:2 9:2 11:2 9:2 8:2 7:2','8:12 9:3 10:1','11:4 9:3 8:1 7:4 8:2 9:2','10:3 10:1 5:4 7:4 7:2 5:2','4:4 7:4 9:4 8:4','7:12 4:4']},
- F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},{id:'neve',tipo:3,soul:1,cp:12,sub:3,nome:'Alvo Mais que a Neve',estilo:'Harpa Cristã 39 · soul',bpm:88,tom:41,esc:MAI,pede:15,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:2,
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},{id:'neve',tipo:3,cp:12,sub:3,nome:'Alvo Mais que a Neve',estilo:'Harpa Cristã 39 · soul',bpm:88,tom:41,esc:MAI,pede:15,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:2,
  ordem:'I V R F',
 I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  V:{ch:[0,0,4,4,0,0,4,0,3,0,3,4,0,0,4,0],bat:'s',base:'T',solo:['9:3 9:2 8#:1 9:3 9:2 10:1','11:6 11:3 11:2 9:1','8:3 8:3 9:3 10:2 9:1','8:9 r:3','9:3 9:2 8#:1 9:3 9:2 10:1','11:6 11:3 11:2 9:1','8:3 8:2 8:1 8:3 9:2 8:1','7:9 r:3','12:3 12:2 12:1 12:3 12:2 10:1','9:6 11:3 r:3','12:3 12:2 12:1 12:2 14:1 13:2 12:1','11:6 10:3 r:3','9:3 9:2 8#:1 9:3 9:2 10:1','11:6 11:3 9:2 9:1','8:3 8:2 8:1 8:3 9:2 8:1','7:9 r:3']},
  R:{ch:[0,4,3,0,0,3,0,0],bat:'o',base:'T',solo:['11:6 11:2 9:1 11:2 14:1','13:6 13:3 r:3','10:6 10:2 8:1 10:2 12:1','11:6 11:3 r:3','14:3 14:2 14:1 14:3 14:2 13:1','12:3 10:2 10:1 10:3 12:2 10:1','11:3 9:2 7:1 8:3 9:2 8:1','7:9 r:3']},
- F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},{id:'saudosa',tipo:3,soul:1,cp:12,sub:6,nome:'Saudosa Lembrança',estilo:'Harpa Cristã 2 · soul',bpm:56,tom:42,esc:MAI,pede:1,cena:0,amp:{solo:[5,2,4600]},harm:'',nivel:2,
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},{id:'saudosa',tipo:3,cp:12,sub:6,nome:'Saudosa Lembrança',estilo:'Harpa Cristã 2 · soul',bpm:56,tom:42,esc:MAI,pede:1,cena:0,amp:{solo:[5,2,4600]},harm:'',nivel:2,
  ordem:'V R F',
  V:{ch:[0,0,0,4,4,4,4,0,0,0,0,3,3,3,4,0],bat:'y',base:'Z',solo:['9:2 10:2 10#:2 11:2 12:3 11:1','14:6 11:6','9:2 8:2 7:2 12:2 12:2 11:2','10:10 r:2','8:2 9:2 10:2 11:2 12:3 11:1','15:6 13:6','11:2 13:2 12:2 11:2 11:2 10:2','9:10 r:2','9:2 10:2 10#:2 11:2 12:3 11:1','14:6 11:6','16:2 15:2 14:2 15:2 15:2 14:2','12:10 r:2','12:2 13:2 14:2 15:2 14:3 12:1','12:6 11:6','11:2 8:2 10:2 9:2 9:2 8:2','7:10 r:2']},
  R:{ch:[0,0,0,4,4,4,4,0,0,0,0,3,3,0,4,0],bat:'y',base:'Z',solo:['16:6 14:6','11:2 9:3 12:1 11:6','7:2 9:2 11:2 12:2 12:2 11:2','13:10 r:2','17:6 15:6','13:2 12:3 14:1 13:6','11:2 13:2 12:2 11:2 11:2 10:2','9:10 r:2','16:6 14:4 r:2','11:2 9:3 12:1 11:6','7:2 9:2 11:2 14:2 14:2 15:2','12:10 r:2','17:4 16:2 15:2 14:2 13:2','14:2 15:2 14:2 13:2 12:2 11:2','9:6 8:4 13:2','14:10 r:2']},
@@ -457,7 +457,7 @@ I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  ordem:'I V R V R F',I:{ch:[0,3,0,3],bat:'a',base:'P',uni:1,solo:['0p:4 0:2 2:2 4:4 2:2 0:2','3p:4 3:2 5:2 4p:8','0p:4 0:2 2:2 4:4 5:2 4:2','3p:4 4p:4 0p:8']},
  V:{ch:[0,4,4,0,0,3,0,0],bat:'a',base:'P',solo:['4:3 9:1 9:3 8:1 8:3 7:1 7:3 5:1','6:4 6:4 6:8','4:3 10:1 10:3 9:1 9:3 8:1 8:3 6:1','8:4 7:4 7:8','4:3 9:1 9:3 8:1 8:3 7:1 7:3 4:1','6:4 5:4 10:8','9:3 4:1 4:3 7:1 8:4 9:4','7:12 r:4']},
  R:{ch:[0,4,4,0,0,3,0,0],bat:'b',base:'S',solo:['4:3 11:1 11:3 12:1 11:4 7:4','6:12 r:4','4:3 10:1 10:3 11:1 10:4 4:3 4:1','9:12 r:4','4:3 11:1 11:3 12:1 11:3 9:1 7:3 4:1','6:4 5:4 10:8','9:3 4:1 4:3 7:1 8:4 9:4','7:12 r:4']},
- F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},{id:'flor',tipo:3,soul:1,cp:12,sub:6,nome:'Uma Flor Gloriosa',estilo:'Harpa Cristã 196 · soul',bpm:52,tom:40,esc:MAI,pede:7,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:2,
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},{id:'flor',tipo:3,cp:12,sub:6,nome:'Uma Flor Gloriosa',estilo:'Harpa Cristã 196 · soul',bpm:52,tom:40,esc:MAI,pede:7,cena:3,amp:{solo:[5,2,4600]},harm:'',nivel:2,
  ordem:'V R F',
  V:{ch:[0,0,4,4,0,0,4,4,0,0,3,4,0,0,3,4,0],bat:'y',base:'Z',solo:['r:10 7:1 8:1','9:2 12:3 11:1 9:2 12:3 11:1','10:2 8:8 8:1 9:1','10:2 13:3 12:1 11:2 12:3 10:1','9:10 7:1 8:1','9:2 12:3 11:1 9:2 12:3 11:1','10:2 8:8 8:1 9:1','10:2 13:2 12:2 11:2 12:2 13:2','14:10 9:1 10:1','11:2 16:2 15:2 14:2 15:2 14:2','13:2 12:8 8:1 9:1','10:2 13:2 12:2 11:2 12:2 10:2','9:10 9:1 10:1','11:2 16:2 15:2 14:2 15:2 14:2','13:2 12:8 12:1 12:1','11:2 11:2 11:2 15:2 12:2 13:2','14:10 7:1 8:1']},
  R:{ch:[0,4,4,0,0,3,4,0],bat:'y',base:'Z',solo:['9:2 12:3 11:1 9:2 12:3 11:1','10:10 8:1 9:1','10:2 13:3 12:1 11:2 12:2 10:2','9:10 9:1 10:1','11:2 16:2 15:2 14:2 15:2 14:2','13:2 12:8 12:1 12:1','11:2 11:2 11:2 15:2 12:2 13:2','14:10 7:1 8:1']},
@@ -470,25 +470,37 @@ I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  ordem:'I V R F',I:{ch:[0,3,0,3],bat:'a',base:'P',uni:1,solo:['0p:4 0:2 2:2 4:4 2:2 0:2','3p:4 3:2 5:2 4p:8','0p:4 0:2 2:2 4:4 5:2 4:2','3p:4 4p:4 0p:8']},
  V:{ch:[0,0,4,4,0,0,0,4],bat:'a',base:'P',solo:['7:2 7:2 7:2 7:2 7:3 8:1 9:2 10:2','11:2 11:2 12:2 9:2 11:8','10:2 10:2 10:2 10:2 10:3 9:1 8:2 10:2','9:2 9:2 10#:2 10#:2 11:8','7:2 7:2 7:2 7:2 7:3 8:1 9:2 10:2','11:2 11:2 12:2 9:2 11:8','11:2 11:4 r:2 11:2 11:4 r:2','13:3 12#:1 13:3 12#:1 13:2 13:1 13:1 13:2 13:2']},
  R:{ch:[0,0,0,4,4,0,4,4,0,0,0,4,4,0,3,0],bat:'b',base:'S',solo:['14:4 14:4 14:2 13:2 12:2 13:2','9:3 8#:1 9:3 8#:1 9:8','14:4 14:4 14:2 13:2 12:2 13:2','10:3 9:1 10:3 9:1 10:8','15:2 15:4 14#:2 15:2 13:2 12:2 11:2','14:2 14:4 13:2 14:2 11:2 9:2 11:2','10#:2 11:2 12:2 13:2 14:2 12:2 13:2 14:2','15:4 15:4 15:8','14:4 14:4 14:2 13:2 12:2 13:2','9:3 8#:1 9:3 8#:1 9:8','14:4 14:4 14:2 13:2 12:2 13:2','10:3 9:1 10:3 9:1 10:8','15:2 15:4 14#:2 15:2 13:2 12:2 11:2','14:2 14:4 13:2 14:2 11:2 9:2 11:2','12:3 11#:1 12:2 13:2 14:2 14:2 13:2 12:2','11:4 13:4 14:8']},
- F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},{id:'face',tipo:3,soul:1,cp:12,sub:3,nome:'A Face Adorada de Jesus',estilo:'Harpa Cristã 304 · soul',bpm:66,tom:39,esc:MAI,pede:9,cena:0,amp:{solo:[5,2,4600]},harm:'',nivel:2,
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},{id:'face',tipo:3,cp:12,sub:3,nome:'A Face Adorada de Jesus',estilo:'Harpa Cristã 304 · soul',bpm:66,tom:39,esc:MAI,pede:9,cena:0,amp:{solo:[5,2,4600]},harm:'',nivel:2,
  ordem:'I V R F',
 I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  V:{ch:[0,0,0,4,0,0,0,0],bat:'s',base:'T',solo:['4:2 5:1 4:2 5:1 7:2 5:1 7:3','9:2 8:1 7:2 5:1 4:6','4:2 5:1 4:2 5:1 7:2 5:1 7:3','9:2 9:1 8:2 9:1 8:6','9:2 9:1 9:2 8:1 7:2 8:1 9:3','9:2 8:1 7:2 5:1 4:6','7:2 7:1 7:2 r:1 9:2 9:1 9:2 r:1','9:2 9:1 8:2 8:1 7:6']},
  R:{ch:[0,3,0,4,0,3,0,0],bat:'o',base:'T',solo:['9:2 9:1 9:2 9:1 9:3 7:3','7:2 7:1 7:2 5:1 4:6','9:2 9:1 9:2 9:1 9:3 7:3','8:2 9:1 8:2 9:1 8:6','9:2 9:1 9:2 9:1 9:3 7:3','7:2 7:1 7:2 5:1 4:6','7:2 7:1 7:2 r:1 9:2 9:1 9:2 r:1','9:2 9:1 8:2 8:1 7:6']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}}];
-/* o gospel leva só os hinos, na mesma ordem. Aba: rock ou soul */
+/* o gospel leva só os hinos, na mesma ordem. Aba: nível */
 if(GOSPEL){const h=MUS.filter(m=>m.tipo===3);for(const m of h)m.cena=m.cena===1?3:m.cena===3?1:m.cena;MUS.length=0;MUS.push(...h)}
 else for(const m of MUS)if(['laje','curto','punk','groove','apagao','frei'].includes(m.id))m.cena=5;
+/* Desde a versão 29 não há mais soul: os hinos de 12 passos por compasso ganham arranjo de rock aqui.
+   fora: versões repetidas de hinos que já estão em rock. Saem da lista, mas a posição, o id e os recordes ficam guardados */
+for(const m of MUS)if(m.tipo===3&&m.cp===12){
+ if(['pertoS','amigoS','vencendoS'].includes(m.id))m.fora=1;
+ const v={6:['k','K','m','Y','hard rock',1.28],4:['n','N','i','W','heavy metal',1.15],3:['s','U','u','T','hard rock',1.2]}[m.sub];
+ m.bpm=Math.round(m.bpm*v[5]);m.amp={solo:[18,4,4800]};m.estilo=m.estilo.replace('soul',v[4]);
+ for(const k of['A','V','R','S'])if(m[k]){const alto=k==='R'||k==='S';Object.assign(m[k],{bat:v[alto?2:0],base:v[k==='R'?3:1],batUp:v[2],baseUp:v[3]})}
+ if(m.R)m.harm='R';
+ if(m.I)Object.assign(m.I,{bat:v[0],base:v[1],uni:1});
+ else if(m.sub===6){m.I={ch:[0,3,0,4],bat:v[0],base:v[1],uni:1,solo:['0p:6 2:2 4:2 2:2','3p:6 5:6','0p:6 2:2 4:2 5:2','4p:6 4:6']};m.ordem='I '+m.ordem}
+ /* A repetido: na segunda vez a banda abre, sem subir a melodia */
+ m.ordem=m.ordem.replace(/\bA A\b(?!\+)/g,'A A*')}
 const HINOS=MUS.filter(m=>m.tipo===3).map(m=>m.id);
 if(!GOSPEL)for(let i=MUS.length;i--;)if(MUS[i].tipo===3)MUS.splice(i,1);
-const abaDe=m=>GOSPEL?(m.soul?1:0):m.tipo|0;
+const abaDe=m=>GOSPEL?(m.nivel<3?0:m.nivel>3?2:1):m.tipo|0;
 const grau=(m,g)=>{const n=m.esc.length,o=Math.floor(g/n);return m.esc[g-o*n]+12*o};
 /* Partitura completa: cada compasso com acorde, levada e as notas do solo */
 /* vizinho na escala de cinco notas, a do blues e do soul */
 function pent(g,d){do g+=d;while([0,1,2,4,5].indexOf(((g%7)+7)%7)<0);return g}
 function partitura(m){
  const cp=m.cp||16,sub=m.sub||4,passo=60/m.bpm/sub,comp=[],solo=[],bat=[],base=[],im0=Math.max(0,MUS.indexOf(m));let c=0,nS=0;
- for(const s0 of ordemLonga(m)){const up=s0.endsWith('+'),s=up?s0.slice(0,-1):s0,p=m[s],fam=FAM.find(f=>f[0]===p.solo),sol=fam?fam[(im0+nS++)%fam.length]:p.solo,uni=!!p.uni&&!up,bs=up&&p.baseUp||p.base,bt=up&&p.batUp||p.bat;
+ for(const s0 of ordemLonga(m)){const up=s0.endsWith('+'),viva=up||s0.endsWith('*'),s=viva?s0.slice(0,-1):s0,p=m[s],fam=FAM.find(f=>f[0]===p.solo),sol=fam?fam[(im0+nS++)%fam.length]:p.solo,uni=!!p.uni&&!up,bs=viva&&p.baseUp||p.base,bt=viva&&p.batUp||p.bat;
   p.ch.forEach((acd,i)=>{const txt=sol[i%sol.length],k={sec:s,ac:acd,bat:bt,base:bs,uni,i,ult:i===p.ch.length-1},t0=c*cp*passo,ini=solo.length;comp.push(k);
    let q=0;for(const tk of txt.split(' ')){const[a,l]=tk.split(':'),len=+l;
     if(a!=='r'){const g=parseInt(a)+(up?7:0);solo.push({c,q,len,sec:s,g,az:a.includes('#')?1:0,p:a.endsWith('p'),t:t0+q*passo,midi:m.tom+12+grau(m,g)+(a.includes('#')?1:0)})}
@@ -605,7 +617,7 @@ const ATI=[['Cor','cor',CORES,'012'],['Formato','forma',FORMAS,'01'],['Pintura',
 const IN0=[{cor:0,forma:0,pint:0,cor2:5,braco:0,logo:0,metal:0},{cor:1,forma:0,pint:0,cor2:5,braco:0,logo:0,metal:0},{cor:0,forma:0,pint:0,cor2:5,braco:0,logo:0,metal:0}];
 const visual=e=>({calca:CAL2[e.cal],camisa:CAM2[e.cam],pele:PELE2[e.pele],cabelo:CAB2[e.cab],tipo:e.tipo,oculos:e.oculos,tenis:TEN2[e.ten],estampa:e.est,faixa:'#ff4d4d',barba:e.fem?0:e.barba,fem:e.fem});
 const EU0=GOSPEL?{nome:'',fem:0,pele:4,tipo:0,cab:0,barba:0,oculos:0,cam:5,est:7,cal:3,ten:4}:{nome:'',fem:0,pele:4,tipo:0,cab:0,barba:0,oculos:1,cam:0,est:1,cal:0,ten:0};
-const vazio=()=>({v:VERSAO,rec:{},eu:{...EU0},ins:IN0.map(x=>({...x})),mus:0,dif:0,inst:0,aba:0,vel:1,atraso:0,shows:0,viuComo:0,run:null});
+const vazio=()=>({v:VERSAO,rec:{},eu:{...EU0},ins:IN0.map(x=>({...x})),mus:0,dif:0,inst:0,aba:0,vel:1,atraso:0,shows:0,viuComo:0,run:null,ab:-1});
 const num=(x,a,b,p)=>typeof x==='number'&&isFinite(x)?Math.min(b,Math.max(a,x)):p;
 function confere(o){
  const s=vazio();if(!o||typeof o!=='object')return s;
@@ -614,6 +626,7 @@ function confere(o){
  s.mus=MUS[o.mus]?Math.round(o.mus):0;s.inst=Math.round(num(o.inst,0,2,0));s.aba=Math.round(num(o.aba,0,TX.abas.length-1,0));s.dif=Math.round(num(o.dif,0,DIF.length-1,0));s.vel=Math.round(num(o.vel,0,2,1));
  s.atraso=num(o.atraso,-300,500,0);{const e=o.eu&&typeof o.eu==='object'?o.eu:{};s.eu.nome=String(typeof e.nome==='string'?e.nome:'').replace(/[<>&"'`]|[^\x20-\xff]/g,'').slice(0,12);for(const[,k,op]of ATR)s.eu[k]=Math.round(num(e[k],0,op.length-1,EU0[k]))}/* antes da versão 21 havia uma cor e uma forma só, para todos */
  s.ins.forEach((x,i)=>{const v=Array.isArray(o.ins)&&o.ins[i]&&typeof o.ins[i]==='object'?o.ins[i]:{cor:o.cor,forma:o.forma};for(const[,k,op]of ATI)x[k]=Math.round(num(v[k],0,op.length-1,IN0[i][k]))});s.shows=Math.round(num(o.shows,0,1e6,0));s.viuComo=o.viuComo?1:0;
+ s.ab=typeof o.ab==='number'?Math.round(num(o.ab,-1,1e5,-1)):Object.values(s.rec).reduce((a,r)=>a+r.e,0);
  const r=o.run;if(r&&typeof r==='object'&&MUS[r.im]&&DIF[r.id]&&typeof r.e==='string'&&/^[0-3]*$/.test(r.e))s.run=r;
  return s}
 const totalEst=S=>Object.values(S.rec).reduce((a,r)=>a+r.e,0);
@@ -630,10 +643,12 @@ const SR=44100;
 const BAT={a:['x.......x.x.....','....x.......x...','x.x.x.x.x.x.x.x.'],b:['x.....x.x.......','....x.......x...','x...x...x...x...'],
  c:['x..x..x...x.x...','....x.......x..x','x.x.x.x.x.x.x.x.'],d:['x.x.x.x.x.x.x.x.','....x.......x...','x...x...x...x...'],f:['x...............','................','................'],
  y:['x...........','......x.....','x.x.x.x.x.x.'],
+ /* rock em 12 passos. 6/8: k e m; três tempos: n e i; balanço: u */
+ k:['x...x.....x.','......x.....','x.x.x.x.x.x.'],m:['x.x.x...x.x.','......x.....','x.....x.....'],n:['x.....x.....','........x...','x.x.x.x.x.x.'],i:['x.x.x.x...x.','........x...','x...x...x...'],u:['x.x...x.x..x','...x.....x..','x..x..x..x..'],
  w:['x...........','....x...x...','x.x.x.x.x.x.'],s:['x.....x.....','...x.....x..','x..x.xx..x.x'],o:['x.....x..x..','...x.....x..','xxxxxxxxxxxx'],
  e:['xxxxxxxxxxxxxxxx','....x.......x...','x...x...x...x...'],g:['x.xxx.xxx.xxx.xx','....x.......x...','x.x.x.x.x.x.x.x.'],h:['x.....x...x.....','........x.......','x...x...x...x...']};
 /* guitarra base: X acorde aberto que soa até o próximo toque, x palhetada abafada */
-const BASE={Y:'X.....X.....',Z:'X...x.X...x.',W:'X...x...x...',T:'X..x..X..x..',L:'X...........',P:'X.x.X.x.X.x.X.x.',G:'X.xxx.xxX.xxx.xx',C:'XxxxXxxxXxxxXxXx',S:'X.........X.....',H:'X...x.x.X...x.xx',F:'X...............'};
+const BASE={K:'X.x.x.X.x.x.',N:'X.x.X.x.x.x.',U:'X.xx.xX.xx.x',Y:'X.....X.....',Z:'X...x.X...x.',W:'X...x...x...',T:'X..x..X..x..',L:'X...........',P:'X.x.X.x.X.x.X.x.',G:'X.xxx.xxX.xxx.xx',C:'XxxxXxxxXxxxXxXx',S:'X.........X.....',H:'X...x.x.X...x.xx',F:'X...............'};
 function tambores(){
  const cria=(d,f)=>{const a=new Float32Array(d*SR|0);for(let i=0;i<a.length;i++)a[i]=f(i/SR,i);return a},R=()=>Math.random()*2-1;
  /* som de sala embutido no próprio tambor */
@@ -795,6 +810,14 @@ async function grava(im,passou,ii,ate,id){ii=ii|0;id=id===undefined?3:id;const l
    if(ii===1)ampB(e);else amp(e,...A)}
   normaliza(e,ii===2?.95:.6);for(let i=0;i<1500;i++)e[e.length-1-i]*=i/1500;erros.push(e)}
  passou&&passou(1);return{banda:[gl,gr],solo:mine,erros}}
+/* RANKING: quanto mais notas por segundo na melodia (e quanto mais juntas elas ficam no trecho mais cheio), mais alto o nível.
+   nota: pontuação da música. nivel: 1 a 5, em cinco grupos iguais. pede: as estrelas para abrir, repartidas nessa ordem dentro de cada aba */
+{const l=MUS.filter(m=>!m.fora);for(const m of MUS){const P=partitura(m),t=[...new Set(P.solo.map(n=>n.t))];let p=0;for(let i=0,j=0;i<t.length;i++){while(t[i]-t[j]>4)j++;p=Math.max(p,(i-j+1)/4)}m.nota=t.length/P.dura+.3*p;m.pede0=m.pede}
+ const o=[...l].sort((a,b)=>a.nota-b.nota);o.forEach((m,i)=>m.nivel=1+Math.floor(i*5/o.length));
+ for(const g of GOSPEL?[o]:[0,1,2].map(a=>o.filter(m=>(m.tipo|0)===a))){const e=g.map(m=>m.pede0).sort((a,b)=>a-b);g.forEach((m,i)=>m.pede=e[i])}}
+/* o que já estava aberto antes do ranking continua aberto: S.ab são as estrelas que a pessoa tinha naquele dia */
+const aberta=(m,te)=>!m.fora&&(m.pede<=te||m.pede0<=S.ab),porNivel=(a,b)=>MUS[a].nota-MUS[b].nota;
+const contas={},conta=(im,id,ii)=>contas[im+'_'+id+'_'+ii]||(contas[im+'_'+id+'_'+ii]=new Set(monta(im,id,ii).notas.map(n=>n.t)).size);
 </script>
 
 <script>
@@ -1446,7 +1469,7 @@ function sai(t){para();show=null;tela=t;mede();FX.apagao=FX.fogos=0;FX.part=[];p
 function acaba(){
  const s=show;parado=true;S.run=null;S.shows++;const antes=totalEst(S),k=chave(s.im,s.id,s.ii),r=S.rec[k]||{p:0,e:0,c:0},p=Math.round(s.pontos),e=estrelas(s),ok=s.fim===1;
  const novo=ok&&p>r.p,cheio=ok&&s.perdeu===0;if(ok)S.rec[k]={p:Math.max(r.p,p),e:Math.max(r.e,e),c:r.c||cheio?1:0};
- const dep=totalEst(S),abriu=MUS.filter(m=>m.pede>antes&&m.pede<=dep);if(!ok){para();FX.apagao=1}else{FX.fogos=DENTRO[CENA[MUS[s.im].cena].tipo]?0:e>=4?9:5;torcida(2.6);if(!CALMO)for(let i=0;i<(e>=3?90:45);i++)pt(FX.part,Math.random()*W,-20-Math.random()*H*.5,(Math.random()-.5)*40,60+Math.random()*120,5,COR[Math.random()*5|0],{k:1,g:30,r:9,f:Math.random()*9})}
+ const dep=totalEst(S),abriu=MUS.filter(m=>!aberta(m,antes)&&aberta(m,dep));if(!ok){para();FX.apagao=1}else{FX.fogos=DENTRO[CENA[MUS[s.im].cena].tipo]?0:e>=4?9:5;torcida(2.6);if(!CALMO)for(let i=0;i<(e>=3?90:45);i++)pt(FX.part,Math.random()*W,-20-Math.random()*H*.5,(Math.random()-.5)*40,60+Math.random()*120,5,COR[Math.random()*5|0],{k:1,g:30,r:9,f:Math.random()*9})}
  const im=s.im,id=s.id;show.run=null;try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(x){}
  cartao(ok?`<h2>${cheio?TX.cheio:e>3?TX.bom:TX.fim}</h2><div class="grandes" aria-label="${e} de 5 estrelas">${'★'.repeat(e)}${'☆'.repeat(5-e)}</div><div class="total">${p.toLocaleString('pt-BR')}</div><p style="text-align:center">${novo?'Novo recorde':'Recorde: '+S.rec[k].p.toLocaleString('pt-BR')}</p>
  <div class="nums"><div><b>${s.perf}</b>Perfeitas</div><div><b>${s.bom}</b>Boas</div><div><b>${s.perdeu}</b>Perdidas</div><div><b>${s.maior}</b>Sequência</div></div>${abriu.map(m=>`<p><b>Música nova: ${m.nome}</b></p>`).join('')}
@@ -1510,23 +1533,24 @@ function capas(){const o=visual(S.eu),dz=(b,f)=>{const c=$(b).querySelector('can
  dz('bInst',x=>{const i=instr(LUGAR[S.inst],S.ins[S.inst]);if(S.inst===2){FX.bumbo=FX.caixa=FX.chimbal=0;x.translate(216,232);x.scale(2.850,2.850);bateria(x,0,0,100,{...o,...i},{T:0})}else{x.translate(S.inst?148:160,134);x.rotate(-.2);x.scale(4.700,4.700);desGuitarra(x,i,0)}});
  $('bPers').querySelector('small').textContent=S.eu.nome||'Monte o seu';$('bInst').querySelector('small').textContent=INST[S.inst]}
 function menu(){
- const te=totalEst(S);if(MUS[S.mus].pede>te)S.mus=0;if(abaDe(MUS[S.mus])!==S.aba&&!menu.ja)S.aba=abaDe(MUS[S.mus]);menu.ja=1;
+ const te=totalEst(S);if(!aberta(MUS[S.mus],te))S.mus=MUS.map((m,i)=>i).filter(i=>aberta(MUS[i],te)).sort(porNivel)[0];if(abaDe(MUS[S.mus])!==S.aba&&!menu.ja)S.aba=abaDe(MUS[S.mus]);menu.ja=1;
  $('publico').textContent='★ '+te;$('publico').setAttribute('aria-label',te+' estrelas');
  $('menu').dataset.t=tela;$('logo').hidden=$('inicio').hidden=tela>0;$('cab').hidden=!tela;$('publico').hidden=tela!==0&&tela!==3;
  $('painel').hidden=tela!==3;$('conf').hidden=tela!==4;$('estudio').hidden=tela!==1&&tela!==2;$('tit').textContent=['','Personagem','Instrumento','Músicas','Opções'][tela];
  if(!tela){capas();$('bVolta').hidden=!S.run;$('bJogar').classList.toggle('forte',!S.run);if(S.run)$('bVolta').innerHTML='Continuar<small>'+MUS[S.run.im].nome+'</small>';return}
  if(tela===4){opcoes();return}if(tela<3){estudio(1);return}
- const ord=MUS.map((m,i)=>i).filter(i=>abaDe(MUS[i])===S.aba).sort((a,b)=>MUS[a].pede-MUS[b].pede||MUS[a].nivel-MUS[b].nivel),rol=$('musicas').scrollTop;
- $('musicas').innerHTML=ord.map(i=>{const m=MUS[i],r=S.rec[m.id+S.dif+SUF[S.inst]],f=m.pede>te;return`<button class="mus" data-i="${i}" aria-pressed="${S.mus===i}" ${f?'disabled':''}><canvas width="174" height="162"></canvas><span style="opacity:1"><strong>${m.nome}</strong><span>${f?`Abre com ${m.pede} estrelas`:m.estilo+' · nível '+m.nivel}</span></span><span class="est">${f?'':r?'★'.repeat(r.e)+'☆'.repeat(5-r.e)+'<br>'+r.p.toLocaleString('pt-BR'):'☆☆☆☆☆'}</span></button>`}).join('');
+ const ord=MUS.map((m,i)=>i).filter(i=>!MUS[i].fora&&abaDe(MUS[i])===S.aba).sort(porNivel),rol=$('musicas').scrollTop;
+ $('musicas').innerHTML=ord.map(i=>{const m=MUS[i],r=S.rec[m.id+S.dif+SUF[S.inst]],f=!aberta(m,te);return`<button class="mus" data-i="${i}" aria-pressed="${S.mus===i}" ${f?'disabled':''}><canvas width="174" height="162"></canvas><span style="opacity:1"><strong>${m.nome}</strong><span>${f?`Nível ${m.nivel} · abre com ${m.pede} estrelas`:`Nível ${m.nivel} · ${conta(i,S.dif,S.inst)} notas · ${m.estilo.split(' · ')[0].replace(' Cristã','')}`}</span></span><span class="est">${f?'':r?'★'.repeat(r.e)+'☆'.repeat(5-r.e)+'<br>'+r.p.toLocaleString('pt-BR'):'☆☆☆☆☆'}</span></button>`}).join('');
  $('musicas').querySelectorAll('.mus').forEach(b=>{const i=+b.dataset.i,ic=MUS[i].cena,c=b.querySelector('canvas').getContext('2d');
   if(!minis[ic]){minis[ic]=document.createElement('canvas');minis[ic].width=174;minis[ic].height=162;pintaCena(minis[ic].getContext('2d'),174,162,150,ic)}
   c.drawImage(minis[ic],0,0);c.save();c.translate(87,92);c.rotate(-.25);c.drawImage(moeda(i%5,0),-62,-62,124,124);c.restore();
   b.onclick=()=>{S.mus=i;salva();menu()}});
  $('musicas').scrollTop=rol;
  $('abas').innerHTML=TX.abas.map((n,i)=>`<button aria-pressed="${S.aba===i}">${n}</button>`).join('');
- [...$('abas').children].forEach((b,i)=>b.onclick=()=>{S.aba=i;const p=MUS.map((m,j)=>j).filter(j=>abaDe(MUS[j])===i&&MUS[j].pede<=te).sort((a,b)=>MUS[a].pede-MUS[b].pede)[0];if(p!==undefined)S.mus=p;$('musicas').scrollTop=0;salva();menu()});
+ [...$('abas').children].forEach((b,i)=>b.onclick=()=>{S.aba=i;const p=MUS.map((m,j)=>j).filter(j=>aberta(MUS[j],te)&&abaDe(MUS[j])===i).sort(porNivel)[0];if(p!==undefined)S.mus=p;$('musicas').scrollTop=0;salva();menu()});
  $('insts').innerHTML=INST.map((n,i)=>nomeI(S.mus,i)).map((n,i)=>`<button aria-pressed="${S.inst===i}">${n}</button>`).join('');
  [...$('insts').children].forEach((b,i)=>b.onclick=()=>{S.inst=i;salva();menu()});
+ $('bTocar').textContent='Tocar '+MUS[S.mus].nome;
  $('difs').innerHTML=DIF.map((d,i)=>`<button aria-pressed="${S.dif===i}">${d.nome}</button>`).join('');
  [...$('difs').children].forEach((b,i)=>b.onclick=()=>{S.dif=i;salva();menu()})}
 $('bJogar').onclick=()=>vai(3);$('bPers').onclick=()=>vai(1);$('bInst').onclick=()=>vai(2);$('bInicio').onclick=()=>vai(0);
@@ -1605,6 +1629,7 @@ function calibra(){
  $('bate').addEventListener('pointerdown',e=>{const x=relogio(quando(e))-t0,i=Math.round((x-.1)/P);if(i>=1&&i<N)d.push(x-i*P);$('bate').textContent=d.length+' toques'});
  $('c3').onclick=()=>{fimC=true;para();ajustes()}}
 
+if(S.run&&!recupera(S.run)){S.run=null;salva()}
 mede();menu();requestAnimationFrame(quadro);
 if(document.fonts)Promise.all([document.fonts.load('400 30px Shrikhand'),document.fonts.load('600 16px Barlow')]).catch(()=>{});
 </script>
