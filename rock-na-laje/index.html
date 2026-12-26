@@ -71,7 +71,7 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 .mus[disabled]{opacity:.6}
 .est{letter-spacing:1px;font-size:14px;white-space:nowrap;text-align:right}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
-.seg button{padding:6px 4px}
+.seg button{padding:6px 2px}
 .seg [aria-pressed=true]{background:var(--mar);color:#04312c;font-weight:700}
 .linha{display:flex;gap:8px}.linha>*{flex:1}
 @media (orientation:landscape){
@@ -257,6 +257,21 @@ const MUS=[
  ordem:'I A A+ S A A+ F',I:{ch:[0,3,0,3],bat:'d',base:'P',uni:1,solo:RIFF_MAI},
  A:{ch:[0,3,0,4,0,4,0,0],bat:'d',base:'P',solo:['11:2 10:2 9:2 8:2 9:2 10:2 11:2 11:2','11:4 12:2 10:2 12:2 12:2 12:4','11:2 9:2 11:2 11:2 11:4 10:2 8:2','10:2 10:2 10:4 9:2 7:2 9:2 9:2','9:4 8:2 9:2 10:4 8:2 9:2','10:4 11:2 10:2 8:4 7:4','r:8 7p:8','7p:2 r:2 7p:2 r:2 7p:8']},
  S:{ch:[0,0,3,3,4,4,0,4],bat:'d',base:'C',solo:SOLO_MAI},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},/* tipo 3: hinos da Harpa Cristã com melodia em domínio público (século XIX) */
+{id:'perto',tipo:3,nome:'Mais Perto Quero Estar',estilo:'Harpa Cristã 187',bpm:120,tom:38,esc:MAI,pede:0,cena:3,amp:{solo:[18,4,4700]},harm:'A',nivel:1,
+ ordem:'I A A+ F',I:{ch:[0,3,0,3],bat:'h',base:'H',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,3,0,4,0,3,4,0,0,0,0,4,0,3,4,0],bat:'h',base:'S',batUp:'a',baseUp:'P',solo:['9:8 8:4 7:4','7:6 5:2 5:8','4:8 7:4 9:4','8:16','9:8 8:4 7:4','7:6 5:2 5:8','4:8 7:4 6:2 8:2','7:16','11:8 12:4 11:4','11:6 9:2 11:8','11:8 12:4 11:4','11:6 9:2 8:8','9:8 8:4 7:4','7:6 5:2 5:8','4:8 7:4 6:2 8:2','7:16']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'vencendo',tipo:3,nome:'Vencendo Vem Jesus',estilo:'Harpa Cristã 525',bpm:150,tom:40,esc:MAI,pede:3,cena:0,amp:{solo:[20,4,4900]},harm:'R',nivel:3,
+ ordem:'I V R S V+ R+ F',I:{ch:[0,3,0,3],bat:'g',base:'G',uni:1,solo:RIFF_MAI},
+ V:{ch:[0,0,3,0,0,0,4,0],bat:'g',base:'G',solo:['11:3 11:1 11:3 10:1 9:3 11:1 14:3 15:1','16:3 16:1 16:3 15:1 14:8','12:3 12:1 12:3 13:1 14:3 13:1 14:3 12:1','11:3 12:1 11:3 9:1 11:8','11:3 11:1 11:3 10:1 9:3 11:1 14:3 15:1','16:3 16:1 16:3 15:1 14:4 14:4','15:4 15:4 14:4 13:4','14:12 r:4']},
+ R:{ch:[0,0,3,0,0,0,4,0],bat:'b',base:'S',batUp:'e',baseUp:'C',solo:['11:6 10:2 9:6 11:2','14:6 15:2 16:4 14:4','12:6 13:2 14:6 12:2','11:6 9:2 11:8','11:6 10:2 9:6 11:2','14:6 15:2 16:4 14:4','15:4 15:4 14:4 13:4','14:12 r:4']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'e',base:'C',solo:SOLO_MAI},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'amigo',tipo:3,nome:'O Bondoso Amigo',estilo:'Harpa Cristã 200',bpm:132,tom:41,esc:MAI,pede:6,cena:1,amp:{solo:[18,4,4900]},harm:'A',nivel:2,
+ ordem:'I A A+ S A+ F',I:{ch:[0,3,0,3],bat:'a',base:'P',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,3,0,4,0,3,4,0],bat:'a',base:'P',batUp:'d',baseUp:'G',solo:['11:6 11:2 12:4 11:4','9:6 7:2 7:4 5:4','4:6 7:2 9:4 7:4','11:6 9:2 8:8','11:6 11:2 12:4 11:4','9:6 7:2 7:4 5:4','4:6 7:2 9:4 8:4','7:6 6:2 7:8']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'d',base:'C',solo:SOLO_MAI},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}}];
 const grau=(m,g)=>{const n=m.esc.length,o=Math.floor(g/n);return m.esc[g-o*n]+12*o};
 /* Partitura completa: cada compasso com acorde, levada e as notas do solo */
@@ -341,7 +356,7 @@ const num=(x,a,b,p)=>typeof x==='number'&&isFinite(x)?Math.min(b,Math.max(a,x)):
 function confere(o){
  const s=vazio();if(!o||typeof o!=='object')return s;
  for(const m of MUS)for(const x of SUF)DIF.forEach((_,d)=>{const k=m.id+d+x,r=o.rec&&o.rec[k];if(r&&typeof r==='object')s.rec[k]={p:Math.round(num(r.p,0,1e7,0)),e:Math.round(num(r.e,0,5,0)),c:r.c?1:0}});
- s.mus=Math.round(num(o.mus,0,MUS.length-1,0));s.inst=Math.round(num(o.inst,0,2,0));s.aba=Math.round(num(o.aba,0,2,0));s.dif=Math.round(num(o.dif,0,2,0));s.vel=Math.round(num(o.vel,0,2,1));
+ s.mus=Math.round(num(o.mus,0,MUS.length-1,0));s.inst=Math.round(num(o.inst,0,2,0));s.aba=Math.round(num(o.aba,0,3,0));s.dif=Math.round(num(o.dif,0,2,0));s.vel=Math.round(num(o.vel,0,2,1));
  s.atraso=num(o.atraso,-300,500,0);s.shows=Math.round(num(o.shows,0,1e6,0));s.viuComo=o.viuComo?1:0;
  const r=o.run;if(r&&typeof r==='object'&&MUS[r.im]&&DIF[r.id]&&typeof r.e==='string'&&/^[0-3]*$/.test(r.e))s.run=r;
  return s}
@@ -862,7 +877,7 @@ function menu(){
   c.drawImage(minis[ic],0,0);c.save();c.translate(87,92);c.rotate(-.25);c.drawImage(moeda(i%5,0),-62,-62,124,124);c.restore();
   b.onclick=()=>{S.mus=i;salva();menu()}});
  $('musicas').scrollTop=rol;
- $('abas').innerHTML=['Originais','Clássicas','Cantigas'].map((n,i)=>`<button aria-pressed="${S.aba===i}">${n}</button>`).join('');
+ $('abas').innerHTML=['Originais','Clássicas','Cantigas','Hinos'].map((n,i)=>`<button aria-pressed="${S.aba===i}">${n}</button>`).join('');
  [...$('abas').children].forEach((b,i)=>b.onclick=()=>{S.aba=i;const p=MUS.map((m,j)=>j).filter(j=>(MUS[j].tipo|0)===i&&MUS[j].pede<=te).sort((a,b)=>MUS[a].pede-MUS[b].pede)[0];if(p!==undefined)S.mus=p;$('musicas').scrollTop=0;salva();menu()});
  $('insts').innerHTML=INST.map((n,i)=>`<button aria-pressed="${S.inst===i}">${n}</button>`).join('');
  [...$('insts').children].forEach((b,i)=>b.onclick=()=>{S.inst=i;salva();menu()});
