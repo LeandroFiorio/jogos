@@ -370,7 +370,7 @@ function tambores(){
  const bumbo=sala(cria(.34,t=>{fa+=(44+110*Math.exp(-t*30))/SR;return Math.tanh(Math.sin(fa*6.2832)*Math.exp(-t*9)*1.7)*.9+R()*Math.exp(-t*260)*.3+Math.sin(t*17600)*Math.exp(-t*240)*.45}),.25,.2);
  const caixa=sala(cria(.3,t=>{const n=R();l+=.6*(n-l);h+=.08*(l-h);return(l-h)*Math.exp(-t*13)*1.25+(Math.sin(t*1231.5)+.6*Math.sin(t*1803.3))*Math.exp(-t*22)*.55}),.9,.45);
  const tom=f=>{let p=0;return sala(cria(.42,t=>{p+=f*(1+.6*Math.exp(-t*18))/SR;return Math.sin(p*6.2832)*Math.exp(-t*7)+R()*Math.exp(-t*120)*.25}),.6,.4)};
- const alto=(d,k)=>{let p=0,q=0;return cria(d,t=>{const n=R(),y=n-p;p=n;const z=y-q;q=y;return z*Math.exp(-t*k)*.28})};
+ const alto=(d,k)=>{let p=0,q=0;const fs=[3217,4530,5388,6844,8192,9731,11480],ph=fs.map(()=>Math.random()*6.28);return cria(d,t=>{const n=R(),y=n-p;p=n;const z=y-q;q=y;let m=0;for(let j=0;j<7;j++)m+=Math.sin(t*6.2832*fs[j]+ph[j]+Math.sin(t*6.2832*fs[(j+3)%7]*.5)*1.3);return(z*.2*(.6+.4*Math.exp(-t*k*4))+m*.022)*(1+.25*Math.sin(t*37+ph[0]))*Math.exp(-t*k)})};
  return{bumbo,caixa,tom:[tom(176),tom(131),tom(98)],chimbal:alto(.07,60),aberto:alto(.3,14),prato:alto(2.4,2)}}
 const soma=(o,a,t,g)=>{const k=t*SR|0,n=Math.min(a.length,o.length-k);for(let i=0;i<n;i++)o[k+i]+=a[i]*g};
 /* corda dedilhada (Karplus-Strong) */
@@ -386,7 +386,7 @@ function cordaE(o,midi,t,dur,g,am,q){q=q||{};
  const ne=Math.ceil(N0),pk=Math.max(2,N0*.13|0),ex=new Float32Array(ne),bri=q.bri||.55;let s=0;
  for(let i=0;i<ne;i++){s+=bri*((Math.random()*2-1)-s);ex[i]=s}
  if(!q.dedo)for(let i=ne-1;i>=pk;i--)ex[i]-=ex[i-pk]*.9;
- const rho=Math.pow(am,1/f0),sai=dur*SR,de=q.de||0,vib=q.vib||0,cai=q.cai||0,S=q.pal?.78:.5;let w=0,prev=0;
+ const rho=Math.pow(am,1/f0),sai=dur*SR,de=q.de||0,vib=q.vib||0,cai=q.cai||0,S=q.pal?.64:.5;let w=0,prev=0;
  for(let i=0;i<n;i++){const ts=i/SR;let f=f0;
   if(de&&ts<.09)f*=2**(de*(1-ts/.09)/12);
   if(vib&&ts>.22)f*=1+.006*vib*Math.min(1,(ts-.22)*5)*Math.sin((ts-.22)*38);
@@ -394,37 +394,41 @@ function cordaE(o,midi,t,dur,g,am,q){q=q||{};
   let rp=w-(SR/f-S);if(rp<0)rp+=M;const i0=rp|0,fr=rp-i0,y=b[i0]+(b[i0+1<M?i0+1:0]-b[i0])*fr,v=(i<ne?ex[i]:0)+((1-S)*y+S*prev)*rho;prev=y;b[w]=v;if(++w>=M)w=0;
   o[k0+i]+=v*g*(i>sai?Math.max(0,1-(i-sai)/(.03*SR)):1)}}
 /* filtro de dois polos: lp passa-baixa, hp passa-alta, pk realce em dB */
-function biq(o,tipo,f,Q,dB){const w=6.2832*f/SR,cs=Math.cos(w),al=Math.sin(w)/(2*Q),A=Math.pow(10,(dB||0)/40);let b0,b1,b2,a0,a1,a2;
+function biq(o,tipo,f,Q,dB,sr){const w=6.2832*f/(sr||SR),cs=Math.cos(w),al=Math.sin(w)/(2*Q),A=Math.pow(10,(dB||0)/40);let b0,b1,b2,a0,a1,a2;
  if(tipo==='lp'){b0=(1-cs)/2;b1=1-cs;b2=b0;a0=1+al;a1=-2*cs;a2=1-al}
  else if(tipo==='hp'){b0=(1+cs)/2;b1=-(1+cs);b2=b0;a0=1+al;a1=-2*cs;a2=1-al}
  else{b0=1+al*A;b1=-2*cs;b2=1-al*A;a0=1+al/A;a1=-2*cs;a2=1-al/A}
  b0/=a0;b1/=a0;b2/=a0;a1/=a0;a2/=a0;let x1=0,x2=0,y1=0,y2=0;
  for(let i=0;i<o.length;i++){const x=o[i],y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;o[i]=y}}
-/* amplificador de guitarra pesado: aperta os graves, empurra os médios, três saturações e caixa de som */
+/* amplificador de guitarra pesado: aperta os graves, empurra os médios, três saturações e caixa de som.
+   As saturações rodam no dobro da taxa de amostragem, para não criar o chiado digital que lembra sintetizador. */
 function amp(o,g1,g2,corte){
- biq(o,'hp',140,.7);biq(o,'pk',1000,.7,8);
- for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]*g1);
- biq(o,'hp',100,.7);
- for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]*g2+.18)-.178;
- biq(o,'hp',90,.7);
- for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]*2.2);
+ biq(o,'hp',140,.7);biq(o,'pk',1000,.7,8);biq(o,'lp',7500,.7);
+ const n=o.length,u=new Float32Array(n*2),R2=SR*2;for(let i=0;i<n;i++){u[2*i]=o[i];u[2*i+1]=(o[i]+(i+1<n?o[i+1]:0))*.5}
+ biq(u,'lp',15000,.7,0,R2);
+ for(let i=0;i<u.length;i++)u[i]=Math.tanh(u[i]*g1);
+ biq(u,'hp',100,.7,0,R2);
+ for(let i=0;i<u.length;i++)u[i]=Math.tanh(u[i]*g2+.18)-.178;
+ biq(u,'hp',90,.7,0,R2);
+ for(let i=0;i<u.length;i++)u[i]=Math.tanh(u[i]*2.2);
+ biq(u,'lp',13000,.7,0,R2);biq(u,'lp',13000,.6,0,R2);for(let i=0;i<n;i++)o[i]=u[2*i];
  biq(o,'hp',80,.7);biq(o,'pk',115,1,5);biq(o,'pk',420,1,-5);biq(o,'pk',2800,1.3,6);biq(o,'lp',corte,.9);biq(o,'lp',corte,.7)}
 function amplifica(o,ganho,corte,baixo){
  const c=1-Math.exp(-6.2832*corte/SR),d=1-Math.exp(-6.2832*baixo/SR);let a=0,b=0,l=0;
  for(let i=0;i<o.length;i++){l+=d*(o[i]-l);const x=Math.tanh((o[i]-l)*ganho+.12)-.119;a+=c*(x-a);b+=c*(a-b);o[i]=b}}
 function normaliza(o,alvo){let p=0;for(let i=0;i<o.length;i++){const a=Math.abs(o[i]);if(a>p)p=a}if(p)for(let i=0;i<o.length;i++)o[i]*=alvo/p}
 /* devolve {banda:[esquerda,direita], solo, erros}. solo é o instrumento de quem joga (ii), banda é o resto */
-async function grava(im,passou,ii){ii=ii|0;
- const m=MUS[im],P=partitura(m),N=(P.dura+2.4)*SR|0,gl=new Float32Array(N),gr=new Float32Array(N),so=new Float32Array(N),bx=new Float32Array(N),dr=new Float32Array(N),T=tambores(),q=P.passo,A=m.amp.solo;
+async function grava(im,passou,ii,ate){ii=ii|0;const lim=ate||1e9;
+ const m=MUS[im],P=partitura(m),N=(Math.min(P.dura,lim)+2.4)*SR|0,gl=new Float32Array(N),gr=new Float32Array(N),so=new Float32Array(N),bx=new Float32Array(N),dr=new Float32Array(N),T=tambores(),q=P.passo,A=m.amp.solo;
  const folga=()=>new Promise(r=>setTimeout(r,0));
- for(const e of P.bat)soma(dr,e.k===0?T.bumbo:e.k===1?T.caixa:e.k===2?(e.v?T.aberto:T.chimbal):e.k===3?T.tom[e.v]:T.prato,e.t,e.g);
+ for(const e of P.bat)if(e.t<lim)soma(dr,e.k===0?T.bumbo:e.k===1?T.caixa:e.k===2?(e.v?T.aberto:T.chimbal):e.k===3?T.tom[e.v]:T.prato,e.t,e.g);
  passou&&passou(.08);await folga();
- let k=0;for(const h of P.base){
+ let k=0;for(const h of P.base){if(h.t>=lim)continue;
   for(let l=0;l<2;l++){const o=l?gr:gl,at=l?.004+Math.random()*.006:Math.random()*.003,ds=l?.05:-.04;
-   (h.pal?[0,7]:[0,7,12]).forEach((x,j)=>cordaE(o,h.raiz+x+ds,h.t+at+j*.003,h.d,h.g*(j===2?.7:1),h.am,{pal:h.pal,bri:h.pal?.5:.65}))}
+   const vl=.86+Math.random()*.28;(h.pal?[0,7]:[0,7,12]).forEach((x,j)=>cordaE(o,h.raiz+x+ds+(Math.random()-.5)*.04,h.t+at+j*.003,h.d,h.g*vl*(j===2?.7:1),h.pal?.04:h.am,{pal:h.pal,bri:h.pal?.8:.7}))}
   cordaE(bx,h.mb,h.t,Math.min(h.d,q*4),h.pal?.85:1,h.pal?.02:.2,{bri:.07,pal:h.pal,dedo:1});
   if(++k%50===0){passou&&passou(.08+.5*k/P.base.length);await folga()}}
- for(const n of P.solo){const d=n.len*q*(n.len>3?.97:.93),lg=n.len>=4,am=lg?.9:.6;
+ for(const n of P.solo){if(n.t>=lim)continue;const d=n.len*q*(n.len>3?.97:.93),lg=n.len>=4,am=lg?.9:.6;
   cordaE(so,n.midi,n.t,d,.8,am,{vib:n.len>=6?1:0,bri:.7});
   if(n.p){cordaE(so,n.midi+7,n.t+.003,d,.7,am,{bri:.6});cordaE(so,n.midi+12,n.t+.006,d,.5,am,{bri:.6})}
   else if(m.harm.includes(n.sec)&&n.len>=2)cordaE(so,m.tom+12+grau(m,n.g+2),n.t+.004,d,.5,am,{vib:n.len>=6?1:0,bri:.65})}
@@ -434,6 +438,7 @@ async function grava(im,passou,ii){ii=ii|0;
  amp(gl,...A);await folga();amp(gr,...A);passou&&passou(.82);await folga();amp(so,...A);ampB(bx);passou&&passou(.94);await folga();
  normaliza(gl,1);normaliza(gr,1);normaliza(so,1);normaliza(bx,1);
  const D=Math.round(q*3*SR);for(let i=D;i<N;i++)so[i]+=so[i-D]*.2;
+ if(ate){normaliza(dr,1);return{partes:[[so],[gl,gr],[bx],[dr]]}}
  /* a banda leva tudo menos o instrumento de quem joga */
  const mine=ii===1?bx:ii===2?dr:so,kd=ii===2?0:.8,kb=ii===1?0:.62,ks=ii===0?0:.42;
  for(let i=0;i<N;i++){const c=dr[i]*kd+bx[i]*kb+so[i]*ks,a=gl[i],b=gr[i];gl[i]=Math.tanh(c+a*.5+b*.1);gr[i]=Math.tanh(c+b*.5+a*.1)}
@@ -872,14 +877,20 @@ function como(depois){
  $('c1').onclick=()=>{S.viuComo=1;salva();fecha();depois&&depois()}}
 $('bComo').onclick=()=>como();
 function ajustes(){
- cartao(`<h2>Ajustes</h2><p>Velocidade das palhetas</p><div class="seg" id="vel">${['Lenta','Normal','Rápida'].map((n,i)=>`<button aria-pressed="${S.vel===i}">${n}</button>`).join('')}</div><div class="linha"><p>Som e imagem: ajuste de ${Math.round(S.atraso)} ms</p><button id="c1">Acertar o tempo</button></div><div class="linha"><button id="c2">Copiar código</button><button id="c4">Carregar código</button></div><p id="rec" style="font-size:14px">O código leva seu progresso para outro aparelho.</p><button class="forte" id="c3">Fechar</button>`);
+ cartao(`<h2>Ajustes</h2><p>Velocidade das palhetas</p><div class="seg" id="vel">${['Lenta','Normal','Rápida'].map((n,i)=>`<button aria-pressed="${S.vel===i}">${n}</button>`).join('')}</div><div class="linha"><p>Som e imagem: ajuste de ${Math.round(S.atraso)} ms</p><button id="c1">Acertar o tempo</button></div><button id="c5">Ouvir os instrumentos</button><div class="linha"><button id="c2">Copiar código</button><button id="c4">Carregar código</button></div><p id="rec" style="font-size:14px">O código leva seu progresso para outro aparelho.</p><button class="forte" id="c3">Fechar</button>`);
  [...$('vel').children].forEach((b,i)=>b.onclick=()=>{S.vel=i;salva();ajustes()});
- $('c1').onclick=calibra;$('c3').onclick=()=>{fecha();menu()};
+ $('c1').onclick=calibra;$('c5').onclick=ouvir;$('c3').onclick=()=>{fecha();menu()};
  $('c2').onclick=async()=>{const c='RNL1.'+btoa(JSON.stringify({...S,run:null}));try{await navigator.clipboard.writeText(c);$('rec').textContent='Código copiado.'}catch(e){$('rec').innerHTML='Selecione e copie:<textarea readonly></textarea>';const a=$('rec').firstElementChild;a.value=c;a.focus();a.select()}};
  $('c4').onclick=()=>{cartao('<h2>Carregar código</h2><p>Cole o código. Os melhores recordes dos dois aparelhos são mantidos.</p><textarea id="cod" aria-label="Código"></textarea><p id="rec"></p><button class="forte" id="c1">Carregar</button><button id="c3">Voltar</button>');$('c3').onclick=ajustes;
   $('c1').onclick=()=>{let o;try{const c=$('cod').value.trim();if(!c.startsWith('RNL1.'))throw 0;o=JSON.parse(atob(c.slice(5)));if(o.v!==VERSAO)throw 0}catch(e){$('rec').textContent='Esse código não é válido. Confira se copiou inteiro.';return}
    const n=confere(o);for(const k in n.rec){const a=S.rec[k]||{p:0,e:0,c:0},b=n.rec[k];S.rec[k]={p:Math.max(a.p,b.p),e:Math.max(a.e,b.e),c:a.c||b.c}}S.shows=Math.max(S.shows,n.shows);salva();fecha();menu()}}}
 $('bAjustes').onclick=ajustes;
+async function ouvir(){
+ som();para();cartao('<h2>Quase lá</h2><p id="carga">Separando os instrumentos…</p>');
+ const r=await grava(S.mus,null,0,9),bs=r.partes.map(a=>{const b=AC.createBuffer(a.length,a[0].length,SR);a.forEach((x,i)=>b.getChannelData(i).set(x));return b}),nm=['Guitarra solo','Guitarra base','Baixo','Bateria'];
+ cartao(`<h2>Ouvir os instrumentos</h2><p>Um trecho de ${MUS[S.mus].nome}, com cada instrumento sozinho.</p>${nm.map((n,i)=>`<button data-i="${i}">${n}</button>`).join('')}<button class="forte" id="c3">Voltar</button>`);
+ $('cartao').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{para();const f=AC.createBufferSource(),g=AC.createGain();f.buffer=bs[+b.dataset.i];g.gain.value=.7;f.connect(g);g.connect(mestre);f.start();fontes=[f]});
+ $('c3').onclick=()=>{para();ajustes()}}
 function calibra(){
  som();para();fontes=[];const N=12,P=.6,t0=AC.currentTime+.8,d=[];anc=null;const sent=[];let fimC=false;
  cartao('<h2>Acertar o tempo</h2><p>Feche os olhos e toque no botão junto com cada batida.</p><button class="forte" id="bate">Toque aqui</button><button id="c3">Cancelar</button>');
