@@ -59,7 +59,8 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 #logo h1{font-size:clamp(44px,14vw,68px);color:var(--papel);text-shadow:0 0 14px #2a0f2e99,0 3px 0 var(--coral),0 6px 0 var(--tinta);transform:rotate(-4deg);animation:boia 2.4s ease-in-out infinite alternate}
 #publico{margin:0;text-align:center;font-size:15px}
 .painel{pointer-events:auto;background:#2a0f2ef2;padding:14px calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);border-radius:22px 22px 0 0;display:grid;gap:11px}
-#musicas{display:grid;gap:8px;max-height:min(236px,34vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:12px;scrollbar-width:thin;scrollbar-color:#ffffff55 transparent}
+#fimMenu{display:grid;gap:11px}
+#musicas{display:grid;gap:8px;max-height:min(190px,28vh);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;border-radius:12px;scrollbar-width:thin;scrollbar-color:#ffffff55 transparent}
 .mus{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;text-align:left;padding:6px 12px 6px 6px;min-height:66px;background:#ffffff14}
 .mus canvas{width:58px;height:54px;border-radius:8px;display:block}
 .mus strong{display:block;font-size:18px;line-height:1.15}
@@ -78,9 +79,10 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
  #logo{flex:1;padding-left:calc(var(--sl) + 20px)}
  #logo{padding-top:calc(var(--st) + 14px)}#logo h1{font-size:clamp(34px,6.2vw,64px)}#logo br{display:none}
  .painel{border-radius:22px 0 0 22px;width:min(50%,430px);align-content:safe center;overflow:auto;padding-top:calc(var(--st) + 10px);padding-bottom:calc(var(--sb) + 10px);gap:8px}
- .mus{min-height:48px;padding-block:3px}.mus canvas{height:42px}#musicas{max-height:45vh}
+ .mus{min-height:48px;padding-block:3px}.mus canvas{height:42px}#musicas{max-height:38vh}
+ #fimMenu{display:flex;gap:8px}#fimMenu>#bTocar{flex:1.2}#fimMenu>.linha{flex:2}
 }
-@media (orientation:landscape) and (max-height:420px){#publico{display:none}.painel{gap:6px;padding-block:6px}#musicas{gap:5px;max-height:132px}.painel button{min-height:44px;padding-block:3px}.mus strong{font-size:16px}}
+@media (orientation:landscape) and (max-height:420px){#publico{display:none}.painel{gap:6px;padding-block:6px}#musicas{gap:5px;max-height:86px}#fimMenu button{font-size:15px;padding-inline:6px}.painel button{min-height:44px;padding-block:3px}.mus strong{font-size:16px}}
 @media (max-height:720px) and (orientation:portrait){#publico{display:none}#logo h1{font-size:44px}.painel{gap:8px}}
 </style>
 <div id="menu">
@@ -88,10 +90,12 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
   <div class="painel">
     <p id="publico"></p>
     <button id="bVolta" class="forte" hidden>Continuar o show</button>
+    <div class="seg" id="abas"></div>
     <div id="musicas"></div>
+    <div class="seg" id="insts"></div>
     <div class="seg" id="difs"></div>
-    <button id="bTocar" class="forte">Tocar</button>
-    <div class="linha"><button id="bComo">Como jogar</button><button id="bAjustes">Ajustes</button></div>
+    <div id="fimMenu"><button id="bTocar" class="forte">Tocar</button>
+    <div class="linha"><button id="bComo">Como jogar</button><button id="bAjustes">Ajustes</button></div></div>
   </div>
 </div>
 
@@ -124,6 +128,11 @@ const DIF=[ // códigos salvos pela posição: novos entram no fim
  {nome:'Difícil',faixas:5,passo:1, vao:0,  janela:.11, chega:1.4, erro:5, solta:1}];
 /* Solo: grau da escala:duração em semicolcheias. p = acorde, r = pausa. Cada compasso soma 16.
    base: levada da guitarra base (BASE). bat: levada da bateria (BAT). harm: seções com segunda guitarra em terças. */
+const MAI=[0,2,4,5,7,9,11],MEN=[0,2,3,5,7,8,10];
+const RIFF_MAI=['0p:4 0:2 2:2 4:4 2:2 0:2','3p:4 3:2 5:2 4p:8','0p:4 0:2 2:2 4:4 5:2 4:2','3p:4 4p:4 0p:8'],RIFF_MEN=['0p:4 0:2 2:2 3:4 2:2 0:2','0p:4 0:2 2:2 4:2 3:2 2:4','-2p:4 -2:2 0:2 2:4 0:2 -2:2','-1p:4 -1:2 1:2 0p:8'];
+const SOLO_MAI=['7:2 9:2 11:2 12:2 14:4 11:4','12:2 11:2 9:2 7:2 9:8','13:2 11:2 10:2 8:2 10:4 13:4','12:1 14:1 12:1 10:1 12:4 14:2 16:2 14:4','16:4 14:2 12:2 14:4 11:4','12:2 14:2 16:2 14:2 12:2 10:2 12:4','10:2 11:2 13:2 15:2 13:2 11:2 10:4','11p:4 11:2 11:2 14p:8'];
+const SOLO_MEN=['7:2 9:2 11:2 9:2 7:2 9:2 11:4','14:2 13:2 11:2 9:2 11:4 9:4','12:2 11:2 9:2 7:2 9:2 7:2 5:4','7:1 9:1 7:1 5:1 7:4 9:2 11:2 12:4','10:2 12:2 14:2 12:2 10:2 12:2 14:4','15:4 14:2 12:2 10:4 12:4','13:2 11:2 9:2 11:2 13:2 11:2 9:2 8:2','11p:4 11:2 11:2 11p:8'];
+const INST=['Guitarra','Baixo','Bateria'],SUF=['','b','d'],chave=(im,id,ii)=>MUS[im].id+id+SUF[ii|0];
 const MUS=[
 {id:'laje',nome:'Pôr do Sol',estilo:'Hard rock',bpm:120,tom:40,esc:[0,2,3,5,7,8,10],pede:0,cena:0,amp:{base:[9,3,4500],solo:[16,3.5,4900]},harm:'',nivel:1,
  ordem:'I V R S R F',
@@ -193,37 +202,114 @@ const MUS=[
  V:{ch:[0,0,5,4,0,0,3,4],bat:'d',base:'G',solo:['7:2 7:2 9:2 7:2 11:4 9:4','7:2 7:2 9:2 11:2 13:8','12:2 12:2 11:2 9:2 11:4 9:4','8:2 9:2 11:2 13:2 11:4 r:4']},
  R:{ch:[0,5,2,4,0,5,3,4],bat:'e',base:'S',solo:['14p:6 13:2 11:4 9:4','12p:6 11:2 9:4 11:4','9:4 11:4 13:4 11:4','11p:8 13p:8','14p:6 13:2 11:4 14:4','16:4 14:4 12:4 11:4','10:2 12:2 14:4 12:2 10:2 12:4','11p:12 r:4']},
  S:{ch:[0,0,5,5,3,3,4,4],bat:'e',base:'C',solo:['7:1 9:1 11:1 13:1 14:1 13:1 11:1 9:1 7:1 9:1 11:1 13:1 14:4','16:1 14:1 13:1 11:1 13:1 11:1 9:1 7:1 9:4 11:4','12:1 14:1 16:1 14:1 12:1 11:1 9:1 11:1 12:2 14:2 16:4','18:2 16:2 14:2 13:2 14:8','10:1 12:1 14:1 16:1 17:1 16:1 14:1 12:1 10:1 12:1 14:1 16:1 17:4','15:1 14:1 12:1 10:1 12:1 14:1 15:1 17:1 19:4 17:4','11:1 13:1 15:1 13:1 11:1 13:1 15:1 18:1 16:2 15:2 13:4','11p:2 11p:2 13p:4 14p:8']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},/* tipo 1: clássicas em domínio público. tipo 2: cantigas populares. # sobe meio tom. Seção com + toca uma oitava acima, sem uníssono. */
+{id:'ode',tipo:1,nome:'Ode à Alegria',estilo:'Beethoven',bpm:160,tom:38,esc:MAI,pede:0,cena:0,amp:{solo:[16,3.5,4900]},harm:'A',nivel:1,
+ ordem:'I A S A+ F',I:{ch:[0,3,0,3],bat:'a',base:'P',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,4,0,4,0,4,0,0,4,0,4,4,0,4,0,0],bat:'a',base:'P',batUp:'d',baseUp:'G',solo:['9:4 9:4 10:4 11:4','11:4 10:4 9:4 8:4','7:4 7:4 8:4 9:4','9:6 8:2 8:8','9:4 9:4 10:4 11:4','11:4 10:4 9:4 8:4','7:4 7:4 8:4 9:4','8:6 7:2 7:8','8:4 8:4 9:4 7:4','8:4 9:2 10:2 9:4 7:4','8:4 9:2 10:2 9:4 8:4','7:4 8:4 4:8','9:4 9:4 10:4 11:4','11:4 10:4 9:4 8:4','7:4 7:4 8:4 9:4','8:6 7:2 7:8']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'d',base:'P',solo:SOLO_MAI},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'gruta',tipo:1,nome:'Rei da Montanha',estilo:'Grieg',bpm:150,tom:40,esc:MEN,pede:4,cena:4,amp:{solo:[22,4.5,4600]},harm:'',nivel:2,
+ ordem:'A A A+ A+ S A+ A+ F',
+ A:{ch:[0,0,0,0],bat:'h',base:'H',uni:1,batUp:'d',baseUp:'G',solo:['0:2 1:2 2:2 3:2 4:2 2:2 4:4','3#:2 2:2 3#:4 3:2 1:2 3:4','0:2 1:2 2:2 3:2 4:2 2:2 4:2 7:2','6:2 4:2 2:2 4:2 6:8']},
+ S:{ch:[0,0,5,5,3,3,6,4],bat:'e',base:'C',solo:SOLO_MEN},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'cancan',tipo:1,nome:'Cancã',estilo:'Offenbach',bpm:170,tom:40,esc:MAI,pede:10,cena:1,amp:{solo:[16,4,4900]},harm:'',nivel:3,
+ ordem:'I A A+ S A+ F',I:{ch:[0,3,0,3],bat:'d',base:'P',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,4,4,0,0,4,4,0],bat:'d',base:'P',solo:['7:4 7:4 8:2 10:2 9:2 8:2','11:4 11:4 11:2 12:2 9:2 10:2','8:4 8:4 8:2 10:2 9:2 8:2','7:2 14:2 13:2 12:2 11:2 10:2 9:2 8:2','7:4 7:4 8:2 10:2 9:2 8:2','11:4 11:4 11:2 12:2 9:2 10:2','8:4 8:4 8:2 10:2 9:2 8:2','7:2 14:2 13:2 12:2 11:2 9:2 8:2 7:2']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'d',base:'C',solo:SOLO_MAI},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'quinta',tipo:1,nome:'Quinta Sinfonia',estilo:'Beethoven',bpm:180,tom:36,esc:MEN,pede:14,cena:2,amp:{solo:[24,4.5,4700]},harm:'',nivel:3,
+ ordem:'A A+ I S A A+ F',I:{ch:[0,0,5,6],bat:'d',base:'C',uni:1,solo:RIFF_MEN},
+ A:{ch:[0,4,0,0,4,4,0,4],bat:'h',base:'S',batUp:'e',baseUp:'C',solo:['r:2 4p:2 4p:2 4p:2 2p:8','r:2 3p:2 3p:2 3p:2 1p:8','r:2 4:2 4:2 4:2 2:2 5:2 5:2 5:2','4:2 9:2 9:2 9:2 7:8','r:2 4:2 4:2 4:2 1:2 5:2 5:2 5:2','4:2 10:2 10:2 10:2 8:8','9:2 9:2 8:2 7:2 8:2 8:2 7:2 6:2','7p:4 r:4 4p:8']},
+ S:{ch:[0,0,5,5,3,3,6,4],bat:'e',base:'C',solo:SOLO_MEN},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'tell',tipo:1,nome:'Guilherme Tell',estilo:'Rossini',bpm:160,tom:40,esc:MAI,pede:20,cena:1,amp:{solo:[20,4,4900]},harm:'',nivel:4,
+ ordem:'I A A+ S A+ F',I:{ch:[0,3,0,3],bat:'g',base:'G',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,4,0,0,0,0,4,0],bat:'g',base:'G',solo:['4:1 4:1 4:2 4:1 4:1 4:2 4:1 4:1 7:2 8:2 9:2','4:1 4:1 4:2 4:1 4:1 7:2 9:4 8:2 6:2','4:1 4:1 4:2 4:1 4:1 4:2 4:1 4:1 7:2 8:2 9:2','7:2 9:2 11:6 10:2 9:2 8:2','7:4 9:4 7:8','4:1 4:1 4:2 4:1 4:1 4:2 4:1 4:1 7:2 8:2 9:2','4:1 4:1 4:2 4:1 4:1 7:2 9:4 8:2 6:2','7p:4 r:4 7p:8']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'e',base:'C',solo:SOLO_MAI},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'tocata',tipo:1,nome:'Tocata e Fuga',estilo:'Bach',bpm:120,tom:38,esc:[0,2,3,5,7,8,11],pede:26,cena:3,amp:{solo:[28,5,4700]},harm:'',nivel:4,
+ ordem:'A I A+ S A+ F',I:{ch:[0,0,5,6],bat:'h',base:'H',uni:1,solo:RIFF_MEN},
+ A:{ch:[0,0,0,0,4,0,0,0],bat:'h',base:'S',batUp:'e',baseUp:'C',solo:['11:1 10:1 11:6 r:2 10:1 9:1 8:1 7:1 6:2','7:12 r:4','4:1 3:1 4:6 r:2 3:1 2:1 1:1 0:1 -1:2','0:12 r:4','-1:2 1:2 3:2 5:2 6:2 8:2 10:2 12:2','13:4 r:4 14p:8','11:1 10:1 11:1 9:1 11:1 8:1 11:1 7:1 11:1 6:1 11:1 7:1 11:1 8:1 11:1 9:1','11:1 10:1 11:1 9:1 11:1 8:1 11:1 7:1 6:4 7p:4']},
+ S:{ch:[0,0,5,5,3,3,6,4],bat:'e',base:'C',solo:SOLO_MEN},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'turca',tipo:1,nome:'Marcha Turca',estilo:'Mozart',bpm:132,tom:45,esc:MEN,pede:32,cena:0,amp:{solo:[20,4,5000]},harm:'',nivel:4,
+ ordem:'I A S A F',I:{ch:[0,0,5,6],bat:'d',base:'P',uni:1,solo:RIFF_MEN},
+ A:{ch:[0,0,0,4,4,0,0,4,4],bat:'d',base:'P',solo:['r:12 8:1 7:1 6#:1 7:1','9:2 r:2 10:1 9:1 8:1 9:1 11:2 r:2 12:1 11:1 10#:1 11:1','15:1 14:1 13#:1 14:1 15:1 14:1 13#:1 14:1 16:4 14:2 16:2','15:2 14:2 13:2 14:2 15:2 14:2 13:2 14:2','15:2 14:2 13:2 12#:2 11:4 8:1 7:1 6#:1 7:1','9:2 r:2 10:1 9:1 8:1 9:1 11:2 r:2 12:1 11:1 10#:1 11:1','15:1 14:1 13#:1 14:1 15:1 14:1 13#:1 14:1 16:4 14:2 16:2','15:2 14:2 13:2 14:2 15:2 14:2 13:2 14:2','15:2 14:2 13:2 12#:2 11:4 r:4']},
+ S:{ch:[0,0,5,5,3,3,6,4],bat:'e',base:'C',solo:SOLO_MEN},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'estrela',tipo:2,nome:'Brilha, Brilha, Estrelinha',estilo:'Cantiga em doom',bpm:100,tom:36,esc:MAI,pede:0,cena:3,amp:{solo:[22,5,4400]},harm:'A',nivel:1,
+ ordem:'I A A+ S A+ F',I:{ch:[0,3,0,3],bat:'h',base:'H',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,3,0,0,0,3],bat:'h',base:'H',solo:['7:2 7:2 11:2 11:2 12:2 12:2 11:4','10:2 10:2 9:2 9:2 8:2 8:2 7:4','11:2 11:2 10:2 10:2 9:2 9:2 8:4','11:2 11:2 10:2 10:2 9:2 9:2 8:4','7:2 7:2 11:2 11:2 12:2 12:2 11:4','10:2 10:2 9:2 9:2 8:2 8:2 7:4']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'a',base:'P',solo:SOLO_MAI},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'frei',tipo:2,nome:'Frei João',estilo:'Cantiga em punk',bpm:176,tom:40,esc:MAI,pede:2,cena:1,amp:{solo:[16,4,4900]},harm:'A',nivel:2,
+ ordem:'I A A+ S A A+ F',I:{ch:[0,3,0,3],bat:'d',base:'P',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,0,0,0,0,0,0,0],bat:'d',base:'P',solo:['7:4 8:4 9:4 7:4','7:4 8:4 9:4 7:4','9:4 10:4 11:8','9:4 10:4 11:8','11:2 12:2 11:2 10:2 9:4 7:4','11:2 12:2 11:2 10:2 9:4 7:4','7:4 4:4 7:8','7:4 4:4 7:8']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'d',base:'C',solo:SOLO_MAI},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'sino',tipo:2,nome:'Bate o Sino',estilo:'Natal em speed metal',bpm:190,tom:40,esc:MAI,pede:6,cena:3,amp:{solo:[20,4,5000]},harm:'A',nivel:2,
+ ordem:'I A S A+ F',I:{ch:[0,3,0,3],bat:'e',base:'C',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,0,0,0,3,0,4,4,0,0,0,0,3,0,4,0],bat:'d',base:'G',batUp:'e',solo:['9:4 9:4 9:8','9:4 9:4 9:8','9:4 11:4 7:6 8:2','9:16','10:4 10:4 10:6 10:2','10:4 9:4 9:4 9:2 9:2','9:4 8:4 8:4 9:4','8:8 11:8','9:4 9:4 9:8','9:4 9:4 9:8','9:4 11:4 7:6 8:2','9:16','10:4 10:4 10:6 10:2','10:4 9:4 9:4 9:2 9:2','11:4 11:4 10:4 8:4','7:16']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'e',base:'C',solo:SOLO_MAI},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'gato',tipo:2,nome:'Atirei o Pau no Gato',estilo:'Cantiga em hardcore',bpm:168,tom:40,esc:MAI,pede:9,cena:4,amp:{solo:[18,4,4900]},harm:'',nivel:2,
+ ordem:'I A A+ S A A+ F',I:{ch:[0,3,0,3],bat:'d',base:'P',uni:1,solo:RIFF_MAI},
+ A:{ch:[0,3,0,4,0,4,0,0],bat:'d',base:'P',solo:['11:2 10:2 9:2 8:2 9:2 10:2 11:2 11:2','11:4 12:2 10:2 12:2 12:2 12:4','11:2 9:2 11:2 11:2 11:4 10:2 8:2','10:2 10:2 10:4 9:2 7:2 9:2 9:2','9:4 8:2 9:2 10:4 8:2 9:2','10:4 11:2 10:2 8:4 7:4','r:8 7p:8','7p:2 r:2 7p:2 r:2 7p:8']},
+ S:{ch:[0,0,3,3,4,4,0,4],bat:'d',base:'C',solo:SOLO_MAI},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}}];
 const grau=(m,g)=>{const n=m.esc.length,o=Math.floor(g/n);return m.esc[g-o*n]+12*o};
 /* Partitura completa: cada compasso com acorde, levada e as notas do solo */
 function partitura(m){
- const passo=60/m.bpm/4,comp=[],solo=[];let c=0;
- for(const s of m.ordem.split(' ')){const p=m[s];
-  p.ch.forEach((acd,i)=>{const txt=p.solo[i%p.solo.length];comp.push({sec:s,ac:acd,bat:p.bat,base:p.base,uni:!!p.uni,i,ult:i===p.ch.length-1});
+ const passo=60/m.bpm/4,comp=[],solo=[],bat=[],base=[];let c=0;
+ for(const s0 of m.ordem.split(' ')){const up=s0.endsWith('+'),s=up?s0.slice(0,-1):s0,p=m[s],uni=!!p.uni&&!up,bs=up&&p.baseUp||p.base,bt=up&&p.batUp||p.bat;
+  p.ch.forEach((acd,i)=>{const txt=p.solo[i%p.solo.length],k={sec:s,ac:acd,bat:bt,base:bs,uni,i,ult:i===p.ch.length-1},t0=c*16*passo,ini=solo.length;comp.push(k);
    let q=0;for(const tk of txt.split(' ')){const[a,l]=tk.split(':'),len=+l;
-    if(a!=='r')solo.push({c,q,len,sec:s,g:parseInt(a),p:a.endsWith('p'),t:(c*16+q)*passo,midi:m.tom+12+grau(m,parseInt(a))});
+    if(a!=='r'){const g=parseInt(a)+(up?7:0);solo.push({c,q,len,sec:s,g,p:a.endsWith('p'),t:t0+q*passo,midi:m.tom+12+grau(m,g)+(a.includes('#')?1:0)})}
     q+=len}
-   if(q!==16)throw Error(m.id+' '+s+i+' soma '+q);c++})}
- return{comp,solo,passo,dura:c*16*passo}}
-/* Transforma o solo em notas para tocar, conforme a dificuldade */
-function monta(im,id){
- const m=MUS[im],d=DIF[id],P=partitura(m),L=d.faixas,out=[];let ult=-9,ufx=-1,umidi=0;
- for(const n of P.solo){
-  if(n.q%d.passo||n.t-ult<d.vao-.001)continue;
-  const jan=n.c>>1,h=[...new Set(P.solo.filter(x=>x.c>>1===jan&&x.q%d.passo===0).map(x=>x.midi))].sort((a,b)=>a-b);
-  let f=h.length<2?L>>1:Math.round(h.indexOf(n.midi)*(L-1)/(h.length-1));
+   if(q!==16)throw Error(m.id+' '+s+i+' soma '+q);
+   /* bateria. k: 0 bumbo, 1 caixa, 2 chimbal, 3 tom, 4 prato */
+   const B=BAT[bt],vir=k.ult&&bt!=='f',ev=(j,kk,g,v)=>bat.push({c,q:j,t:t0+j*passo,k:kk,g,v:v|0});
+   if(i===0||bt==='f'||(bt==='b'&&i%2===0))ev(0,4,.7);
+   for(let j=0;j<16;j++){
+    if(vir&&j>=12){if(j===12){ev(j,0,.9);ev(j,1,.8)}else ev(j,3,.85,j-13);if(j===14)ev(j,0,.8);continue}
+    if(B[0][j]==='x')ev(j,0,.95);if(B[1][j]==='x')ev(j,1,.85);if(B[2][j]==='x')ev(j,2,j%4?.45:.7,bt==='b'?1:0)}
+   /* guitarra base (raiz) e baixo (mb), uma oitava abaixo */
+   const rz=m.tom+grau(m,acd)-(grau(m,acd)>6?12:0);
+   if(uni)for(let x=ini;x<solo.length;x++){const n=solo[x],ab=n.len<2;base.push({c,q:n.q,len:n.len,t:n.t,raiz:n.midi-12,mb:n.midi-24,pal:ab?1:0,d:n.len*passo*(ab?.9:.97),g:ab?.75:.85,am:ab?.005:.55})}
+   else{const pat=BASE[bs],lon=bs==='S'||bs==='F';
+    for(let j=0;j<16;j++){if(pat[j]==='.')continue;let e=j+1;while(e<16&&pat[e]==='.')e++;const dd=(e-j)*passo,ab=pat[j]!=='X';
+     base.push({c,q:j,len:e-j,t:t0+j*passo,raiz:rz,mb:rz-12+(j===14&&bs!=='F'?7:0),pal:ab?1:0,d:ab?Math.min(dd,passo*1.6)*.9:bs==='F'?dd+1.6:dd*.97,g:ab?.75:.85,am:ab?.005:lon?.75:.5})}}
+   c++})}
+ bat.sort((a,b)=>a.t-b.t||a.k-b.k);
+ return{comp,solo,bat,base,passo,dura:c*16*passo}}
+/* Transforma a parte do instrumento (0 guitarra, 1 baixo, 2 bateria) em notas para tocar, conforme a dificuldade */
+function monta(im,id,ii){ii=ii|0;
+ const m=MUS[im],d=DIF[id],P=partitura(m),L=d.faixas,out=[],fim={dura:P.dura,passo:P.passo,comp:P.comp};
+ if(ii===2){const mapa=L===3?[0,1,-1,2,2]:L===4?[0,1,-1,2,3]:[0,1,2,3,4],ult=[-9,-9,-9,-9,-9],vg=id===0?d.vao:id===1?.2:.1;let tu=-9;
+  for(const e of P.bat){const f=mapa[e.k];if(f<0||e.q%d.passo)continue;
+   if(e.k===0&&e.q%(id===2&&P.passo>=.095?2:4))continue;if(e.k===2&&(e.q%4!==2||out.some(o=>Math.abs(o.t-e.t)<.001)))continue;
+   if(e.t-ult[f]<vg-.001||(id===0&&e.t-tu<d.vao-.001))continue;
+   if(id===1&&out.filter(o=>Math.abs(o.t-e.t)<.001).length>=2)continue;
+   const jan=e.c>>1;out.push({t:e.t,f,d:0,fr:jan%3===1?jan:-1});ult[f]=e.t;tu=e.t}
+  return{notas:out,...fim}}
+ const src=ii===1?P.base.map(h=>({c:h.c,q:h.q,len:h.len,t:h.t,midi:h.raiz,p:false})):P.solo,vao=ii===1?Math.max(d.vao,id===2?.12:0):d.vao;let ult=-9,ufx=-1,umidi=0;
+ for(const n of src){
+  if(n.q%d.passo||n.t-ult<vao-.001)continue;
+  const jan=n.c>>1,h=[...new Set(src.filter(x=>x.c>>1===jan&&x.q%d.passo===0).map(x=>x.midi))].sort((a,b)=>a-b);
+  let f=ii===1&&h.length<3?((Math.round(n.midi)*3+(n.q>>2))%L+L)%L:h.length<2?L>>1:Math.round(h.indexOf(n.midi)*(L-1)/(h.length-1));
   if(f===ufx&&n.midi!==umidi){f+=n.midi>umidi?1:-1;if(f<0)f=1;if(f>=L)f=L-2}
   const seg=n.len>=6&&n.len*P.passo>.55?(n.len-1.5)*P.passo:0, fr=jan%3===1?jan:-1;
   out.push({t:n.t,f,d:seg,fr});
   if(n.p&&id>0){const g=f+2<L?f+2:f-2;out.push({t:n.t,f:g,d:seg,fr})}
   ult=n.t;ufx=f;umidi=n.midi}
- return{notas:out,dura:P.dura,passo:P.passo,comp:P.comp}}
+ return{notas:out,...fim}}
 
 /* Um show em andamento. e: 0 esperando, 1 acertou, 2 perdeu, 3 segurando */
-function novoShow(im,id){
- const M=monta(im,id),fr={};
+function novoShow(im,id,ii){ii=ii|0;
+ const M=monta(im,id,ii),fr={};
  for(const n of M.notas){n.e=0;if(n.fr>=0)(fr[n.fr]=fr[n.fr]||{n:0,ok:0}).n++}
- return{im,id,...M,fr,pontos:0,seq:0,maior:0,perf:0,bom:0,perdeu:0,galera:60,raio:0,ligado:0,t:-9,i0:0,fim:0,ev:[]}}
+ return{im,id,ii,...M,fr,pontos:0,seq:0,maior:0,perf:0,bom:0,perdeu:0,galera:60,raio:0,ligado:0,t:-9,i0:0,fim:0,ev:[]}}
 const multi=s=>Math.min(4,1+Math.floor(s.seq/10))*(s.ligado?2:1);
 function falha(s,q){s.seq=0;s.galera=Math.max(0,s.galera-q);if(s.galera<=0&&!s.fim)s.fim=2}
 function aperta(s,f,t){
@@ -250,19 +336,19 @@ const precisao=s=>(s.perf+s.bom*.7)/Math.max(1,s.notas.length);
 const estrelas=s=>{const p=precisao(s);return p>=.95?5:p>=.86?4:p>=.74?3:p>=.6?2:1};
 
 /* Progresso salvo */
-const vazio=()=>({v:VERSAO,rec:{},mus:0,dif:0,vel:1,atraso:0,shows:0,viuComo:0,run:null});
+const vazio=()=>({v:VERSAO,rec:{},mus:0,dif:0,inst:0,aba:0,vel:1,atraso:0,shows:0,viuComo:0,run:null});
 const num=(x,a,b,p)=>typeof x==='number'&&isFinite(x)?Math.min(b,Math.max(a,x)):p;
 function confere(o){
  const s=vazio();if(!o||typeof o!=='object')return s;
- for(const m of MUS)DIF.forEach((_,d)=>{const r=o.rec&&o.rec[m.id+d];if(r&&typeof r==='object')s.rec[m.id+d]={p:Math.round(num(r.p,0,1e7,0)),e:Math.round(num(r.e,0,5,0)),c:r.c?1:0}});
- s.mus=Math.round(num(o.mus,0,MUS.length-1,0));s.dif=Math.round(num(o.dif,0,2,0));s.vel=Math.round(num(o.vel,0,2,1));
+ for(const m of MUS)for(const x of SUF)DIF.forEach((_,d)=>{const k=m.id+d+x,r=o.rec&&o.rec[k];if(r&&typeof r==='object')s.rec[k]={p:Math.round(num(r.p,0,1e7,0)),e:Math.round(num(r.e,0,5,0)),c:r.c?1:0}});
+ s.mus=Math.round(num(o.mus,0,MUS.length-1,0));s.inst=Math.round(num(o.inst,0,2,0));s.aba=Math.round(num(o.aba,0,2,0));s.dif=Math.round(num(o.dif,0,2,0));s.vel=Math.round(num(o.vel,0,2,1));
  s.atraso=num(o.atraso,-300,500,0);s.shows=Math.round(num(o.shows,0,1e6,0));s.viuComo=o.viuComo?1:0;
  const r=o.run;if(r&&typeof r==='object'&&MUS[r.im]&&DIF[r.id]&&typeof r.e==='string'&&/^[0-3]*$/.test(r.e))s.run=r;
  return s}
 const totalEst=S=>Object.values(S.rec).reduce((a,r)=>a+r.e,0);
-const guarda=s=>({im:s.im,id:s.id,t:s.t,e:s.notas.map(n=>n.e).join(''),x:[s.pontos,s.seq,s.maior,s.perf,s.bom,s.perdeu,s.galera,s.raio,s.ligado]});
+const guarda=s=>({im:s.im,id:s.id,ii:s.ii,t:s.t,e:s.notas.map(n=>n.e).join(''),x:[s.pontos,s.seq,s.maior,s.perf,s.bom,s.perdeu,s.galera,s.raio,s.ligado]});
 function recupera(r){
- const s=novoShow(r.im,r.id);if(r.e.length!==s.notas.length||!Array.isArray(r.x))return null;
+ const s=novoShow(r.im,r.id,r.ii===1||r.ii===2?r.ii:0);if(r.e.length!==s.notas.length||!Array.isArray(r.x))return null;
  const t=num(r.t,0,s.dura,0);
  s.notas.forEach((n,i)=>{n.e=+r.e[i];if(n.e===3)n.e=1;if(n.e===0&&n.t<t-.2)n.e=2;if(n.fr>=0&&n.e===1)s.fr[n.fr].ok++});
  const x=r.x.map(v=>num(v,0,1e7,0));
@@ -327,47 +413,45 @@ function amplifica(o,ganho,corte,baixo){
  const c=1-Math.exp(-6.2832*corte/SR),d=1-Math.exp(-6.2832*baixo/SR);let a=0,b=0,l=0;
  for(let i=0;i<o.length;i++){l+=d*(o[i]-l);const x=Math.tanh((o[i]-l)*ganho+.12)-.119;a+=c*(x-a);b+=c*(a-b);o[i]=b}}
 function normaliza(o,alvo){let p=0;for(let i=0;i<o.length;i++){const a=Math.abs(o[i]);if(a>p)p=a}if(p)for(let i=0;i<o.length;i++)o[i]*=alvo/p}
-/* devolve {banda:[esquerda,direita], solo, erros}: a base é gravada duas vezes, uma de cada lado */
-async function grava(im,passou){
- const m=MUS[im],P=partitura(m),N=(P.dura+2.4)*SR|0,gl=new Float32Array(N),gr=new Float32Array(N),so=new Float32Array(N),bx=new Float32Array(N),dr=new Float32Array(N),T=tambores(),q=P.passo,A=m.amp;
+/* devolve {banda:[esquerda,direita], solo, erros}. solo é o instrumento de quem joga (ii), banda é o resto */
+async function grava(im,passou,ii){ii=ii|0;
+ const m=MUS[im],P=partitura(m),N=(P.dura+2.4)*SR|0,gl=new Float32Array(N),gr=new Float32Array(N),so=new Float32Array(N),bx=new Float32Array(N),dr=new Float32Array(N),T=tambores(),q=P.passo,A=m.amp.solo;
  const folga=()=>new Promise(r=>setTimeout(r,0));
- const porComp=P.comp.map(()=>[]);for(const n of P.solo)porComp[n.c].push(n);
- for(let c=0;c<P.comp.length;c++){const k=P.comp[c],t0=c*16*q,B=BAT[k.bat],r=m.tom+grau(m,k.ac)-(grau(m,k.ac)>6?12:0);
-  const virada=k.ult&&k.bat!=='f';
-  for(let i=0;i<16;i++){const t=t0+i*q;
-   if(virada&&i>=12){if(i===12){soma(dr,T.caixa,t,.8);soma(dr,T.bumbo,t,.9)}else soma(dr,T.tom[i-13],t,.85);if(i===14)soma(dr,T.bumbo,t,.8);continue}
-   if(B[0][i]==='x')soma(dr,T.bumbo,t,.95);if(B[1][i]==='x')soma(dr,T.caixa,t,.85);
-   if(B[2][i]==='x')soma(dr,k.bat==='b'?T.aberto:T.chimbal,t,i%4?.45:.7)}
-  if(k.i===0||k.bat==='f'||(k.bat==='b'&&k.i%2===0))soma(dr,T.prato,t0,.7);
-  /* acorde de quinta nas duas guitarras base (uma de cada lado) e nota do baixo uma oitava abaixo */
-  const ac=(raiz,t,d,g,am,pal)=>{for(let l=0;l<2;l++){const o=l?gr:gl,at=l?.004+Math.random()*.006:Math.random()*.003,ds=l?.05:-.04;
-    (pal?[0,7]:[0,7,12]).forEach((h,j)=>cordaE(o,raiz+h+ds,t+at+j*.003,d,g*(j===2?.7:1),am,{pal,bri:pal?.5:.65}))}
-   corda(bx,raiz-12,t,Math.min(d,q*6),pal?.8:1,pal?.08:.4);corda(bx,raiz,t,Math.min(d,q*6),.4,pal?.08:.4)};
-  if(k.uni)for(const n of porComp[c]){const d=n.len*q;if(n.len<2)ac(n.midi-12,n.t,d*.9,.75,.005,1);else ac(n.midi-12,n.t,d*.97,.85,.55,0)}
-  else{const pat=BASE[k.base],lon=k.base==='S'||k.base==='F';
-   for(let i=0;i<16;i++){if(pat[i]==='.')continue;let j=i+1;while(j<16&&pat[j]==='.')j++;const d=(j-i)*q;
-    if(pat[i]==='X')ac(r,t0+i*q,k.base==='F'?d+1.6:d*.97,.85,lon?.75:.5,0);else ac(r,t0+i*q,Math.min(d,q*1.6)*.9,.75,.005,1)}}
-  if(c%4===3){passou&&passou(c/P.comp.length*.6);await folga()}}
+ for(const e of P.bat)soma(dr,e.k===0?T.bumbo:e.k===1?T.caixa:e.k===2?(e.v?T.aberto:T.chimbal):e.k===3?T.tom[e.v]:T.prato,e.t,e.g);
+ passou&&passou(.08);await folga();
+ let k=0;for(const h of P.base){
+  for(let l=0;l<2;l++){const o=l?gr:gl,at=l?.004+Math.random()*.006:Math.random()*.003,ds=l?.05:-.04;
+   (h.pal?[0,7]:[0,7,12]).forEach((x,j)=>cordaE(o,h.raiz+x+ds,h.t+at+j*.003,h.d,h.g*(j===2?.7:1),h.am,{pal:h.pal,bri:h.pal?.5:.65}))}
+  const db=Math.min(h.d,q*6);corda(bx,h.mb,h.t,db,h.pal?.8:1,h.pal?.08:.4);corda(bx,h.mb+12,h.t,db,.4,h.pal?.08:.4);
+  if(++k%50===0){passou&&passou(.08+.5*k/P.base.length);await folga()}}
  for(const n of P.solo){const d=n.len*q*(n.len>3?.97:.93),lg=n.len>=4,am=lg?.9:.6;
   cordaE(so,n.midi,n.t,d,.8,am,{vib:n.len>=6?1:0,bri:.7});
   if(n.p){cordaE(so,n.midi+7,n.t+.003,d,.7,am,{bri:.6});cordaE(so,n.midi+12,n.t+.006,d,.5,am,{bri:.6})}
   else if(m.harm.includes(n.sec)&&n.len>=2)cordaE(so,m.tom+12+grau(m,n.g+2),n.t+.004,d,.5,am,{vib:n.len>=6?1:0,bri:.65})}
  passou&&passou(.7);await folga();
- amp(gl,...A.solo);await folga();amp(gr,...A.solo);passou&&passou(.82);await folga();amp(so,...A.solo);biq(bx,'hp',32,.7);for(let i=0;i<N;i++)bx[i]=Math.tanh(bx[i]*6);biq(bx,'pk',80,1,3);biq(bx,'pk',900,1,6);biq(bx,'lp',2600,.7);normaliza(bx,1);passou&&passou(.94);await folga();
- normaliza(gl,1);normaliza(gr,1);normaliza(so,1);
+ const ampB=o=>{biq(o,'hp',32,.7);for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]*6);biq(o,'pk',80,1,3);biq(o,'pk',900,1,6);biq(o,'lp',2600,.7)};
+ amp(gl,...A);await folga();amp(gr,...A);passou&&passou(.82);await folga();amp(so,...A);ampB(bx);passou&&passou(.94);await folga();
+ normaliza(gl,1);normaliza(gr,1);normaliza(so,1);normaliza(bx,1);
  const D=Math.round(q*3*SR);for(let i=D;i<N;i++)so[i]+=so[i-D]*.2;
- for(let i=0;i<N;i++){const c=dr[i]*.8+bx[i]*.5,a=gl[i],b=gr[i];gl[i]=Math.tanh(c+a*.5+b*.1);gr[i]=Math.tanh(c+b*.5+a*.1)}
+ /* a banda leva tudo menos o instrumento de quem joga */
+ const mine=ii===1?bx:ii===2?dr:so,kd=ii===2?0:.8,kb=ii===1?0:.5,ks=ii===0?0:.42;
+ for(let i=0;i<N;i++){const c=dr[i]*kd+bx[i]*kb+so[i]*ks,a=gl[i],b=gr[i];gl[i]=Math.tanh(c+a*.5+b*.1);gr[i]=Math.tanh(c+b*.5+a*.1)}
  let p=0;for(let i=0;i<N;i++){const a=Math.abs(gl[i]),b=Math.abs(gr[i]);if(a>p)p=a;if(b>p)p=b}for(let i=0;i<N;i++){gl[i]*=.72/p;gr[i]*=.72/p}
- normaliza(so,.62);
- /* guitarra tocando errado: 0 notas vizinhas brigando, 1 nota desafinada caindo, 2 trítono grave, 3 cordas abafadas */
- const erros=[],X0=m.tom+12;
+ if(ii===2)for(let i=0;i<N;i++)mine[i]=Math.tanh(mine[i]*.9);
+ normaliza(mine,ii===0?.62:ii===1?.75:.8);
+ /* tocando errado. 0, 1 e 2: erros ao perder uma nota. 3: toque no vazio */
+ const erros=[],X0=m.tom+12,R=()=>Math.random()*2-1;
  for(let v=0;v<4;v++){const e=new Float32Array(.7*SR|0);
-  if(v===0){cordaE(e,X0+6,0,.5,.8,.01,{cai:3,bri:.7});cordaE(e,X0+7,.004,.5,.6,.01,{cai:2})}
-  if(v===1)cordaE(e,X0+13,0,.55,.8,.03,{vib:7,cai:4,bri:.7});
-  if(v===2){cordaE(e,X0-11,0,.5,.9,.02,{bri:.8,cai:1});cordaE(e,X0-5,.006,.5,.7,.02,{cai:-1})}
-  if(v===3){cordaE(e,X0-7,0,.12,.9,.00002,{pal:1,bri:.9});cordaE(e,X0-2,.012,.12,.8,.00002,{pal:1,bri:.9});for(let i=0;i<600;i++)e[i]+=(Math.random()*2-1)*.5*(1-i/600)}
-  amp(e,...A.solo);normaliza(e,.6);for(let i=0;i<1500;i++)e[e.length-1-i]*=i/1500;erros.push(e)}
- passou&&passou(1);return{banda:[gl,gr],solo:so,erros}}
+  if(ii===2){for(let i=0;i<e.length;i++){const t=i/SR;e[i]=v===0?(Math.sin(t*5650)+Math.sin(t*9420))*Math.exp(-t*60)*.6:v===1?R()*Math.exp(-t*28)*.5:v===2?Math.sin(t*(880-t*2400))*Math.exp(-t*14)+R()*Math.exp(-t*90)*.4:(R()*.6+Math.sin(t*12560))*Math.exp(-t*130)*.6}
+   if(v===1)biq(e,'hp',3000,.7)}
+  else{const b=ii===1?m.tom-12:X0;
+   if(v===0){cordaE(e,b+6,0,.5,.8,.01,{cai:3,bri:.7});cordaE(e,b+7,.004,.5,.6,.01,{cai:2})}
+   if(v===1)cordaE(e,b+13,0,.55,.8,.03,{vib:7,cai:4,bri:.7});
+   if(v===2){cordaE(e,b+(ii?1:-11),0,.5,.9,.02,{bri:.8,cai:1});cordaE(e,b+(ii?7:-5),.006,.5,.7,.02,{cai:-1})}
+   if(v===3){cordaE(e,b+(ii?5:-7),0,.12,.9,.00002,{pal:1,bri:.9});cordaE(e,b+(ii?10:-2),.012,.12,.8,.00002,{pal:1,bri:.9});for(let i=0;i<600;i++)e[i]+=R()*.5*(1-i/600)}
+   if(ii===1)ampB(e);else amp(e,...A)}
+  normaliza(e,ii===2?.95:.6);for(let i=0;i<1500;i++)e[e.length-1-i]*=i/1500;erros.push(e)}
+ passou&&passou(1);return{banda:[gl,gr],solo:mine,erros}}
 </script>
 
 <script>
@@ -615,11 +699,12 @@ function desenha(agora){
  if(!FX.apagao){fachos(X,T,ic,s?(forte?.36:fim?.3:.1+.1*gal+(mult-1)*.03):.13);luzes(X,T,forte)}
  falantes(X);fumaca(X,T);
  const dan=mov?bt:0,sb=Math.sin(dan*Math.PI),ab=Math.abs(sb),s2=Math.sin(dan*TAU),festa=forte||fim,cc=joga?s.comp[Math.max(0,Math.floor(t/(s.passo*16)))]:null;
- bateria(X,mx,ly-5*u,100*u,BANDA[2],{T,cab:s2*.1,incl:sb*.04,boca:festa?1:0,pisca:(T+1)%4.1<.12});
- musico(X,mx+60*u,ly+5*u,116*u,BANDA[1],{ag:ab*.3,incl:sb*.07,cab:s2*.09+sb*.05,bal:-Math.sin(dan*Math.PI-.7)*.8,pe:[Math.max(0,sb)*3.5,Math.max(0,-sb)*3.5],casa:cc?cc.ac/6:.5+.4*Math.sin(dan*.5),
-  toque:mov?Math.sin(dan*TAU*2)*.5+.5:.5,vib:FX.bumbo,gang:sb*.04-(fim?.25:0),boca:festa?.9:0,pisca:(T+2)%3.3<.12});
- musico(X,mx-56*u,ly+9*u,124*u,BANDA[0],{ag:ab*(.25+.06*mult)+(forte?.55:0),abre:forte?7:fim?3:0,incl:sb*.04-(forte?.14:0)+FX.erro*.08,cab:s2*(.05+.04*mult+(forte?.1:0))+FX.erro*.35,bal:-Math.sin(dan*TAU-.9)*.5,
-  gang:(forte?-.24:fim?-.5:0)-FX.toque*.04,casa:FX.casa,toque:joga?FX.toque:mov?Math.sin(dan*TAU*2)*.5+.5:.5,vib:joga?FX.toque:.6,pulo:FX.py,boca:festa?1:mult>=3?.6:0,triste:FX.erro>.45,pisca:T%3.7<.12});
+ const eu=s?s.ii:S.inst,auto=mov?Math.sin(dan*TAU*2)*.5+.5:.5,er=FX.erro;
+ bateria(X,mx,ly-5*u,100*u,BANDA[2],{T,cab:s2*.1+(eu===2?er*.35:0),incl:sb*.04,boca:festa?1:0,triste:eu===2&&er>.45,pisca:(T+1)%4.1<.12});
+ musico(X,mx+60*u,ly+5*u,116*u,BANDA[1],{ag:ab*.3,incl:sb*.07+(eu===1?er*.08:0),cab:s2*.09+sb*.05+(eu===1?er*.35:0),bal:-Math.sin(dan*Math.PI-.7)*.8,pe:[Math.max(0,sb)*3.5,Math.max(0,-sb)*3.5],casa:eu===1&&joga?FX.casa:cc?cc.ac/6:.5+.4*Math.sin(dan*.5),
+  toque:eu===1&&joga?FX.toque:auto,vib:eu===1&&joga?FX.toque:FX.bumbo,gang:sb*.04-(fim?.25:0),pulo:eu===1?FX.py:0,boca:festa?.9:0,triste:eu===1&&er>.45,pisca:(T+2)%3.3<.12});
+ musico(X,mx-56*u,ly+9*u,124*u,BANDA[0],{ag:ab*(.25+.06*mult)+(forte?.55:0),abre:forte?7:fim?3:0,incl:sb*.04-(forte?.14:0)+(eu?0:er*.08),cab:s2*(.05+.04*mult+(forte?.1:0))+(eu?0:er*.35),bal:-Math.sin(dan*TAU-.9)*.5,
+  gang:(forte?-.24:fim?-.5:0)-FX.toque*.04,casa:eu||!joga?.5+.45*Math.sin(dan*1.7):FX.casa,toque:joga&&!eu?FX.toque:auto,vib:joga&&!eu?FX.toque:.6,pulo:eu?0:FX.py,boca:festa?1:mult>=3?.6:0,triste:!eu&&er>.45,pisca:T%3.7<.12});
  if(FX.jatos>0&&mov)for(const q of[-1,1])for(let i=0;i<3;i++)pt(FX.cena,mx+q*128*u,ly+4*u,(Math.random()-.5)*70*u,-(260+Math.random()*240)*u,.5+Math.random()*.4,Math.random()<.3?'#ffffff':'#ffc93c',{g:520*u,r:6*u});
  if((vivo&&gal>.7||fim)&&mov){FX.tm-=dt;if(FX.tm<=0){FX.tm=.45;pt(FX.cena,Math.random()*W,G.longe-10*u,0,-(40+Math.random()*30)*u,2,COR[Math.random()*5|0],{k:3,g:0,r:9*u,f:Math.random()*9})}}
  partes(X,FX.cena,dt,T);
@@ -659,6 +744,7 @@ function desenha(agora){
   if(es&&n.e===0&&mov){X.save();X.translate(nx+r*.17,ny-r*.2);X.rotate(T*3+i);X.globalAlpha=.6+.4*Math.sin(T*9+i);X.fillStyle='#fff';X.beginPath();for(let k=0;k<8;k++){const a=k/8*TAU,d=k%2?r*.04:r*.14;X.lineTo(Math.cos(a)*d,Math.sin(a)*d)}X.fill();X.restore()}}
  if(vivo&&mov&&(mult>=4||forte)&&Math.random()<.5){const f=Math.random()<.5?-.5:L-.5,e=.75+Math.random()*.5;pt(FX.part,xis(f,e,L),yps(e),(Math.random()-.5)*30,-60-Math.random()*90,.6,forte?'#9fe8ff':'#ff8a4a',{g:-60,r:7})}
  partes(X,FX.part,dt,T);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.lineJoin='round';X.textAlign='center';
+ if(s.ii===2&&espera>0){const nm=L===3?['Bumbo','Caixa','Pratos']:L===4?['Bumbo','Caixa','Tom','Prato']:['Bumbo','Caixa','Chimbal','Tom','Prato'];X.font='700 13px Barlow,sans-serif';X.lineWidth=4;X.strokeStyle='#2a0f2e';X.fillStyle='#fff3dc';for(let f=0;f<L;f++){X.strokeText(nm[f],xis(f,1,L),G.hit-RA-8);X.fillText(nm[f],xis(f,1,L),G.hit-RA-8)}}
  if(FX.faixa&&(FX.faixa.v-=dt)>0){const a=FX.faixa,k=Math.min(1,(1.4-a.v)*7);X.save();X.translate(W/2,G.dei?H*.25:G.palco*.52);X.rotate(-.06);const z=mov?.5+.5*k+Math.max(0,.2-(1.4-a.v))*1.2:1;X.scale(z,z);X.globalAlpha=Math.min(1,a.v*3);
   X.font='400 '+(G.dei?40:50)+'px Shrikhand';X.lineWidth=10;X.strokeStyle='#2a0f2e';X.strokeText(a.t,0,0);X.fillStyle=a.c;X.fillText(a.t,0,0);X.restore()}
  if(FX.aviso&&(FX.aviso.v-=dt)>0){const a=FX.aviso,py=G.dei?G.hit-H*.24:G.hit-(G.hit-G.longe)*.36,z=mov?1+Math.max(0,a.v-.58)*4:1;X.save();X.translate(G.dei?Math.max(92,G.cx-G.larg*.5):G.cx,py-(mov?(.7-a.v)*18:0));X.scale(z,z);X.globalAlpha=Math.min(1,a.v*4);
@@ -682,8 +768,8 @@ function relogio(ag){const a=AC.currentTime;if(!anc||AC.state!=='running'){anc={
 const latencia=()=>Math.min(.5,AC.outputLatency||AC.baseLatency||0)+S.atraso/1000;
 function tempo(ag){return parado?show.t:relogio(ag)-inicio-latencia()}
 async function toca(pos){ // começa ou retoma, com contagem
- som();const k=show.im;
- if(!fitas[k]){ocupado=true;const r=await grava(k,p=>{const b=$('carga');if(b)b.textContent='Afinando as guitarras… '+Math.round(p*100)+'%'});
+ som();const k=show.im+'_'+show.ii;
+ if(!fitas[k]){ocupado=true;const r=await grava(show.im,p=>{const b=$('carga');if(b)b.textContent='Afinando os instrumentos… '+Math.round(p*100)+'%'},show.ii);
   const f=(...a)=>{const b=AC.createBuffer(a.length,a[0].length,SR);a.forEach((x,i)=>b.getChannelData(i).set(x));return b};fitas={[k]:{banda:f(...r.banda),solo:f(r.solo),erros:r.erros.map(e=>f(e))}};ocupado=false}
  fecha();if(!show)return;$('menu').hidden=true;$('placar').hidden=$('raio').hidden=false;
  para();const lead=1.8,ini=AC.currentTime+.08+lead;inicio=ini-pos;anc=null;
@@ -696,16 +782,16 @@ function para(){if(fontes)for(const n of fontes)try{n.stop()}catch(e){}fontes=nu
 function torcida(d){if(!AC)return;try{const sr=AC.sampleRate,n=sr*d|0,b=AC.createBuffer(1,n,sr),x=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const e=Math.min(1,i/(.25*sr))*Math.pow(1-i/n,1.5),w=Math.random()*2-1;l+=.25*(w-l);x[i]=(w*.5+l)*e*(.75+.25*Math.sin(i/sr*37))}
  const f=AC.createBufferSource(),q=AC.createBiquadFilter(),g=AC.createGain();q.type='bandpass';q.frequency.value=1500;q.Q.value=.6;g.gain.value=.32;f.buffer=b;f.connect(q);q.connect(g);g.connect(mestre);f.start()}catch(e){}}
 let ultErro=0;
-function erra(v){if(!AC||!show||!fitas[show.im])return;const n=AC.currentTime;if(n-ultErro<.16)return;ultErro=n;try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=fitas[show.im].erros[v];s.playbackRate.value=.93+Math.random()*.14;g.gain.value=v===3?.55:.8;s.connect(g);g.connect(mestre);s.start()}catch(e){}}
+function erra(v){if(!AC||!show||!fitas[show.im+'_'+show.ii])return;const n=AC.currentTime;if(n-ultErro<.16)return;ultErro=n;try{const s=AC.createBufferSource(),g=AC.createGain();s.buffer=fitas[show.im+'_'+show.ii].erros[v];s.playbackRate.value=.93+Math.random()*.14;g.gain.value=v===3?.55:.8;s.connect(g);g.connect(mestre);s.start()}catch(e){}}
 function volSolo(v){if(ganhoSolo)ganhoSolo.gain.setTargetAtTime(v,AC.currentTime,.012)}
-function comeca(im,id){show=novoShow(im,id);show.t=-1.8;S.run=null;prepara();toca(0)}
-function prepara(){mede();FX.part=[];FX.cena=[];FX.aneis=[];FX.raios=[];FX.aviso=FX.faixa=null;FX.apagao=FX.fogos=FX.erro=FX.py=FX.pv=0;FX.mult=1;FX.k=-1;FX.dedo.fill(0);dedos.clear();braco=null;ultPts=-1;parado=true;cartao('<h2>Quase lá</h2><p id="carga">Afinando as guitarras…</p>')}
+function comeca(im,id){show=novoShow(im,id,S.inst);show.t=-1.8;S.run=null;prepara();toca(0)}
+function prepara(){mede();FX.part=[];FX.cena=[];FX.aneis=[];FX.raios=[];FX.aviso=FX.faixa=null;FX.apagao=FX.fogos=FX.erro=FX.py=FX.pv=0;FX.mult=1;FX.k=-1;FX.dedo.fill(0);dedos.clear();braco=null;ultPts=-1;parado=true;cartao('<h2>Quase lá</h2><p id="carga">Afinando os instrumentos…</p>')}
 function pausa(){if(!show||show.fim||ocupado||parado)return;const p=Math.max(show.volta,show.t,0);show.t=p;parado=true;para();for(const n of show.notas)if(n.e===3)n.e=1;dedos.clear();FX.dedo.fill(0);salva();
- cartao(`<h2>Pausa</h2><p>${MUS[show.im].nome}, ${DIF[show.id].nome.toLowerCase()}</p><button class="forte" id="c1">Continuar</button><button id="c2">Começar de novo</button><button id="c3">Sair para o menu</button>`);
- $('c1').onclick=()=>toca(show.t);$('c2').onclick=()=>comeca(show.im,show.id);$('c3').onclick=()=>{salva();sai()}}
+ cartao(`<h2>Pausa</h2><p>${MUS[show.im].nome}, ${INST[show.ii].toLowerCase()}, ${DIF[show.id].nome.toLowerCase()}</p><button class="forte" id="c1">Continuar</button><button id="c2">Começar de novo</button><button id="c3">Sair para o menu</button>`);
+ $('c1').onclick=()=>toca(show.t);$('c2').onclick=()=>{S.inst=show.ii;comeca(show.im,show.id)};$('c3').onclick=()=>{salva();sai()}}
 function sai(){para();show=null;mede();FX.apagao=FX.fogos=0;FX.part=[];parado=true;$('placar').hidden=$('raio').hidden=true;$('menu').hidden=false;fecha();menu()}
 function acaba(){
- const s=show;parado=true;S.run=null;S.shows++;const antes=totalEst(S),k=MUS[s.im].id+s.id,r=S.rec[k]||{p:0,e:0,c:0},p=Math.round(s.pontos),e=estrelas(s),ok=s.fim===1;
+ const s=show;parado=true;S.run=null;S.shows++;const antes=totalEst(S),k=chave(s.im,s.id,s.ii),r=S.rec[k]||{p:0,e:0,c:0},p=Math.round(s.pontos),e=estrelas(s),ok=s.fim===1;
  const novo=ok&&p>r.p,cheio=ok&&s.perdeu===0;if(ok)S.rec[k]={p:Math.max(r.p,p),e:Math.max(r.e,e),c:r.c||cheio?1:0};
  const dep=totalEst(S),abriu=MUS.filter(m=>m.pede>antes&&m.pede<=dep);if(!ok){para();FX.apagao=1}else{FX.fogos=e>=4?9:5;torcida(2.6);if(!CALMO)for(let i=0;i<(e>=3?90:45);i++)pt(FX.part,Math.random()*W,-20-Math.random()*H*.5,(Math.random()-.5)*40,60+Math.random()*120,5,COR[Math.random()*5|0],{k:1,g:30,r:9,f:Math.random()*9})}
  const im=s.im,id=s.id;show.run=null;try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(x){}
@@ -713,7 +799,7 @@ function acaba(){
  <div class="nums"><div><b>${s.perf}</b>Perfeitas</div><div><b>${s.bom}</b>Boas</div><div><b>${s.perdeu}</b>Perdidas</div><div><b>${s.maior}</b>Sequência</div></div>${abriu.map(m=>`<p><b>Música nova: ${m.nome}</b></p>`).join('')}
  <div class="acoes"><button class="forte" id="c1">Tocar de novo</button><button id="c3">Menu</button></div>`
  :`<h2>Acabou a luz!</h2><p>A galera desanimou e desligaram o som. Você tocou ${Math.round(Math.min(1,s.t/s.dura)*100)}% da música.</p><button class="forte" id="c1">Tentar de novo</button>${id?'<button id="c2">Tentar no '+DIF[id-1].nome.toLowerCase()+'</button>':''}<button id="c3">Menu</button>`);
- $('c1').onclick=()=>comeca(im,id);if($('c2'))$('c2').onclick=()=>{S.dif=id-1;comeca(im,id-1)};$('c3').onclick=sai}
+ $('c1').onclick=()=>{S.inst=s.ii;comeca(im,id)};if($('c2'))$('c2').onclick=()=>{S.dif=id-1;comeca(im,id-1)};$('c3').onclick=sai}
 
 /* laço principal */
 let ultPts=-1;
@@ -761,22 +847,26 @@ function cartao(h){$('cartao').innerHTML=h;$('cartao').scrollTop=0;$('fundo').hi
 function fecha(){$('fundo').hidden=true;$('cartao').innerHTML=''}
 const minis={};
 function menu(){
- const te=totalEst(S);if(MUS[S.mus].pede>te)S.mus=0;
- $('publico').textContent=te?`${te} de ${MUS.length*DIF.length*5} estrelas. A vizinhança está chegando.`:'Leve sua banda da laje para o bairro inteiro.';
- const ord=MUS.map((m,i)=>i).sort((a,b)=>MUS[a].pede-MUS[b].pede||MUS[a].nivel-MUS[b].nivel),rol=$('musicas').scrollTop;
- $('musicas').innerHTML=ord.map(i=>{const m=MUS[i],r=S.rec[m.id+S.dif],f=m.pede>te;return`<button class="mus" data-i="${i}" aria-pressed="${S.mus===i}" ${f?'disabled':''}><canvas width="174" height="162"></canvas><span style="opacity:1"><strong>${m.nome}</strong><span>${f?`Abre com ${m.pede} estrelas`:m.estilo+' · nível '+m.nivel}</span></span><span class="est">${f?'':r?'★'.repeat(r.e)+'☆'.repeat(5-r.e)+'<br>'+r.p.toLocaleString('pt-BR'):'☆☆☆☆☆'}</span></button>`}).join('');
+ const te=totalEst(S);if(MUS[S.mus].pede>te)S.mus=0;if((MUS[S.mus].tipo|0)!==S.aba&&!menu.ja)S.aba=MUS[S.mus].tipo|0;menu.ja=1;
+ $('publico').textContent=te?`${te} estrelas. A vizinhança está chegando.`:'Leve sua banda da laje para o bairro inteiro.';
+ const ord=MUS.map((m,i)=>i).filter(i=>(MUS[i].tipo|0)===S.aba).sort((a,b)=>MUS[a].pede-MUS[b].pede||MUS[a].nivel-MUS[b].nivel),rol=$('musicas').scrollTop;
+ $('musicas').innerHTML=ord.map(i=>{const m=MUS[i],r=S.rec[m.id+S.dif+SUF[S.inst]],f=m.pede>te;return`<button class="mus" data-i="${i}" aria-pressed="${S.mus===i}" ${f?'disabled':''}><canvas width="174" height="162"></canvas><span style="opacity:1"><strong>${m.nome}</strong><span>${f?`Abre com ${m.pede} estrelas`:m.estilo+' · nível '+m.nivel}</span></span><span class="est">${f?'':r?'★'.repeat(r.e)+'☆'.repeat(5-r.e)+'<br>'+r.p.toLocaleString('pt-BR'):'☆☆☆☆☆'}</span></button>`}).join('');
  $('musicas').querySelectorAll('.mus').forEach(b=>{const i=+b.dataset.i,ic=MUS[i].cena,c=b.querySelector('canvas').getContext('2d');
   if(!minis[ic]){minis[ic]=document.createElement('canvas');minis[ic].width=174;minis[ic].height=162;pintaCena(minis[ic].getContext('2d'),174,162,150,ic)}
   c.drawImage(minis[ic],0,0);c.save();c.translate(87,92);c.rotate(-.25);c.drawImage(moeda(i%5,0),-62,-62,124,124);c.restore();
   b.onclick=()=>{S.mus=i;salva();menu()}});
  $('musicas').scrollTop=rol;
+ $('abas').innerHTML=['Originais','Clássicas','Cantigas'].map((n,i)=>`<button aria-pressed="${S.aba===i}">${n}</button>`).join('');
+ [...$('abas').children].forEach((b,i)=>b.onclick=()=>{S.aba=i;const p=MUS.map((m,j)=>j).filter(j=>(MUS[j].tipo|0)===i&&MUS[j].pede<=te).sort((a,b)=>MUS[a].pede-MUS[b].pede)[0];if(p!==undefined)S.mus=p;$('musicas').scrollTop=0;salva();menu()});
+ $('insts').innerHTML=INST.map((n,i)=>`<button aria-pressed="${S.inst===i}">${n}</button>`).join('');
+ [...$('insts').children].forEach((b,i)=>b.onclick=()=>{S.inst=i;salva();menu()});
  $('difs').innerHTML=DIF.map((d,i)=>`<button aria-pressed="${S.dif===i}">${d.nome}</button>`).join('');
  [...$('difs').children].forEach((b,i)=>b.onclick=()=>{S.dif=i;salva();menu()});
  $('bVolta').hidden=!S.run;if(S.run)$('bVolta').textContent='Continuar '+MUS[S.run.im].nome;$('bTocar').className=S.run?'':'forte'}
 $('bTocar').onclick=()=>{som();if(!S.viuComo){como(()=>comeca(S.mus,S.dif));return}comeca(S.mus,S.dif)};
 $('bVolta').onclick=()=>{som();const r=recupera(S.run);if(!r){S.run=null;salva();menu();return}show=r;const t=r.t;prepara();show.t=t;toca(t)};
 function como(depois){
- cartao(`<h2>Como jogar</h2><div class="como"><canvas></canvas><p>Toque na faixa quando a palheta chegar no alvo.</p><canvas></canvas><p>Palheta com rastro: segure o dedo até o rastro acabar.</p><canvas></canvas><p>Acerte todas as palhetas claras do trecho para ganhar energia. Com metade do anel, ligue no 220 e os pontos dobram.</p></div><p>Aumente o volume e tire o celular do silencioso. Com fone sem fio, use Acertar o tempo, em Ajustes.</p><button class="forte" id="c1">${depois?'Começar':'Entendi'}</button>`);
+ cartao(`<h2>Como jogar</h2><div class="como"><canvas></canvas><p>Toque na faixa quando a palheta chegar no alvo.</p><canvas></canvas><p>Palheta com rastro: segure o dedo até o rastro acabar.</p><canvas></canvas><p>Acerte todas as palhetas claras do trecho para ganhar energia. Com metade do anel, ligue no 220 e os pontos dobram.</p></div><p>No menu você escolhe tocar guitarra, baixo ou bateria. O seu instrumento fica mudo quando você erra.</p><p>Aumente o volume e tire o celular do silencioso. Com fone sem fio, use Acertar o tempo, em Ajustes.</p><button class="forte" id="c1">${depois?'Começar':'Entendi'}</button>`);
  $('cartao').querySelectorAll('canvas').forEach((c,i)=>{c.width=c.height=156;const x=c.getContext('2d');if(i===1){x.fillStyle=COR[2];x.fillRect(64,0,28,80)}x.drawImage(moeda([0,2,1][i],i===2?2:0),0,i===1?28:6,156,i===1?128:150)});
  $('c1').onclick=()=>{S.viuComo=1;salva();fecha();depois&&depois()}}
 $('bComo').onclick=()=>como();
