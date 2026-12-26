@@ -54,14 +54,32 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 <button id="raio" hidden><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="33" fill="none" stroke="#ffffff30" stroke-width="5"/><circle id="anel" cx="37" cy="37" r="33" fill="none" stroke="#ffc93c" stroke-width="5" stroke-dasharray="207" stroke-dashoffset="207"/></svg>Aleluia!</button>
 
 <style>
-#menu{position:fixed;inset:0;pointer-events:none;display:grid;grid-template:"topo" clamp(150px,29vh,270px) "corpo" minmax(0,1fr) "nav" auto / 100%}
-#logo{grid-area:topo;padding:calc(var(--st) + 14px) 60px 0;text-align:center}
-#logo h1{font-size:clamp(40px,12.5vw,62px);color:var(--papel);text-shadow:0 0 14px #10203f99,0 3px 0 #2f6fd0,0 6px 0 var(--tinta);transform:rotate(-4deg);animation:boia 2.4s ease-in-out infinite alternate}
-#cantos{position:absolute;top:calc(var(--st) + 12px);left:calc(var(--sl) + 12px);right:calc(var(--sr) + 12px);display:flex;justify-content:space-between;align-items:flex-start}
-#cantos button{pointer-events:auto;width:46px;padding:0;display:grid;place-items:center;background:#10203fcc}
-#cantos>div{display:grid;gap:8px}
-#publico{margin:0;padding:6px 11px;border-radius:12px;background:#10203fcc;color:var(--sol);font-weight:700;min-height:34px;font-variant-numeric:tabular-nums}
-#painel{grid-area:corpo;pointer-events:auto;background:#10203ff5;border-radius:22px 22px 0 0;padding:12px calc(var(--sr) + 14px) 12px calc(var(--sl) + 14px);display:flex;flex-direction:column;gap:10px}
+/* cinco telas (data-t): 0 início, 1 personagem, 2 instrumento, 3 músicas, 4 opções. Fora do início: figura em cima, cabeçalho com voltar e painel embaixo */
+#menu{position:fixed;inset:0;pointer-events:none;display:grid;grid-template:"topo" clamp(140px,26vh,230px) "corpo" minmax(0,1fr) / 100%}
+#menu[data-t="0"]{grid-template-rows:minmax(0,1fr) auto}
+#logo{grid-area:topo;padding:calc(var(--st) + 22px) 20px 0;text-align:center}
+#logo h1{font-size:clamp(44px,15vw,76px);color:var(--papel);text-shadow:0 0 14px #10203f99,0 3px 0 #2f6fd0,0 6px 0 var(--tinta);transform:rotate(-4deg);animation:boia 2.4s ease-in-out infinite alternate}
+#publico{position:absolute;top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px);margin:0;padding:0 12px;line-height:46px;border-radius:12px;background:#10203fcc;color:var(--sol);font-weight:700;font-variant-numeric:tabular-nums}
+[data-t="0"] #publico{right:auto;left:calc(var(--sl) + 12px);line-height:36px}
+#cab{position:absolute;z-index:1;top:calc(var(--st) + 12px);left:calc(var(--sl) + 12px);display:flex;align-items:center;gap:12px}
+#cab button{pointer-events:auto;width:46px;padding:0;display:grid;place-items:center;background:#10203fcc}
+#cab h2{font-size:25px;text-shadow:0 0 12px #10203f,0 2px 0 var(--tinta)}
+/* início */
+#inicio{grid-area:corpo;pointer-events:auto;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:end;padding:56px calc(var(--sr) + 16px) calc(var(--sb) + 16px) calc(var(--sl) + 16px);background:linear-gradient(#10203f00,#10203fd9 64px,#10203f)}
+#inicio button{background:#234a86;box-shadow:0 4px 0 #0a1630;animation:sobe .32s cubic-bezier(.2,.9,.3,1) backwards}
+#inicio button:active{transform:translateY(4px);box-shadow:0 0 0 #0a1630}
+#inicio .cheio{grid-column:1/3}
+#inicio .joga{font:400 30px/1 Shrikhand,serif;min-height:68px;display:flex;align-items:center;justify-content:center;gap:12px}
+#inicio .joga svg{width:26px;height:26px;fill:currentColor}
+#inicio .forte{background:var(--sol);box-shadow:0 5px 0 #b97a00}
+#inicio .forte:active{box-shadow:0 0 0 #b97a00}
+#bVolta{min-height:58px;line-height:1.15}#bVolta small{display:block;font-size:14px;font-weight:600}
+.carta{padding:0 8px 9px;display:grid;justify-items:center;overflow:hidden;font-size:17px;font-weight:700;line-height:1.2}
+.carta canvas{width:100%;height:82px;display:block;object-fit:contain}
+.carta small{font-size:14px;font-weight:600;opacity:.8;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#inicio button:nth-child(3){animation-delay:.05s}#inicio button:nth-child(4){animation-delay:.08s}#inicio button:nth-child(n+5){animation-delay:.12s}
+@keyframes sobe{from{transform:translateY(26px);opacity:0}}
+#painel{grid-area:corpo;pointer-events:auto;background:#10203ff5;border-radius:22px 22px 0 0;padding:12px calc(var(--sr) + 14px) calc(var(--sb) + 14px) calc(var(--sl) + 14px);display:flex;flex-direction:column;gap:10px}
 #abas{display:flex;justify-content:space-between;border-bottom:2px solid #ffffff1f}
 #abas button{flex:1;background:none;border-radius:0;padding:4px 6px;min-height:44px;opacity:.72;border-bottom:3px solid transparent;margin-bottom:-2px}
 #abas [aria-pressed=true]{opacity:1;border-color:var(--mar);font-weight:700}
@@ -79,12 +97,14 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 .seg button{padding:4px 2px;min-height:42px;border-radius:11px;background:none}
 .seg [aria-pressed=true]{background:var(--mar);color:#04312c;font-weight:700}
 .linha{display:flex;gap:8px}.linha>*{flex:1}
-#nav{grid-area:nav;pointer-events:auto;display:grid;grid-template-columns:repeat(3,1fr);background:#0a1630;padding:4px calc(var(--sr) + 8px) calc(var(--sb) + 4px) calc(var(--sl) + 8px)}
-#nav button{background:none;display:grid;justify-items:center;gap:1px;padding:5px 2px;min-height:54px;font-size:14px;opacity:.7}
-#nav svg{width:24px;height:24px;fill:currentColor}
-#nav [aria-pressed=true]{opacity:1;color:var(--mar);font-weight:700}
+/* opções */
+#conf{grid-area:corpo;pointer-events:auto;background:#10203ff5;border-radius:22px 22px 0 0;padding:18px calc(var(--sr) + 16px) calc(var(--sb) + 18px) calc(var(--sl) + 16px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#ffffff55 transparent}
+#conf h3{margin:20px 0 8px;font:400 20px/1.1 Shrikhand,serif;color:var(--sol)}#conf h3:first-child{margin-top:0}
+#conf p{margin:0 0 8px}#conf .seg{margin-bottom:8px}
+.item{width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;text-align:left;padding:10px 14px;min-height:58px;margin-bottom:8px;background:#ffffff14}
+.item small{grid-column:1;font-size:14px;opacity:.8}.item svg{grid-column:2;grid-row:1/3;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
 /* Músico e Instrumento: a figura fica parada em cima, só as opções rolam */
-#estudio{grid-row:1/3;grid-column:1;pointer-events:auto;background:#10203f;display:flex;flex-direction:column;min-height:0}
+#estudio{grid-row:1/-1;grid-column:1;pointer-events:auto;background:#10203f;display:flex;flex-direction:column;min-height:0}
 #vitrine{position:relative;flex:0 0 44%;min-height:0}
 #prev{position:absolute;inset:0;width:100%;height:100%;display:block}
 #bSorte{position:absolute;right:calc(var(--sr) + 12px);top:calc(var(--st) + 12px);background:#10203fcc}
@@ -100,39 +120,42 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 .tipos button{padding:5px 3px 6px;display:grid;justify-items:center;align-content:end;gap:2px;font-size:14px;line-height:1.15;background:#ffffff14;border:3px solid transparent}
 .tipos canvas{width:100%;max-width:72px;aspect-ratio:9/7}
 .tipos [aria-pressed=true]{border-color:var(--mar);background:#19c9b52e;font-weight:700}
-@media (max-height:640px) and (orientation:portrait){#menu{grid-template-rows:118px minmax(0,1fr) auto}#logo h1{font-size:36px}#vitrine{flex-basis:38%}}
+@media (max-height:680px) and (orientation:portrait){#logo{padding-top:calc(var(--st) + 14px)}#logo h1{font-size:46px}#inicio{gap:9px;padding-top:44px}#inicio .joga{min-height:58px;font-size:27px}.carta canvas{height:62px}#bVolta{min-height:52px}#vitrine{flex-basis:38%}}
 @media (orientation:landscape){
- #menu{grid-template:"topo corpo nav" 100% / minmax(0,1fr) min(47%,440px) auto}
- #logo{padding:calc(var(--st) + 12px) 66px 0 calc(var(--sl) + 66px)}#logo h1{font-size:clamp(28px,4.8vw,60px)}#logo br{display:none}
- #cantos{right:auto;width:calc(var(--sl) + 50px)}#cantos,#cantos>div{display:grid;gap:8px}
- #painel{border-radius:22px 0 0 22px;padding:calc(var(--st) + 8px) 12px calc(var(--sb) + 8px);gap:7px}
- #nav{grid-template-columns:auto;align-content:center;gap:6px;padding:calc(var(--st) + 6px) calc(var(--sr) + 6px) calc(var(--sb) + 6px) 6px}#nav button{min-width:84px}
- #estudio{grid-row:1;grid-column:1/3;flex-direction:row}#vitrine{flex:0 0 42%}#opcoes{padding:calc(var(--st) + 10px) 14px 0 14px}
+ #menu,#menu[data-t="0"]{grid-template:"topo corpo" 100% / minmax(0,1fr) min(47%,440px)}
+ #logo{padding:calc(var(--st) + 14px) 12px 0 calc(var(--sl) + 12px)}#logo h1{font-size:clamp(28px,5.4vw,72px)}#logo br{display:none}
+ [data-t="0"] #publico{left:calc(var(--sl) + 12px);top:auto;bottom:calc(var(--sb) + 12px)}
+ #publico{right:calc(min(47%,440px) + 10px)}
+ #inicio{align-content:center;padding:calc(var(--st) + 10px) calc(var(--sr) + 18px) calc(var(--sb) + 12px) 34px;background:linear-gradient(90deg,#10203f00,#10203fe0 56px,#10203f)}
+ #painel,#conf{border-radius:22px 0 0 22px;padding:calc(var(--st) + 10px) calc(var(--sr) + 14px) calc(var(--sb) + 10px) 14px}#painel{gap:7px}
+ #estudio{grid-row:1;grid-column:1/3;flex-direction:row}#vitrine{flex:0 0 42%}#opcoes{padding:calc(var(--st) + 10px) calc(var(--sr) + 14px) 0 14px}
 }
-@media (orientation:landscape) and (max-height:420px){#abas button,.seg button{min-height:38px;padding-block:2px}#painel .forte{min-height:44px;font-size:17px}.mus{min-height:48px}.mus canvas{height:40px}#painel{gap:5px}}
+@media (orientation:landscape) and (max-height:420px){#cab{gap:8px}#cab h2{font-size:19px}#inicio{gap:9px}#inicio .joga{min-height:54px;font-size:26px}#inicio button{min-height:44px}.carta canvas{height:58px}#bVolta{min-height:48px}#abas button,.seg button{min-height:38px;padding-block:2px}#painel .forte{min-height:44px;font-size:17px}.mus{min-height:48px}.mus canvas{height:40px}#painel{gap:5px}}
 </style>
-<div id="menu">
+<div id="menu" data-t="0">
   <div id="logo"><h1>Louvor</h1></div>
-  <div id="cantos"><p id="publico"></p><div>
-    <button id="bAjustes" aria-label="Ajustes"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="2.4" stroke-linecap="round"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
-    <button id="bComo" aria-label="Como jogar" style="font-size:22px;font-weight:700">?</button></div></div>
+  <p id="publico"></p>
+  <div id="cab"><button id="bInicio" aria-label="Voltar ao início"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff3dc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4.500 7.500 12l7.500 7.500"/></svg></button><h2 id="tit"></h2></div>
+  <div id="inicio">
+    <button id="bVolta" class="cheio forte" hidden></button>
+    <button id="bJogar" class="cheio joga"><svg viewBox="0 0 24 24"><path d="M6 3.500v17a1.200 1.200 0 0 0 1.800 1l13.500-8.500a1.200 1.200 0 0 0 0-2L7.800 2.500A1.200 1.200 0 0 0 6 3.500z"/></svg>Jogar</button>
+    <button id="bPers" class="carta"><canvas></canvas>Personagem<small></small></button>
+    <button id="bInst" class="carta"><canvas></canvas>Instrumento<small></small></button>
+    <button id="bAjustes">Opções</button>
+    <button id="bSair">Sair</button>
+  </div>
   <div id="painel">
     <div id="abas"></div>
     <div id="musicas"></div>
     <div class="seg" id="insts"></div>
     <div class="seg" id="difs"></div>
-    <button id="bVolta" class="forte" hidden>Continuar</button>
     <button id="bTocar" class="forte">Tocar</button>
   </div>
   <div id="estudio" hidden>
     <div id="vitrine"><canvas id="prev"></canvas><button id="bSorte">Sortear</button></div>
     <div id="opcoes"><div class="seg" id="grupos"></div><div id="lista"></div></div>
   </div>
-  <div id="nav">
-    <button><svg viewBox="0 0 24 24"><path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>Tocar</button>
-    <button><svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4.5"/><path d="M3.5 21c0-5 3.8-7.5 8.5-7.5s8.5 2.5 8.5 7.5z"/></svg>Músico</button>
-    <button><svg viewBox="0 0 24 24"><path d="M21.6 3.8 20.2 2.4l-3 1.1-.4 1.9-5.2 5.2c-1.6-1-3.4-.8-4.3.4-.6.8-1.2 1-2.3 1.3-2.6.7-3.6 3.6-1.6 6.9l1.4 1.4c3.300 2 6.200 1 6.900-1.600.300-1.100.500-1.700 1.300-2.300 1.200-.9 1.400-2.700.4-4.300l5.200-5.200 1.900-.4z"/></svg>Instrumento</button>
-  </div>
+  <div id="conf" hidden></div>
 </div>
 
 <style>
@@ -743,7 +766,7 @@ function mede(){
  const cs=getComputedStyle($('sonda')),sb=parseFloat(cs.paddingBottom)||0,dei=W>H;
  G.dei=dei;G.larg=dei?Math.min(W*.56,H*1.35):Math.min(W*.95,560);G.cx=W/2;
  G.hit=H-sb-(dei?H*.17:Math.min(H*.13,104));G.longe=dei?H*.47:H*.44;
- G.palco=dei?H*.40:H*.37;G.mx=W/2;if(dei&&!show){G.palco=H*.66;G.longe=H*.78;G.mx=W*.25}G.hy=(G.longe-.2*G.hit)/.8;G.u=Math.min(G.mx*2,G.palco*1.5)/360;
+ G.palco=dei?H*.40:H*.37;G.mx=W/2;if(dei&&!show){G.palco=H*.66;G.longe=H*.78;G.mx=W*.265}if(!dei&&!show){G.palco=H*(tela?.24:H<680?.47:.5);G.longe=G.palco+H*.08}G.hy=(G.longe-.2*G.hit)/.8;G.u=Math.min(G.mx*2,G.palco*1.5)/360;
  fundo=null;braco=null;povo=null;gente={};moedas={}}
 const xis=(f,s,L)=>G.cx+((f+.5)/L-.5)*G.larg*s, yps=s=>G.hy+(G.hit-G.hy)*s, esc=z=>1/(1+4*z);
 
@@ -1357,9 +1380,9 @@ function volSolo(v){if(ganhoSolo)ganhoSolo.gain.setTargetAtTime(v,AC.currentTime
 function comeca(im,id){show=novoShow(im,id,S.inst);show.t=-1.8;S.run=null;prepara();toca(0)}
 function prepara(){mede();FX.part=[];FX.cena=[];FX.aneis=[];FX.raios=[];FX.aviso=FX.faixa=null;FX.apagao=FX.fogos=FX.erro=FX.py=FX.pv=0;FX.mult=1;FX.k=-1;FX.dedo.fill(0);dedos.clear();braco=null;ultPts=-1;parado=true;cartao('<h2>Quase lá</h2><p id="carga">Afinando os instrumentos…</p>')}
 function pausa(){if(!show||show.fim||ocupado||parado)return;const p=Math.max(show.volta,show.t,0);show.t=p;parado=true;para();for(const n of show.notas)if(n.e===3)n.e=1;dedos.clear();FX.dedo.fill(0);salva();
- cartao(`<h2>Pausa</h2><p>${MUS[show.im].nome}, ${nomeI(show.im,show.ii).toLowerCase()}, ${DIF[show.id].nome.toLowerCase()}</p><button class="forte" id="c1">Continuar</button><button id="c2">Começar de novo</button><button id="c3">Sair para o menu</button>`);
- $('c1').onclick=()=>toca(show.t);$('c2').onclick=()=>{S.inst=show.ii;comeca(show.im,show.id)};$('c3').onclick=()=>{salva();sai()}}
-function sai(){para();show=null;mede();FX.apagao=FX.fogos=0;FX.part=[];parado=true;$('placar').hidden=$('raio').hidden=true;$('menu').hidden=false;fecha();menu()}
+ cartao(`<h2>Pausa</h2><p>${MUS[show.im].nome}, ${nomeI(show.im,show.ii).toLowerCase()}, ${DIF[show.id].nome.toLowerCase()}</p><button class="forte" id="c1">Continuar</button><button id="c2">Começar de novo</button><button id="c4">Escolher outra música</button><button id="c3">Menu principal</button>`);
+ $('c1').onclick=()=>toca(show.t);$('c2').onclick=()=>{S.inst=show.ii;comeca(show.im,show.id)};$('c4').onclick=()=>{salva();sai(3)};$('c3').onclick=()=>{salva();sai(0)}}
+function sai(t){para();show=null;tela=t;mede();FX.apagao=FX.fogos=0;FX.part=[];parado=true;$('placar').hidden=$('raio').hidden=true;$('menu').hidden=false;fecha();menu()}
 function acaba(){
  const s=show;parado=true;S.run=null;S.shows++;const antes=totalEst(S),k=chave(s.im,s.id,s.ii),r=S.rec[k]||{p:0,e:0,c:0},p=Math.round(s.pontos),e=estrelas(s),ok=s.fim===1;
  const novo=ok&&p>r.p,cheio=ok&&s.perdeu===0;if(ok)S.rec[k]={p:Math.max(r.p,p),e:Math.max(r.e,e),c:r.c||cheio?1:0};
@@ -1367,16 +1390,16 @@ function acaba(){
  const im=s.im,id=s.id;show.run=null;try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(x){}
  cartao(ok?`<h2>${cheio?TX.cheio:e>3?TX.bom:TX.fim}</h2><div class="grandes" aria-label="${e} de 5 estrelas">${'★'.repeat(e)}${'☆'.repeat(5-e)}</div><div class="total">${p.toLocaleString('pt-BR')}</div><p style="text-align:center">${novo?'Novo recorde':'Recorde: '+S.rec[k].p.toLocaleString('pt-BR')}</p>
  <div class="nums"><div><b>${s.perf}</b>Perfeitas</div><div><b>${s.bom}</b>Boas</div><div><b>${s.perdeu}</b>Perdidas</div><div><b>${s.maior}</b>Sequência</div></div>${abriu.map(m=>`<p><b>Música nova: ${m.nome}</b></p>`).join('')}
- <div class="acoes"><button class="forte" id="c1">Tocar de novo</button><button id="c3">Menu</button></div>`
- :`<h2>${TX.perdeu}</h2><p>${TX.perdeu2} Você tocou ${Math.round(Math.min(1,s.t/s.dura)*100)}% da música.</p><button class="forte" id="c1">Tentar de novo</button>${id?'<button id="c2">Tentar no '+DIF[id-1].nome.toLowerCase()+'</button>':''}<button id="c3">Menu</button>`);
- $('c1').onclick=()=>{S.inst=s.ii;comeca(im,id)};if($('c2'))$('c2').onclick=()=>{S.dif=id-1;comeca(im,id-1)};$('c3').onclick=sai}
+ <div class="acoes"><button class="forte" id="c1">Tocar de novo</button><button id="c3">Escolher música</button></div>`
+ :`<h2>${TX.perdeu}</h2><p>${TX.perdeu2} Você tocou ${Math.round(Math.min(1,s.t/s.dura)*100)}% da música.</p><button class="forte" id="c1">Tentar de novo</button>${id?'<button id="c2">Tentar no '+DIF[id-1].nome.toLowerCase()+'</button>':''}<button id="c3">Escolher música</button>`);
+ $('c1').onclick=()=>{S.inst=s.ii;comeca(im,id)};if($('c2'))$('c2').onclick=()=>{S.dif=id-1;comeca(im,id-1)};$('c3').onclick=()=>sai(3)}
 
 /* laço principal */
 let ultPts=-1;
 /* a cada 80 quadros de show, confere se a imagem está fluida; se não, desenha com menos pontos */
 const FL={u:0,n:0,s:0};
 function fluidez(ag){const d=ag-FL.u;FL.u=ag;if(d>120||d<=0)return;FL.s+=d;if(++FL.n<80)return;const m=FL.s/FL.n;FL.n=FL.s=0;if(m>23&&E>1.3){limE=Math.max(1.3,E*.74);mede()}}
-function quadro(ag){if(show&&!parado)fluidez(ag);if(!show&&tela){vitrine(ag);requestAnimationFrame(quadro);return}
+function quadro(ag){if(show&&!parado)fluidez(ag);if(!show&&(tela===1||tela===2)){vitrine(ag);requestAnimationFrame(quadro);return}
  try{
  if(show&&!parado){const t=tempo(ag);espera=t<show.volta?show.volta-t:0;
   if(!espera)anda(show,t);
@@ -1418,12 +1441,21 @@ let rv;addEventListener('resize',()=>{clearTimeout(rv);rv=setTimeout(mede,60)});
 /* menus */
 function cartao(h){$('cartao').innerHTML=h;$('cartao').scrollTop=0;$('fundo').hidden=false}
 function fecha(){$('fundo').hidden=true;$('cartao').innerHTML=''}
-const minis={};let tela=0,grupo=0; // tela: 0 tocar, 1 músico, 2 instrumento
+const minis={};let tela=0,grupo=0; // tela: 0 início, 1 personagem, 2 instrumento, 3 músicas, 4 opções
+/* troca de tela. O palco muda de tamanho entre o início e as outras telas */
+function vai(t){const a=tela;tela=t;if(!a!==!t)mede();menu()}
+/* figuras dos cartões do início: o personagem e o instrumento de quem joga */
+function capas(){const o=visual(S.eu),dz=(b,f)=>{const c=$(b).querySelector('canvas');c.width=432;c.height=234;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';f(x)};
+ dz('bPers',x=>{x.translate(216,356);x.scale(6.100,6.100);x.save();for(const q of[-1,1])membroSup(x,o,[q*OMB(o),-25.500],[q*13,1],3,0);tronco(x,o);x.restore();x.translate(0,-41.500);x.scale(.84,.84);cabeca(x,o,{})});
+ dz('bInst',x=>{const i=instr(LUGAR[S.inst],S.ins[S.inst]);if(S.inst===2){FX.bumbo=FX.caixa=FX.chimbal=0;x.translate(216,232);x.scale(2.850,2.850);bateria(x,0,0,100,{...o,...i},{T:0})}else{x.translate(S.inst?148:160,134);x.rotate(-.2);x.scale(4.700,4.700);desGuitarra(x,i,0)}});
+ $('bPers').querySelector('small').textContent=S.eu.nome||'Monte o seu';$('bInst').querySelector('small').textContent=INST[S.inst]}
 function menu(){
  const te=totalEst(S);if(MUS[S.mus].pede>te)S.mus=0;if(abaDe(MUS[S.mus])!==S.aba&&!menu.ja)S.aba=abaDe(MUS[S.mus]);menu.ja=1;
  $('publico').textContent='★ '+te;$('publico').setAttribute('aria-label',te+' estrelas');
- [...$('nav').children].forEach((b,i)=>{b.setAttribute('aria-pressed',tela===i);b.onclick=()=>{if(tela===i)return;tela=i;menu()}});
- $('logo').hidden=$('cantos').hidden=$('painel').hidden=tela>0;$('estudio').hidden=!tela;if(tela){estudio(1);return}
+ $('menu').dataset.t=tela;$('logo').hidden=$('inicio').hidden=tela>0;$('cab').hidden=!tela;$('publico').hidden=tela!==0&&tela!==3;
+ $('painel').hidden=tela!==3;$('conf').hidden=tela!==4;$('estudio').hidden=tela!==1&&tela!==2;$('tit').textContent=['','Personagem','Instrumento','Músicas','Opções'][tela];
+ if(!tela){capas();$('bVolta').hidden=!S.run;$('bJogar').classList.toggle('forte',!S.run);if(S.run)$('bVolta').innerHTML='Continuar<small>'+MUS[S.run.im].nome+'</small>';return}
+ if(tela===4){opcoes();return}if(tela<3){estudio(1);return}
  const ord=MUS.map((m,i)=>i).filter(i=>abaDe(MUS[i])===S.aba).sort((a,b)=>MUS[a].pede-MUS[b].pede||MUS[a].nivel-MUS[b].nivel),rol=$('musicas').scrollTop;
  $('musicas').innerHTML=ord.map(i=>{const m=MUS[i],r=S.rec[m.id+S.dif+SUF[S.inst]],f=m.pede>te;return`<button class="mus" data-i="${i}" aria-pressed="${S.mus===i}" ${f?'disabled':''}><canvas width="174" height="162"></canvas><span style="opacity:1"><strong>${m.nome}</strong><span>${f?`Abre com ${m.pede} estrelas`:m.estilo+' · nível '+m.nivel}</span></span><span class="est">${f?'':r?'★'.repeat(r.e)+'☆'.repeat(5-r.e)+'<br>'+r.p.toLocaleString('pt-BR'):'☆☆☆☆☆'}</span></button>`}).join('');
  $('musicas').querySelectorAll('.mus').forEach(b=>{const i=+b.dataset.i,ic=MUS[i].cena,c=b.querySelector('canvas').getContext('2d');
@@ -1436,24 +1468,33 @@ function menu(){
  $('insts').innerHTML=INST.map((n,i)=>nomeI(S.mus,i)).map((n,i)=>`<button aria-pressed="${S.inst===i}">${n}</button>`).join('');
  [...$('insts').children].forEach((b,i)=>b.onclick=()=>{S.inst=i;salva();menu()});
  $('difs').innerHTML=DIF.map((d,i)=>`<button aria-pressed="${S.dif===i}">${d.nome}</button>`).join('');
- [...$('difs').children].forEach((b,i)=>b.onclick=()=>{S.dif=i;salva();menu()});
- $('bVolta').hidden=!S.run;if(S.run)$('bVolta').textContent='Continuar '+MUS[S.run.im].nome;$('bTocar').className=S.run?'':'forte';if(S.run)$('bTocar').textContent='Tocar a escolhida';else $('bTocar').textContent='Tocar'}
+ [...$('difs').children].forEach((b,i)=>b.onclick=()=>{S.dif=i;salva();menu()})}
+$('bJogar').onclick=()=>vai(3);$('bPers').onclick=()=>vai(1);$('bInst').onclick=()=>vai(2);$('bInicio').onclick=()=>vai(0);
+addEventListener('keydown',e=>{if(e.code==='Escape'&&!show&&tela&&$('fundo').hidden)vai(0)});
 $('bTocar').onclick=()=>{som();if(!S.viuComo){como(()=>comeca(S.mus,S.dif));return}comeca(S.mus,S.dif)};
 $('bVolta').onclick=()=>{som();const r=recupera(S.run);if(!r){S.run=null;salva();menu();return}show=r;const t=r.t;prepara();show.t=t;toca(t)};
 function como(depois){
- cartao(`<h2>Como jogar</h2><div class="como"><canvas></canvas><p>Toque na faixa quando a palheta chegar no alvo.</p><canvas></canvas><p>Palheta com rastro: segure o dedo até o rastro acabar.</p><canvas></canvas><p>Acerte todas as palhetas claras do trecho para ganhar energia. Com metade do anel, ${TX.ligar}.</p></div><p>No menu você escolhe tocar guitarra, baixo ou bateria. O seu instrumento fica mudo quando você erra.</p><p>Aumente o volume e tire o celular do silencioso. Com fone sem fio, use Acertar o tempo, em Ajustes.</p><button class="forte" id="c1">${depois?'Começar':'Entendi'}</button>`);
+ cartao(`<h2>Como jogar</h2><div class="como"><canvas></canvas><p>Toque na faixa quando a palheta chegar no alvo.</p><canvas></canvas><p>Palheta com rastro: segure o dedo até o rastro acabar.</p><canvas></canvas><p>Acerte todas as palhetas claras do trecho para ganhar energia. Com metade do anel, ${TX.ligar}.</p></div><p>Na tela Músicas você escolhe tocar guitarra, baixo ou bateria. O seu instrumento fica mudo quando você erra.</p><p>Aumente o volume e tire o celular do silencioso. Com fone sem fio, use Acertar o tempo, em Opções.</p><button class="forte" id="c1">${depois?'Começar':'Entendi'}</button>`);
  $('cartao').querySelectorAll('canvas').forEach((c,i)=>{c.width=c.height=156;const x=c.getContext('2d');if(i===1){x.fillStyle=COR[2];x.fillRect(64,0,28,80)}x.drawImage(moeda([0,2,1][i],i===2?2:0),0,i===1?28:6,156,i===1?128:150)});
  $('c1').onclick=()=>{S.viuComo=1;salva();fecha();depois&&depois()}}
-$('bComo').onclick=()=>como();
-function ajustes(){
- cartao(`<h2>Ajustes</h2><p>Velocidade das palhetas</p><div class="seg" id="vel">${['Lenta','Normal','Rápida'].map((n,i)=>`<button aria-pressed="${S.vel===i}">${n}</button>`).join('')}</div><div class="linha"><p>Som e imagem: ajuste de ${Math.round(S.atraso)} ms</p><button id="c1">Acertar o tempo</button></div><button id="c5">Ouvir os instrumentos</button><div class="linha"><button id="c2">Copiar código</button><button id="c4">Carregar código</button></div><p id="rec" style="font-size:14px">O código leva seu progresso para outro aparelho.</p><button class="forte" id="c3">Fechar</button>`);
- [...$('vel').children].forEach((b,i)=>b.onclick=()=>{S.vel=i;salva();ajustes()});
- $('c1').onclick=calibra;$('c5').onclick=ouvir;$('c3').onclick=()=>{fecha();menu()};
- $('c2').onclick=async()=>{const c=TX.cod+btoa(JSON.stringify({...S,run:null}));try{await navigator.clipboard.writeText(c);$('rec').textContent='Código copiado.'}catch(e){$('rec').innerHTML='Selecione e copie:<textarea readonly></textarea>';const a=$('rec').firstElementChild;a.value=c;a.focus();a.select()}};
- $('c4').onclick=()=>{cartao('<h2>Carregar código</h2><p>Cole o código. Os melhores recordes dos dois aparelhos são mantidos.</p><textarea id="cod" aria-label="Código"></textarea><p id="rec"></p><button class="forte" id="c1">Carregar</button><button id="c3">Voltar</button>');$('c3').onclick=ajustes;
+const SETA='<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
+/* as janelas de Opções voltam para cá */
+function ajustes(){fecha();vai(4)}
+function opcoes(){const L=$('conf'),rol=L.scrollTop,it=(id,n,d)=>`<button class="item" id="${id}"><span>${n}</span><small>${d}</small>${SETA}</button>`;
+ L.innerHTML=`<h3>Jogo</h3><p>Velocidade das palhetas</p><div class="seg" id="vel">${['Lenta','Normal','Rápida'].map((n,i)=>`<button aria-pressed="${S.vel===i}">${n}</button>`).join('')}</div>${it('oComo','Como jogar','Os toques e a energia')}
+ <h3>Som</h3>${it('oTempo','Acertar o tempo',`Som e imagem: ajuste de ${Math.round(S.atraso)} ms`)}${it('oOuvir','Ouvir os instrumentos','Um trecho de '+MUS[S.mus].nome)}
+ <h3>Progresso</h3>${it('oCopia','Copiar código','Leva seu progresso para outro aparelho')}<p id="oRec" hidden></p>${it('oCarrega','Carregar código','Junta os recordes dos dois aparelhos')}`;
+ L.scrollTop=rol;
+ [...$('vel').children].forEach((b,i)=>b.onclick=()=>{S.vel=i;salva();opcoes()});
+ $('oComo').onclick=()=>como();$('oTempo').onclick=calibra;$('oOuvir').onclick=ouvir;
+ $('oCopia').onclick=async()=>{const c=TX.cod+btoa(JSON.stringify({...S,run:null})),r=$('oRec');r.hidden=false;try{await navigator.clipboard.writeText(c);r.textContent='Código copiado.'}catch(e){cartao('<h2>Copiar código</h2><p>Selecione e copie:</p><textarea readonly id="cod" aria-label="Código"></textarea><button class="forte" id="c1">Pronto</button>');r.hidden=true;const a=$('cod');a.value=c;a.focus();a.select();$('c1').onclick=fecha}};
+ $('oCarrega').onclick=()=>{cartao('<h2>Carregar código</h2><p>Cole o código. Os melhores recordes dos dois aparelhos são mantidos.</p><textarea id="cod" aria-label="Código"></textarea><p id="rec"></p><button class="forte" id="c1">Carregar</button><button id="c3">Voltar</button>');$('c3').onclick=ajustes;
   $('c1').onclick=()=>{let o;try{const c=$('cod').value.trim();if(!c.startsWith(TX.cod)&&!(GOSPEL&&c.startsWith('RNL1.')))throw 0;o=JSON.parse(atob(c.slice(5)));if(o.v!==VERSAO)throw 0}catch(e){$('rec').textContent='Esse código não é válido. Confira se copiou inteiro.';return}
    const n=confere(o);for(const k in n.rec){const a=S.rec[k]||{p:0,e:0,c:0},b=n.rec[k];S.rec[k]={p:Math.max(a.p,b.p),e:Math.max(a.e,b.e),c:a.c||b.c}}S.shows=Math.max(S.shows,n.shows);if(JSON.stringify([S.eu,S.ins])===JSON.stringify([vazio().eu,vazio().ins])){S.eu=n.eu;S.ins=n.ins}salva();fecha();menu()}}}
 $('bAjustes').onclick=ajustes;
+/* Sair: o app Android oferece Casca.sair(); no navegador a página só fecha se ele deixar */
+$('bSair').onclick=()=>{salva();cartao('<h2>Sair do jogo?</h2><p>Seu progresso está salvo.</p><div class="acoes"><button class="forte" id="c1">Continuar no jogo</button><button id="c2">Sair</button></div>');$('c1').onclick=fecha;
+ $('c2').onclick=()=>{para();if(window.Casca){fecha();window.Casca.sair();return}window.close();setTimeout(()=>{if($('c2')){cartao('<h2>Até logo!</h2><p>Seu progresso está salvo. Pode fechar esta página.</p><button class="forte" id="c1">Voltar ao jogo</button>');$('c1').onclick=fecha}},250)}};
 /* Estúdio: abas Músico e Instrumento. A figura é desenhada a cada quadro por vitrine(); só #lista rola */
 const VI={z:1,y:0};
 function miniOp(c,k,i){const W=c.width=216,H=c.height=168,x=c.getContext('2d');x.lineCap=x.lineJoin='round';
@@ -1483,10 +1524,11 @@ function vitrine(ag,ja){const cv=$('prev'),w=cv.clientWidth,h=cv.clientHeight,d=
  g=x.createRadialGradient(w/2,h*.42,4,w/2,h*.42,h*.75);g.addColorStop(0,'#ffd9a08c');g.addColorStop(1,'#ffd9a000');x.fillStyle=g;x.fillRect(0,0,w,h);
  /* enquadramento por grupo: corpo inteiro, cabelo, rosto, roupa */
  const Q=tela===1?[[.9,.96],[2,2.14],[2.5,2.66],[.9,.96]][grupo]:[.9,.96],a=ja?1:.16;VI.z+=(Q[0]-VI.z)*a;VI.y+=(Q[1]-VI.y)*a;
- if(tela===1){const o={...B[S.inst],guita:0,casco:0,vira:1};musico(x,w/2,h*VI.y,h*VI.z*(VI.z<1.2?.94:1),o,{ag:.03+r*.02,quad:o.fem?1.200+r*.3:r*.3,mE:o.fem?[-14.500,-1+r*.3]:[-14.500,1.500+r*.3],mD:o.fem?[9.500,-4]:[14.500,1.500-r*.3],aE:[-.1,1],aD:o.fem?[-.8,.6]:[.1,1],cab:Math.sin(T*1.1)*.05,bal:r*.2,pisca:T%3.700<.12})}
- else if(S.inst===2){FX.bumbo=FX.caixa=FX.chimbal=0;const z=Math.min(h/98,w/108)*100*.95;bateria(x,w/2,h*.95,z,B[2],{T,cab:r*.05,incl:0})}
+ const hh=h-56; // sobra abaixo do cabeçalho
+ if(tela===1){const o={...B[S.inst],guita:0,casco:0,vira:1};musico(x,w/2,56+hh*VI.y,hh*VI.z*(VI.z<1.2?.96:1),o,{ag:.03+r*.02,quad:o.fem?1.200+r*.3:r*.3,mE:o.fem?[-14.500,-1+r*.3]:[-14.500,1.500+r*.3],mD:o.fem?[9.500,-4]:[14.500,1.500-r*.3],aE:[-.1,1],aD:o.fem?[-.8,.6]:[.1,1],cab:Math.sin(T*1.1)*.05,bal:r*.2,pisca:T%3.700<.12})}
+ else if(S.inst===2){FX.bumbo=FX.caixa=FX.chimbal=0;const z=Math.min(hh/98,w/108)*100*.97;bateria(x,w/2,h*.96,z,B[2],{T,cab:r*.05,incl:0})}
  else{const z=Math.min(w/(S.inst?112:98),h/44);x.save();x.translate(w*.34,h*.56);x.rotate(-.2+r*.015);x.scale(z,z);x.fillStyle='#00000038';x.beginPath();x.ellipse(14,20,38,2.4,.2,0,7);x.fill();desGuitarra(x,B[S.inst],0);x.restore()}
- if(tela===1&&grupo===0&&S.eu.nome){x.font='400 26px Shrikhand,serif';x.textAlign='left';x.lineWidth=6;x.strokeStyle='#10203f';x.strokeText(S.eu.nome,16,38);x.fillStyle='#fff3dc';x.fillText(S.eu.nome,16,38)}}
+ if(tela===1&&grupo===0&&S.eu.nome){x.font='400 26px Shrikhand,serif';x.textAlign='left';x.lineWidth=5;x.strokeStyle='#10203f';x.strokeText(S.eu.nome,16,h-16);x.fillStyle='#fff3dc';x.fillText(S.eu.nome,16,h-16)}}
 async function ouvir(){
  som();para();cartao('<h2>Quase lá</h2><p id="carga">Separando os instrumentos…</p>');
  const r=await grava(S.mus,null,0,9),bs=r.partes.map(a=>{const b=AC.createBuffer(a.length,a[0].length,SR);a.forEach((x,i)=>b.getChannelData(i).set(x));return b}),nm=['Guitarra solo','Guitarra base','Baixo','Bateria'];
