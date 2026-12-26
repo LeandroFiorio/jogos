@@ -385,7 +385,7 @@ function cordaE(o,midi,t,dur,g,am,q){q=q||{};
  const f0=440*2**((midi-69)/12),N0=SR/f0,M=Math.ceil(N0*1.35)+8,b=new Float32Array(M),k0=t*SR|0,n=Math.min((dur+.04)*SR|0,o.length-k0);if(n<=0)return;
  const ne=Math.ceil(N0),pk=Math.max(2,N0*.13|0),ex=new Float32Array(ne),bri=q.bri||.55;let s=0;
  for(let i=0;i<ne;i++){s+=bri*((Math.random()*2-1)-s);ex[i]=s}
- for(let i=ne-1;i>=pk;i--)ex[i]-=ex[i-pk]*.9;
+ if(!q.dedo)for(let i=ne-1;i>=pk;i--)ex[i]-=ex[i-pk]*.9;
  const rho=Math.pow(am,1/f0),sai=dur*SR,de=q.de||0,vib=q.vib||0,cai=q.cai||0,S=q.pal?.78:.5;let w=0,prev=0;
  for(let i=0;i<n;i++){const ts=i/SR;let f=f0;
   if(de&&ts<.09)f*=2**(de*(1-ts/.09)/12);
@@ -422,19 +422,20 @@ async function grava(im,passou,ii){ii=ii|0;
  let k=0;for(const h of P.base){
   for(let l=0;l<2;l++){const o=l?gr:gl,at=l?.004+Math.random()*.006:Math.random()*.003,ds=l?.05:-.04;
    (h.pal?[0,7]:[0,7,12]).forEach((x,j)=>cordaE(o,h.raiz+x+ds,h.t+at+j*.003,h.d,h.g*(j===2?.7:1),h.am,{pal:h.pal,bri:h.pal?.5:.65}))}
-  const db=Math.min(h.d,q*6);corda(bx,h.mb,h.t,db,h.pal?.8:1,h.pal?.08:.4);corda(bx,h.mb+12,h.t,db,.4,h.pal?.08:.4);
+  cordaE(bx,h.mb,h.t,Math.min(h.d,q*4),h.pal?.85:1,h.pal?.02:.2,{bri:.07,pal:h.pal,dedo:1});
   if(++k%50===0){passou&&passou(.08+.5*k/P.base.length);await folga()}}
  for(const n of P.solo){const d=n.len*q*(n.len>3?.97:.93),lg=n.len>=4,am=lg?.9:.6;
   cordaE(so,n.midi,n.t,d,.8,am,{vib:n.len>=6?1:0,bri:.7});
   if(n.p){cordaE(so,n.midi+7,n.t+.003,d,.7,am,{bri:.6});cordaE(so,n.midi+12,n.t+.006,d,.5,am,{bri:.6})}
   else if(m.harm.includes(n.sec)&&n.len>=2)cordaE(so,m.tom+12+grau(m,n.g+2),n.t+.004,d,.5,am,{vib:n.len>=6?1:0,bri:.65})}
  passou&&passou(.7);await folga();
- const ampB=o=>{biq(o,'hp',32,.7);for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]*6);biq(o,'pk',80,1,3);biq(o,'pk',900,1,6);biq(o,'lp',2600,.7)};
+ /* baixo grave e seco: pouca saturação, corte nos agudos e reforço embaixo */
+ const ampB=o=>{biq(o,'hp',28,.7);biq(o,'pk',70,.9,5);for(let i=0;i<o.length;i++)o[i]=Math.tanh(o[i]*2.2);biq(o,'pk',200,1,3);biq(o,'lp',750,.7);biq(o,'lp',1100,.7)};
  amp(gl,...A);await folga();amp(gr,...A);passou&&passou(.82);await folga();amp(so,...A);ampB(bx);passou&&passou(.94);await folga();
  normaliza(gl,1);normaliza(gr,1);normaliza(so,1);normaliza(bx,1);
  const D=Math.round(q*3*SR);for(let i=D;i<N;i++)so[i]+=so[i-D]*.2;
  /* a banda leva tudo menos o instrumento de quem joga */
- const mine=ii===1?bx:ii===2?dr:so,kd=ii===2?0:.8,kb=ii===1?0:.5,ks=ii===0?0:.42;
+ const mine=ii===1?bx:ii===2?dr:so,kd=ii===2?0:.8,kb=ii===1?0:.62,ks=ii===0?0:.42;
  for(let i=0;i<N;i++){const c=dr[i]*kd+bx[i]*kb+so[i]*ks,a=gl[i],b=gr[i];gl[i]=Math.tanh(c+a*.5+b*.1);gr[i]=Math.tanh(c+b*.5+a*.1)}
  let p=0;for(let i=0;i<N;i++){const a=Math.abs(gl[i]),b=Math.abs(gr[i]);if(a>p)p=a;if(b>p)p=b}for(let i=0;i<N;i++){gl[i]*=.72/p;gr[i]*=.72/p}
  if(ii===2)for(let i=0;i<N;i++)mine[i]=Math.tanh(mine[i]*.9);
