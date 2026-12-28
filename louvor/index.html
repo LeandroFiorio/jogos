@@ -923,13 +923,13 @@ const ATI=[['Som da guitarra','timb',TIMBRES.map(t=>t.n),'0'],['Cor','cor',CORES
 const IN0=[{timb:0,cor:0,forma:0,pint:0,cor2:5,braco:0,logo:0,metal:0},{timb:0,cor:1,forma:0,pint:0,cor2:5,braco:0,logo:0,metal:0},{timb:0,cor:0,forma:0,pint:0,cor2:5,braco:0,logo:0,metal:0}];
 const visual=e=>({calca:CAL2[e.cal],camisa:CAM2[e.cam],pele:PELE2[e.pele],cabelo:CAB2[e.cab],tipo:e.tipo,oculos:e.oculos,tenis:TEN2[e.ten],estampa:e.est,faixa:'#ff4d4d',barba:e.fem?0:e.barba,fem:e.fem});
 const EU0=GOSPEL?{nome:'',fem:0,pele:4,tipo:0,cab:0,barba:0,oculos:0,cam:5,est:7,cal:3,ten:4}:{nome:'',fem:0,pele:4,tipo:0,cab:0,barba:0,oculos:1,cam:0,est:1,cal:0,ten:0};
-const vazio=()=>({v:VERSAO,rec:{},eu:{...EU0},ins:IN0.map(x=>({...x})),mus:0,dif:0,inst:0,aba:0,vel:1,atraso:0,shows:0,viuComo:0,run:null,ab:-1,ja:[],chefe:{}});
+const vazio=()=>({v:VERSAO,rec:{},eu:{...EU0},ins:IN0.map(x=>({...x})),mus:0,dif:0,inst:0,aba:0,vel:1,atraso:0,shows:0,viuComo:0,run:null,ab:-1,ja:[],chefe:{},cam:0});
 const num=(x,a,b,p)=>typeof x==='number'&&isFinite(x)?Math.min(b,Math.max(a,x)):p;
 function confere(o){
  const s=vazio();if(!o||typeof o!=='object')return s;
  /* os hinos saíram do Rock de Garagem em 26/12/2026, mas os recordes deles continuam guardados e contando estrelas */
  for(const id of new Set([...MUS.map(m=>m.id),...HINOS]))for(const x of SUF)DIF.forEach((_,d)=>{const k=id+d+x,r=o.rec&&o.rec[k];if(r&&typeof r==='object')s.rec[k]={p:Math.round(num(r.p,0,1e7,0)),e:Math.round(num(r.e,0,5,0)),c:r.c?1:0}});
- s.mus=MUS[o.mus]?Math.round(o.mus):0;s.inst=Math.round(num(o.inst,0,2,0));s.aba=Math.round(num(o.aba,0,TX.abas.length-1,0));s.dif=Math.round(num(o.dif,0,DIF.length-1,0));s.vel=Math.round(num(o.vel,0,2,1));
+ s.mus=MUS[o.mus]?Math.round(o.mus):0;s.inst=Math.round(num(o.inst,0,2,0));s.aba=Math.round(num(o.aba,0,TX.abas.length-1,0));s.dif=Math.round(num(o.dif,0,DIF.length-1,0));s.vel=Math.round(num(o.vel,0,2,1));s.cam=Math.round(num(o.cam,0,2,0));
  s.atraso=num(o.atraso,-300,500,0);{const e=o.eu&&typeof o.eu==='object'?o.eu:{};s.eu.nome=String(typeof e.nome==='string'?e.nome:'').replace(/[<>&"'`]|[^\x20-\xff]/g,'').slice(0,12);for(const[,k,op]of ATR)s.eu[k]=Math.round(num(e[k],0,op.length-1,EU0[k]))}/* antes da versão 21 havia uma cor e uma forma só, para todos */
  s.ins.forEach((x,i)=>{const v=Array.isArray(o.ins)&&o.ins[i]&&typeof o.ins[i]==='object'?o.ins[i]:{cor:o.cor,forma:o.forma};for(const[,k,op]of ATI)x[k]=Math.round(num(v[k],0,op.length-1,IN0[i][k]))});s.shows=Math.round(num(o.shows,0,1e6,0));{const c=o.chefe&&typeof o.chefe==='object'?o.chefe:{};s.chefe={};for(const m of MUS)if(m.duelo&&c[m.id]&&typeof c[m.id]==='object')s.chefe[m.id]={v:Math.round(num(c[m.id].v,0,1e6,0)),p:Math.round(num(c[m.id].p,0,1e7,0)),d:Math.round(num(c[m.id].d,-1,3,-1))}}s.viuComo=o.viuComo?1:0;
  /* ja: músicas que esta pessoa já teve abertas. Nunca voltam a trancar, mesmo que o ranking mude */
@@ -1236,7 +1236,7 @@ const CENA=[
 /* limE: nitidez máxima da tela. Cai sozinha se o aparelho não acompanhar (ver fluidez) */
 if(GOSPEL){CENA[1]={tipo:'igreja',ceu:['#3a2618','#6b4526','#a8703a','#e0a860'],astro:'#ffe9b0',laje:'#8a5a34',chao:'#6b4226',luz:['#ffe9b0','#ffd27a','#fff3dc','#ffc98a']};CENA[2]={tipo:'congresso',ceu:['#050816','#0a1230','#14204e','#1c2f6e'],astro:'#9fd0ff',laje:'#1c2340',chao:'#141a30',luz:['#5aa2ff','#b565ff','#3fe0d0','#ffd27a']};CENA[4]={...CENA[1],tipo:'praca',ceu:['#1d3a78','#5a6fb8','#f0a886','#ffd9a0'],astro:'#fff0c8',morro:['#4a6a8a','#2f4f5e'],casas:['#d9896a','#e8c27a','#8fb0b8','#c4788b','#efe0c4'],janela:'#ffe39a',laje:'#a08c7a',chao:'#7d6a5c',luz:['#ffe9b0','#ffd27a','#bfe0ff','#ffc98a']}}
 else CENA.push({tipo:'garagem',ceu:['#14100f','#2a1f1c','#43302a','#5a4036'],astro:'#ffd9a0',laje:'#7a736c',chao:'#4a4441',luz:['#ff8a4a','#ffd27a','#ff4d4d','#19c9b5']});
-let limE=2.5,W=0,H=0,E=1,G={},fundo=null,braco=null,cenaAtual=0,vinheta=null,povo=null,borda=null;
+let limE=2.5,W=0,H=0,E=1,G={},fundo=null,fundoB=null,braco=null,cenaAtual=0,vinheta=null,povo=null,borda=null;
 function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 const sorte=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 /* tom mais escuro (k<0) ou mais claro (k>0) de uma cor #rrggbb */
@@ -1707,17 +1707,53 @@ function ritmo(s,t,T,vivo,livre){
  else if(livre&&s){const k=Math.floor(T*6);if(k===FX.k)return;FX.k=k;const i=k%16;if(i%8===0)FX.bumbo=1;if(i%8===4)FX.caixa=1;if(i%2===0)FX.chimbal=1;if(k%64===0)FX.prato=1}
  else if(livre){const P=maestro(S.mus),k=Math.floor(((T*.96)%P.dura)/P.passo);if(k===FX.k)return;FX.k=k;const i=k%P.cp,m=P.comp[Math.floor(k/P.cp)],B=m&&m.gol;if(!B)return;if(B[0][i])FX.bumbo=1;if(B[1][i])FX.caixa=1;if(B[2][i])FX.chimbal=1}}
 
-/* Câmera: fica no músico de quem joga. Só abre para o palco todo na introdução e no final, e vai para o guitarrista no solo */
-const CAM={z:1,x:0,y:0};
-function camera(s,t,dt,joga,forte,mx,ly,u){
- let z=1,x=mx,y=ly-60*u;
- if(!CALMO&&joga&&t>0){const c=Math.floor(t/(s.passo*s.cp)),m=s.comp[Math.min(s.comp.length-1,c)],sec=m?m.sec:'F',P=[[mx-(s.ii===2?86:70)*u,ly-64*u],[mx+(s.ii===2?88:72)*u,ly-60*u],[mx,ly-50*u]];let quem=s.ii;z=1.42;
-  if(s.duelo){const v=s.duelo.vez,al=RIVAL.alt/124;if(v===1){quem=-1;z=1.28;x=mx+s.duelo.lado*74*u;y=ly-70*u}else if(v===2)z=1.34;else{quem=-1;z=1.05}}
-  else if(sec==='S'){quem=0;z=1.65}else if(sec==='F'||(sec==='I'&&c<4)){quem=-1;z=1.05}else if(forte)z=1.58;
-  if(quem>=0){x=P[quem][0];y=P[quem][1]}
-  if(G.dei)z=1+(z-1)*.45}
- const a=1-Math.exp(-dt*1.7);if(!CAM.x&&!CAM.y){CAM.x=x;CAM.y=y}
- CAM.z+=(z-CAM.z)*a;CAM.x+=(x-CAM.x)*a;CAM.y+=(y-CAM.y)*a;return CAM}
+/* CÂMERA de show. Um diretor (DIR) escolhe os planos e corta sempre na virada do compasso; dentro de cada plano a câmera anda devagar.
+   Planos: geral, grua (desce das luzes), publico (de dentro da plateia), dupla e viagem (passa de um músico a outro), e por músico:
+   corpo, baixa (inclinada), rosto, mao (no braço do instrumento), palheta. Na bateria, mao vira pratos e palheta vira caixa.
+   A sequência é fixa por música, sem sorteio. S.cam: 0 show, 1 calma (só planos abertos, sem corte seco), 2 parada */
+const CAM={z:1,x:0,y:0,r:0,sx:0,sy:0,b:0},DIR={p:null};
+const CENAS={I:['grua','corpo','mao','geral'],V:['corpo','mao','dupla','rosto','bat','palheta','outro','viagem'],R:['geral','baixa','bat','publico','corpo','rosto','viagem','dupla'],
+ S:['mao','corpo','rosto','palheta','baixa','geral'],F:['dupla','geral'],CALMA:['geral','corpo','dupla','corpo'],vez:['corpo','mao','rosto','baixa','palheta']};
+function musicos(s,mx,ly,u){const e=s?s.ii:0,d=s&&s.duelo,g=[{x:mx-(e===2?86:70)*u,y:ly+9*u,a:124*u,d:1},{x:mx+(e===2?88:72)*u,y:ly+5*u,a:116*u,d:-1},{x:mx,y:ly-5*u,a:100*u,d:0,bat:1}];
+ if(d)g[e===1?0:1]={x:mx+d.lado*86*u,y:ly+13*u,a:RIVAL.alt*u,d:-d.lado,rival:1};return g}
+/* um plano: de onde (x0,y0,z0) para onde (x1,y1,z1), e a inclinação */
+function plano(nome,g,eu,n,mx,ly,u){const m=g[eu],a=m.a,v=n%2?1:-1,P=(x,y,z,dx=0,dy=0,dz=0,r=0)=>({x0:x-dx/2,x1:x+dx/2,y0:y-dy/2,y1:y+dy/2,z0:z,z1:z+dz,r}),out=g[eu===0?1:0];
+ if(m.bat&&nome==='mao')return P(mx+v*24*u,ly-66*u,2.250,-v*14*u,0,.12);if(m.bat&&nome==='palheta')return P(mx+4*u,ly-42*u,2.300,v*10*u,-6*u,.15);
+ switch(nome){
+ case'corpo':return P(m.x+m.d*7*u,m.y-a*(m.bat?.55:.55),1.700,v*12*u,0,.16);
+ case'baixa':return P(m.x+m.d*6*u,m.y-a*.6,1.900,-v*8*u,-10*u,.14,m.bat?.03*v:.045*(m.d||v));
+ case'rosto':return P(m.x+m.d*3*u,m.y-a*(m.bat?.8:.8),2.650,v*5*u,0,.22);
+ case'mao':return P(m.x+m.d*(m.rival?34:27)*u,m.y-a*.64,2.900,m.d*12*u,-6*u,.12);
+ case'palheta':return P(m.x+m.d*1*u,m.y-a*.45,3.500,-m.d*7*u,3*u,.2);
+ case'bat':return P(mx,ly-60*u,1.800,v*16*u,0,.2);
+ case'outro':return P(out.x+out.d*7*u,out.y-out.a*.57,1.750,-v*12*u,0,.14);
+ case'dupla':{const b=eu===2?g[n%4<2?0:1]:g[2];return P((m.x+b.x)/2,ly-64*u,1.420,v*14*u,0,.1)}
+ case'viagem':{const l=v>0?[g[0],g[1]]:[g[1],g[0]],p=P(mx,ly-66*u,1.650);p.x0=l[0].x;p.x1=l[1].x;return p}
+ case'publico':return P(mx,ly-4*u,1.270,v*26*u,-10*u,.1);
+ case'grua':return P(mx,ly-96*u,1.500,0,64*u,-.42);
+ default:return P(mx,ly-60*u,1.030,0,0,.13)}}
+function dirige(s,t,forte,mx,ly,u){
+ const bar=s.passo*s.cp,c=Math.min(s.comp.length-1,Math.floor(t/bar)),k=s.comp[c],D=s.duelo,calma=S.cam===1,vez=D&&(k.vez===1||k.vez===2)?k.vez:0,sec=k.sec,tr=sec+(vez||''),ligou=forte&&!DIR.f;
+ const novo=!DIR.p||c<DIR.c0||tr!==DIR.tr||c-DIR.c0>=DIR.n||ligou&&!calma;
+ if(!novo){DIR.f=forte;return}
+ if(!DIR.p||tr!==DIR.tr||c<DIR.c0){DIR.i=0;DIR.s0=c}else DIR.i++;
+ const g=musicos(s,mx,ly,u),tipo=calma?'CALMA':D&&sec==='I'?'I':vez?'vez':sec==='S'?'S':sec==='R'||sec==='C'&&!D||k.viva?'R':'IJ'.includes(sec)?'I':'EF'.includes(sec)?'F':'V',L=CENAS[tipo],sem=(s.im*7+DIR.s0)%97,
+  quem=vez===1?(s.ii===1?0:1):sec==='S'&&(DIR.i%3<2||s.ii===0)?0:s.ii;
+ let nome=L[(DIR.i+(tipo==='V'||tipo==='vez'?sem:0))%L.length];if(nome===DIR.nome)nome=L[(L.indexOf(nome)+1)%L.length];if(ligou)nome='baixa';if(D&&nome==='outro')nome='bat';
+ const alvo={I:4.600,V:4,R:3,S:3.200,F:4,vez:2.600,CALMA:8}[tipo],n=Math.max(1,Math.round(alvo/bar)),v=plano(nome,g,quem,sem+DIR.i,mx,ly,u);
+ /* quanto o plano dura de verdade: até a próxima troca */
+ let e=1;while(e<n&&s.comp[c+e]&&s.comp[c+e].sec===sec&&(!vez||s.comp[c+e].vez===vez))e++;
+ Object.assign(DIR,{p:v,nome,c0:c,n,tr,f:forte,t0:t,dur:Math.max(1,(c+e)*bar-t),corte:!calma})}
+function camera(s,t,dt,joga,forte,mx,ly,u){const C=CAM,T=performance.now()/1000;C.sx=G.dei?G.mx:W/2;C.sy=G.palco*(G.dei?.6:.66);
+ let x=mx,y=ly-60*u,z=1,r=0,rapido=1.700,seco=false;const modo=CALMO?2:S.cam;
+ if(joga&&modo<2&&t>0){dirige(s,t,forte,mx,ly,u);const p=DIR.p,f=Math.min(1,(t-DIR.t0)/DIR.dur),q=f*f*(3-2*f)*.5+f*.5;x=p.x0+(p.x1-p.x0)*q;y=p.y0+(p.y1-p.y0)*q;z=p.z0+(p.z1-p.z0)*q;r=p.r;
+  /* deitado o palco é pequeno: planos um pouco mais abertos */
+  if(G.dei)z=1+(z-1)*.72;if(DIR.corte){seco=true;/* mão do câmera e o soco do bumbo no refrão */const h=u*.55/z**.4;x+=(Math.sin(T*1.3)+Math.sin(T*2.170)*.5)*h;y+=(Math.sin(T*1.7+1)+Math.sin(T*2.900)*.4)*h*.7;if(DIR.tr[0]==='R'||forte)z*=1+.014*FX.bumbo}else rapido=.9}
+ else if(!joga)DIR.p=null;
+ if(seco){C.x=x;C.y=y;C.z=z;C.r=r}else{const a=C.x||C.y?1-Math.exp(-dt*rapido):1;C.z+=(z-C.z)*a;C.x+=(x-C.x)*a;C.y+=(y-C.y)*a;C.r+=(r-C.r)*a}
+ C.b=Math.max(0,Math.min(1,(C.z-1.600)/.45));/* perto: o cenário está todo desfocado, então nem se desenha o que ele esconderia */C.perto=C.b>.96;return C}
+/* põe a câmera no desenho sem deixar aparecer a borda do cenário. z menor no fundo dá profundidade */
+function mira(C,z){const m=Math.abs(C.r)*H*.5/z,pr=(v,s0,T)=>{const a=s0/z+m,b=T-(T-s0)/z-m;return a>b?(a+b)/2:Math.max(a,Math.min(b,v))};X.setTransform(E,0,0,E,0,0);X.translate(C.sx,C.sy);if(C.r)X.rotate(C.r);X.scale(z,z);X.translate(-pr(C.x,C.sx,W),-pr(C.y,C.sy,H))}
 
 /* Maestro: a banda toca o que está na partitura. PT guarda a música do momento (no menu, a escolhida, sem som) */
 let PT=null;
@@ -1748,7 +1784,7 @@ function especialFundo(c,T,bt){const k=FX.el,u=G.u,x=G.mx,y=G.palco*.46,ab=FX.es
  if(GOSPEL){const r=Math.max(W,G.palco)*1.1,g=c.createRadialGradient(x,y,8*u,x,y,r);g.addColorStop(0,'#ffe9a8aa');g.addColorStop(.2,'#ffd27a99');g.addColorStop(1,'#ffb52e00');c.fillStyle=g;for(let v=0;v<2;v++){const n=v?9:14,a0=CALMO?.1:T*(v?-.16:.11);c.globalAlpha=k*(v?.22:.34)*(.7+.3*pul)+ab*.2;c.beginPath();for(let i=0;i<n;i++){const a=a0+i/n*TAU,w=(v?.1:.07)*(1+ab);c.moveTo(x,y);c.lineTo(x+Math.cos(a-w)*r,y+Math.sin(a-w)*r);c.lineTo(x+Math.cos(a+w)*r,y+Math.sin(a+w)*r);c.closePath()}c.fill()}}
  else{const R=sorte(3+(CALMO?0:Math.floor(T*9)));for(let i=0;i<3;i++){const x0=x+(R()-.5)*330*u,x1=x+(R()-.5)*250*u,y1=G.palco*(.55+R()*.35),p=[[x0,-8]];for(let j=1;j<9;j++)p.push([x0+(x1-x0)*j/9+(R()-.5)*44*u,(y1+8)*j/9-8+(R()-.5)*10*u]);p.push([x1,y1]);riscaRaio(c,p,k*(.3+.35*R())+ab*.3,(.8+R()*1)*u,ELE[1])}}
  c.restore();c.globalAlpha=1}
-function aura(c,x,y,rx,ry,T){const k=FX.el;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=k*(CALMO?.42:.38+.12*Math.sin(T*8));const sp=luzSpr(ELE[1]);c.drawImage(sp,x-rx*2.300,y-ry*1.700,rx*4.600,ry*3.400);c.globalAlpha=k*.22;c.drawImage(luzSpr(ELE[2]),x-rx*1.500,y-ry*1.250,rx*3,ry*2.500);
+function aura(c,x,y,rx,ry,T){const k=FX.el,q=1/Math.sqrt(Math.max(1,CAM.z));rx*=q;ry*=q;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=k*(CALMO?.42:.38+.12*Math.sin(T*8));const sp=luzSpr(ELE[1]);c.drawImage(sp,x-rx*2.300,y-ry*1.700,rx*4.600,ry*3.400);c.globalAlpha=k*.22;c.drawImage(luzSpr(ELE[2]),x-rx*1.500,y-ry*1.250,rx*3,ry*2.500);
  if(GOSPEL){if(!CALMO&&Math.random()<.5)pt(FX.cena,x+(Math.random()-.5)*rx*3,y+ry*(.2+Math.random()*.6),(Math.random()-.5)*16,-50-Math.random()*60,1.100,Math.random()<.4?'#ffffff':ELE[0],{g:-20,r:6*G.u})}
  else{const R=sorte(11+(CALMO?0:Math.floor(T*13)));for(let i=0;i<4;i++){const a0=R()*TAU,p=[];for(let j=0;j<=6;j++){const a=a0+j*.2,f=1.050+R()*.28;p.push([x+Math.cos(a)*rx*1.080*f,y+Math.sin(a)*ry*f])}riscaRaio(c,p,k*.7,1.100*G.u,ELE[1])}}c.restore();c.globalAlpha=1}
 function especialFrente(c,T,bt){const k=FX.el,q=FX.esp,id=ESP-q,pul=CALMO?.5:Math.pow(1-((bt%1)+1)%1,2);
@@ -1775,18 +1811,21 @@ function desenha(agora){
  FX.prato=Math.max(0,FX.prato-dt*1.5);FX.erro=Math.max(0,FX.erro-dt*2.4);FX.flash=Math.max(0,FX.flash-dt*3.5);FX.jatos=Math.max(0,FX.jatos-dt);if(vivo||!s||fim)FX.esp=Math.max(0,FX.esp-dt);FX.el+=((forte&&!FX.apagao?1:0)-FX.el)*(1-Math.exp(-dt*7));if(!s)FX.esp=FX.el=0;
  if(fim&&mov&&FX.py<=0&&T-FX.tr>1.15){FX.pv=85;FX.tr=T}
  if(FX.py>0||FX.pv>0){FX.py+=FX.pv*dt;FX.pv-=430*dt;if(FX.py<=0)FX.py=FX.pv=0}
- if(!fundo||cenaAtual!==ic){cenaAtual=ic;fundo=document.createElement('canvas');fundo.width=cv.width;fundo.height=cv.height;const c=fundo.getContext('2d');c.scale(E,E);pintaCena(c,W,H,G.palco,ic,G.mx)}
+ if(!fundo||cenaAtual!==ic){cenaAtual=ic;fundoB=null;fundo=document.createElement('canvas');fundo.width=cv.width;fundo.height=cv.height;const c=fundo.getContext('2d');c.scale(E,E);pintaCena(c,W,H,G.palco,ic,G.mx)}
  const cam=camera(s,t,dt,joga,forte,mx,ly,u);
- X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.setTransform(E*cam.z,0,0,E*cam.z,E*cam.x*(1-cam.z),E*cam.y*(1-cam.z));X.drawImage(fundo,0,0,W,H);
+ X.setTransform(1,0,0,1,0,0);X.globalAlpha=1;X.globalCompositeOperation='source-over';{/* de perto, o cenário fica desfocado e anda menos que o músico, como numa lente de verdade */
+  mira(cam,cam.z*(1-.13*cam.b));if(!cam.perto)X.drawImage(fundo,0,0,W,H);
+  if(cam.b>.02){if(!fundoB){const a=document.createElement('canvas'),q=a.getContext('2d');a.width=Math.ceil(W/4);a.height=Math.ceil(H/4);q.drawImage(fundo,0,0,a.width,a.height);fundoB=document.createElement('canvas');fundoB.width=Math.ceil(W/11);fundoB.height=Math.ceil(H/11);const w=fundoB.getContext('2d');w.imageSmoothingQuality='high';w.drawImage(a,0,0,fundoB.width,fundoB.height)}X.globalAlpha=cam.perto?1:cam.b;X.drawImage(fundoB,0,0,W,H);X.globalAlpha=1}
+  mira(cam,cam.z)}
  if(FX.treme>0){FX.treme-=dt;if(mov)X.translate((Math.random()-.5)*FX.treme*24,(Math.random()-.5)*FX.treme*10)}
- ceuVivo(X,T,ic);
+ if(!cam.perto)ceuVivo(X,T,ic);
  if(FX.fogos>0){FX.fogos-=dt;FX.tf-=dt;if(FX.tf<=0){FX.tf=.3+Math.random()*.35;const x=W*(.1+Math.random()*.8),y=G.palco*(.1+Math.random()*.4),cor=COR[Math.random()*5|0],n=CALMO?10:32;
    for(let i=0;i<n;i++){const a=i/n*TAU,v=(60+Math.random()*90)*u;pt(FX.cena,x,y,Math.cos(a)*v,Math.sin(a)*v,.8+Math.random()*.5,i%4?cor:'#ffffff',{k:5,g:50*u,r:6*u})}}}
  if(forte&&vivo&&mov){FX.tn-=dt;if(FX.tn<=0){FX.tn=1.2+Math.random()*1.3;fazRaio(W*(.15+Math.random()*.7),-10,W*(.1+Math.random()*.8),G.palco*(.4+Math.random()*.2));FX.flash=Math.max(FX.flash,.4)}}
  X.save();X.globalCompositeOperation='lighter';for(let i=FX.raios.length;i--;){const r=FX.raios[i];r.v-=dt;if(r.v<=0){FX.raios.splice(i,1);continue}riscaRaio(X,r.p,Math.min(1,r.v*5),2.2*u,ELE[0])}X.restore();
- if(!FX.apagao){fachos(X,T,ic,s?(forte?.36:fim?.3:.1+.1*gal+(mult-1)*.03):.13);luzes(X,T,forte)}
+ if(!FX.apagao){fachos(X,T,ic,s?(forte?.36:fim?.3:.1+.1*gal+(mult-1)*.03):.13);if(!cam.perto)luzes(X,T,forte)}
  if(FX.el>.01)especialFundo(X,T,bt);
- falantes(X);fumaca(X,T);
+ falantes(X);if(cam.z<1.9)fumaca(X,T);
  const eu=s?s.ii:S.inst,BANDA=banda(eu),er=FX.erro,festa=forte||fim,P=maestro(s?s.im:S.mus,s),du=s&&s.duelo,tm=fim?t:joga||s?t:(T*.96)%P.dura,bb=mov*(fim?T*2:tm>0?tm/(P.passo*P.sub):0);
  const cc=tm>=0?P.comp[Math.min(P.comp.length-1,Math.floor(tm/(P.passo*P.cp)))]:null,sec=cc?cc.sec:'I',soul=!!MUS[P.im].soul,solando=joga&&sec==='S',caiu=!!FX.apagao;
  const final=!fim&&joga&&sec==='F'&&cc.ult?Math.max(0,Math.min(1,(tm-(P.dura-P.passo*P.cp))/.5-1)):0;
@@ -1819,8 +1858,8 @@ function desenha(agora){
   if(ab||perdeuR){q.triste=1;q.cab=.34+(ab&&mov?Math.sin(T*30)*.06:0);q.incl=.12;q.ag=.7;q.boca=.5;q.pulo=0;q.punho=0}else if(caiu){q.triste=0;q.cab=-.1;q.boca=1;q.ag=.15;q.punho=.8}
   X.save();X.globalCompositeOperation='lighter';brilha(X,x,y-al*.5,al*(.62+.05*Math.sin(T*3)),ab?ELE[1]:GOSPEL?'#c9782a':'#e0203a',(vez?.6:.28)*(perdeuR?.2:1),1);X.restore();
   musico(X,x,y,al,{...RIVAL.o,vira:-du.lado},q);
-  if(joga&&t<9){X.globalAlpha=Math.max(0,Math.min(1,(9-t)/2));X.font=`700 ${16*u}px "Barlow Semi Condensed",sans-serif`;X.textAlign='center';X.lineWidth=4*u;X.strokeStyle='#1a0c1ecc';const py=y-al*1.13;X.strokeText(RIVAL.nome,x,py);X.fillStyle='#ff9a8a';X.fillText(RIVAL.nome,x,py);X.globalAlpha=1}}
- if(joga&&S.eu.nome&&t<9){const px=[mx-70*u,mx+72*u,mx][eu],py=ly-[150,140,122][eu]*u;X.globalAlpha=Math.max(0,Math.min(1,(9-t)/2));X.font=`700 ${15*u}px "Barlow Semi Condensed",sans-serif`;X.textAlign='center';X.lineWidth=4*u;X.strokeStyle='#1a0c1ecc';X.strokeText(S.eu.nome,px,py);X.fillStyle='#fff3dc';X.fillText(S.eu.nome,px,py);X.globalAlpha=1}
+  if(joga&&t<9&&cam.z<1.45){X.globalAlpha=Math.max(0,Math.min(1,(9-t)/2));X.font=`700 ${16*u}px "Barlow Semi Condensed",sans-serif`;X.textAlign='center';X.lineWidth=4*u;X.strokeStyle='#1a0c1ecc';const py=y-al*1.13;X.strokeText(RIVAL.nome,x,py);X.fillStyle='#ff9a8a';X.fillText(RIVAL.nome,x,py);X.globalAlpha=1}}
+ if(joga&&S.eu.nome&&t<9&&cam.z<1.45){const px=[mx-70*u,mx+72*u,mx][eu],py=ly-[150,140,122][eu]*u;X.globalAlpha=Math.max(0,Math.min(1,(9-t)/2));X.font=`700 ${15*u}px "Barlow Semi Condensed",sans-serif`;X.textAlign='center';X.lineWidth=4*u;X.strokeStyle='#1a0c1ecc';X.strokeText(S.eu.nome,px,py);X.fillStyle='#fff3dc';X.fillText(S.eu.nome,px,py);X.globalAlpha=1}
  if(GOSPEL&&(FX.jatos>0||forte)&&mov){if(Math.random()<.5)pt(FX.cena,mx+(Math.random()-.5)*300*u,ly+6*u,(Math.random()-.5)*14*u,-(50+Math.random()*70)*u,1.800+Math.random(),Math.random()<.4?'#ffffff':'#ffe08a',{g:-14*u,r:5*u})}
  else if(FX.jatos>0&&mov)for(const q of[-1,1])for(let i=0;i<3;i++)pt(FX.cena,mx+q*128*u,ly+4*u,(Math.random()-.5)*70*u,-(260+Math.random()*240)*u,.5+Math.random()*.4,Math.random()<.3?'#ffffff':'#ffc93c',{g:520*u,r:6*u});
  if((vivo&&gal>.7||fim)&&mov){FX.tm-=dt;if(FX.tm<=0){FX.tm=.45;pt(FX.cena,Math.random()*W,G.povo-10*u,0,-(40+Math.random()*30)*u,2,COR[Math.random()*5|0],{k:3,g:0,r:9*u,f:Math.random()*9})}}
@@ -1922,7 +1961,7 @@ function somEsp(q,vol){const F=show&&fitas[show.im+'_'+show.ii+'_'+show.id+'_'+S
 function volRival(v){if(ganhoRival)ganhoRival.gain.setTargetAtTime(v,AC.currentTime,.015)}
 function volSolo(v){if(show&&show.ligado)v*=1.2;if(ganhoSolo)ganhoSolo.gain.setTargetAtTime(v,AC.currentTime,.012)}
 function comeca(im,id){show=novoShow(im,id,S.inst);show.t=-1.8;S.run=null;prepara();toca(0)}
-function prepara(){mede();{const D=show.duelo;$('galera').className=D?'duelo':'';$('galera').firstChild.nodeValue=D?'Você × '+RIVAL.nome:TXG[0];$('rot').innerHTML=D?'Ataque!':TXG[1];if(D){D.lado=show.ii===1?-1:1;PT=null}}FX.rq=0;FX.part=[];FX.cena=[];FX.aneis=[];FX.raios=[];FX.esp=FX.el=0;FX.aviso=FX.faixa=null;FX.apagao=FX.fogos=FX.erro=FX.py=FX.pv=0;FX.mult=1;FX.k=-1;FX.dedo.fill(0);dedos.clear();braco=null;ultPts=-1;parado=true;cartao('<h2>Quase lá</h2><p id="carga">Afinando os instrumentos…</p>')}
+function prepara(){mede();DIR.p=null;DIR.nome='';{const D=show.duelo;$('galera').className=D?'duelo':'';$('galera').firstChild.nodeValue=D?'Você × '+RIVAL.nome:TXG[0];$('rot').innerHTML=D?'Ataque!':TXG[1];if(D){D.lado=show.ii===1?-1:1;PT=null}}FX.rq=0;FX.part=[];FX.cena=[];FX.aneis=[];FX.raios=[];FX.esp=FX.el=0;FX.aviso=FX.faixa=null;FX.apagao=FX.fogos=FX.erro=FX.py=FX.pv=0;FX.mult=1;FX.k=-1;FX.dedo.fill(0);dedos.clear();braco=null;ultPts=-1;parado=true;cartao('<h2>Quase lá</h2><p id="carga">Afinando os instrumentos…</p>')}
 function pausa(){if(!show||show.fim||ocupado||parado)return;const p=Math.max(show.volta,show.t,0);show.t=p;parado=true;para();for(const n of show.notas)if(n.e===3)n.e=1;dedos.clear();FX.dedo.fill(0);salva();
  cartao(`<h2>Pausa</h2><p>${MUS[show.im].nome}, ${nomeI(show.im,show.ii).toLowerCase()}, ${DIF[show.id].nome.toLowerCase()}</p><button class="forte" id="c1">Continuar</button><button id="c2">Começar de novo</button><button id="c4">Escolher outra música</button><button id="c3">Menu principal</button>`);
  $('c1').onclick=()=>toca(show.t);$('c2').onclick=()=>{S.inst=show.ii;comeca(show.im,show.id)};$('c4').onclick=()=>{salva();sai(3)};$('c3').onclick=()=>{salva();sai(0)}}
@@ -2050,11 +2089,12 @@ const SETA='<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
 /* as janelas de Opções voltam para cá */
 function ajustes(){fecha();vai(4)}
 function opcoes(){const L=$('conf'),rol=L.scrollTop,it=(id,n,d)=>`<button class="item" id="${id}"><span>${n}</span><small>${d}</small>${SETA}</button>`;
- L.innerHTML=`<h3>Jogo</h3><p>Velocidade das palhetas</p><div class="seg" id="vel">${['Lenta','Normal','Rápida'].map((n,i)=>`<button aria-pressed="${S.vel===i}">${n}</button>`).join('')}</div>${it('oComo','Como jogar','Os toques e a energia')}
+ L.innerHTML=`<h3>Jogo</h3><p>Velocidade das palhetas</p><div class="seg" id="vel">${['Lenta','Normal','Rápida'].map((n,i)=>`<button aria-pressed="${S.vel===i}">${n}</button>`).join('')}</div><p>Câmera do palco</p><div class="seg" id="camera">${['Show','Calma','Parada'].map((n,i)=>`<button aria-pressed="${S.cam===i}">${n}</button>`).join('')}</div>${it('oComo','Como jogar','Os toques e a energia')}
  <h3>Som</h3>${it('oTempo','Acertar o tempo',`Som e imagem: ajuste de ${Math.round(S.atraso)} ms`)}${it('oOuvir','Ouvir os instrumentos','Um trecho de '+MUS[S.mus].nome)}
  <h3>Progresso</h3>${it('oCopia','Copiar código','Leva seu progresso para outro aparelho')}<p id="oRec" hidden></p>${it('oCarrega','Carregar código','Junta os recordes dos dois aparelhos')}`;
  L.scrollTop=rol;
  [...$('vel').children].forEach((b,i)=>b.onclick=()=>{S.vel=i;salva();opcoes()});
+ [...$('camera').children].forEach((b,i)=>b.onclick=()=>{S.cam=i;salva();opcoes()});
  $('oComo').onclick=()=>como();$('oTempo').onclick=calibra;$('oOuvir').onclick=ouvir;
  $('oCopia').onclick=async()=>{const c=TX.cod+btoa(JSON.stringify({...S,run:null})),r=$('oRec');r.hidden=false;try{await navigator.clipboard.writeText(c);r.textContent='Código copiado.'}catch(e){cartao('<h2>Copiar código</h2><p>Selecione e copie:</p><textarea readonly id="cod" aria-label="Código"></textarea><button class="forte" id="c1">Pronto</button>');r.hidden=true;const a=$('cod');a.value=c;a.focus();a.select();$('c1').onclick=fecha}};
  $('oCarrega').onclick=()=>{cartao('<h2>Carregar código</h2><p>Cole o código. Os melhores recordes dos dois aparelhos são mantidos.</p><textarea id="cod" aria-label="Código"></textarea><p id="rec"></p><button class="forte" id="c1">Carregar</button><button id="c3">Voltar</button>');$('c3').onclick=ajustes;
