@@ -221,7 +221,7 @@ const FAM=[[SOLO_MAI,
  ['7:2 9:2 11:4 14:4','16:4 14:2 12:2 11:4','12:2 14:2 15:4 12:4','10:4 12:2 10:2 12:4','14:6 12:2 11:2 9:2','11:4 13:4 15:4','16:2 14:2 12:2 11:2 9:4','7:12']]];
 /* Músicas curtas tocam o miolo duas vezes */
 function ordemLonga(m){const o=m.ordem.split(' ');let a=0;while(o[a]==='I'||o[a]==='J')a++;const b=o[o.length-2]==='E'?o.length-2:o[o.length-1]==='F'?o.length-1:o.length,corpo=o.slice(a,b),cs=(m.cp||16)*60/m.bpm/(m.sub||4),dc=corpo.reduce((x,s)=>x+m[s.replace(/[+*]/,'')].ch.length,0)*cs;
- return dc<=78?[...o.slice(0,a),...corpo,...corpo,...o.slice(b)]:o}
+ return dc<=78&&!m.duelo?[...o.slice(0,a),...corpo,...corpo,...o.slice(b)]:o}
 const nomeI=(im,ii)=>INST[ii];
 const INST=['Guitarra','Baixo','Bateria'],SUF=['','b','d'],chave=(im,id,ii)=>MUS[im].id+id+SUF[ii|0];
 const MUS=[
@@ -478,6 +478,57 @@ I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
 I:{ch:[0,3,0,3],bat:'s',base:'T',solo:RIFF_12},
  V:{ch:[0,0,0,4,0,0,0,0],bat:'s',base:'T',solo:['4:2 5:1 4:2 5:1 7:2 5:1 7:3','9:2 8:1 7:2 5:1 4:6','4:2 5:1 4:2 5:1 7:2 5:1 7:3','9:2 9:1 8:2 9:1 8:6','9:2 9:1 9:2 8:1 7:2 8:1 9:3','9:2 8:1 7:2 5:1 4:6','7:2 7:1 7:2 r:1 9:2 9:1 9:2 r:1','9:2 9:1 8:2 8:1 7:6']},
  R:{ch:[0,3,0,4,0,3,0,0],bat:'o',base:'T',solo:['9:2 9:1 9:2 9:1 9:3 7:3','7:2 7:1 7:2 5:1 4:6','9:2 9:1 9:2 9:1 9:3 7:3','8:2 9:1 8:2 9:1 8:6','9:2 9:1 9:2 9:1 9:3 7:3','7:2 7:1 7:2 5:1 4:6','7:2 7:1 7:2 r:1 9:2 9:1 9:2 r:1','9:2 9:1 8:2 8:1 7:6']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
+/* lidos da partitura em 28/12/2026. Autores: 47 Redhead, 61 Kirkpatrick, 118 Tullar, 296 Fillmore, 491 Jones, 564 Excell, 568 Thompson, 576 Bradbury, 577 Hoffman, 578 Palmer */
+{id:'rocha',tipo:3,nome:'Rocha Eterna',estilo:'Harpa Cristã 47 · rock',bpm:92,tom:41,esc:MAI,pede:3,cena:2,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'a',base:'P',solo:['7p:16','7p:16','7p:16','7p:16']},
+ V:{ch:[0, 3, 0, 4],bat:'a',base:'P',solo:['7:4 7:4 8:4 9:4','10:6 10:2 9:8','7:4 7:4 8:4 9:4','8:4 8:4 7:8']},
+ R:{ch:[0, 3, 0, 3, 0, 3, 0, 4],bat:'b',base:'S',solo:['7:4 9:4 11:4 11:4','12:4 12:4 11:8','7:4 9:4 11:4 11:4','12:6 12:2 11:8','7:4 7:4 8:4 9:4','10:6 10:2 9:8','7:4 8:4 9:4 8:4','7:4 6:4 7:8']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'tomara',tipo:3,cp:12,sub:6,nome:'Deus Tomará Conta de Ti',estilo:'Harpa Cristã 61 · rock',bpm:64,tom:36,esc:MAI,pede:5,cena:3,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'y',base:'Z',solo:['7p:12','7p:12','7p:12','7p:12']},
+ V:{ch:[0, 0, 4, 0, 0, 0, 4, 0],bat:'y',base:'Z',solo:['11:2 11:2 11:2 12:2 12:2 12:2','11:2 11:2 11:2 9:6','14:2 14:2 14:2 13:2 14:2 15:2','14:10 r:2','11:2 11:2 11:2 12:2 12:2 12:2','11:2 11:2 11:2 9:6','14:2 14:2 14:2 13:2 14:2 15:2','14:10 r:2']},
+ R:{ch:[0, 0, 4, 4, 0, 3, 0, 4],bat:'y',base:'Z',solo:['16:6 16:2 11:2 14:2','16:2 16:2 17:2 16:4 r:2','15:6 15:2 11:2 13:2','15:2 15:2 16:2 15:4 r:2','16:2 16:2 16:2 16:4 14:2','12:2 12:2 12:2 17:4 r:2','16:2 15:2 14:2 16:4 15:2','14:4 13:2 14:6']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
+{id:'faceaface',tipo:3,nome:'Face a Face',estilo:'Harpa Cristã 118 · rock',bpm:104,tom:38,esc:MAI,pede:8,cena:1,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'a',base:'P',solo:['7p:16','7p:16','7p:16','7p:16']},
+ V:{ch:[0, 4, 4, 0, 0, 3, 4, 0],bat:'a',base:'P',solo:['11:6 11:2 12:2 11:2 9:2 14:2','14:8 13:4 r:4','15:6 14:2 13:2 12:2 11:2 12:2','11:12 r:4','11:6 11:2 12:2 11:2 9:2 14:2','15:8 12:4 12:2 12:2','11:4 16:4 16:6 15:2','14:12 r:4']},
+ R:{ch:[4, 0, 4, 4, 0, 3, 4, 0],bat:'b',base:'S',solo:['15:6 15:2 16:2 15:2 14:2 13:2','14:8 16:8','15:6 16:2 15:2 14:2 13:2 12:2','13:12 r:4','16:6 16:2 17:2 16:2 15:2 14:2','15:8 17:4 12:2 12:2','11:4 16:4 16:6 15:2','14:12 r:4']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'jardim',tipo:3,cp:12,sub:6,nome:'No Jardim',estilo:'Harpa Cristã 296 · rock',bpm:58,tom:37,esc:MAI,pede:10,cena:0,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'y',base:'Z',solo:['7p:12','7p:12','7p:12','7p:12']},
+ V:{ch:[0, 0, 0, 0, 0, 0, 4, 4],bat:'y',base:'Z',solo:['11:2 9:2 11:2 12:2 14:2 12:2','11:2 9:8 7:1 8:1','9:2 7:2 8:2 9:2 7:2 8:2','7:10 9:1 10:1','11:2 9:2 11:2 12:2 14:2 12:2','11:2 9:8 9:1 9:1','8:2 13:2 11:2 8:2 10#:2 12:2','11:10 11:1 12:1']},
+ R:{ch:[4, 0, 4, 0, 0, 3, 0, 0],bat:'y',base:'Z',solo:['13:2 12:2 11:2 10:2 9:2 8:2','7:2 9:2 12:2 11:4 11:1 12:1','13:2 12:2 11:2 10:2 9:2 8:2','9:10 7:1 8:1','9:2 7:2 9:2 11:4 11:1 11:1','12:2 10:2 12:2 14:4 13:1 12:1','11:2 7:2 8:2 9:2 7:2 8:2','7:10 r:2']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
+{id:'poder',tipo:3,nome:'Há Poder no Sangue de Jesus',estilo:'Harpa Cristã 491 · rock',bpm:126,tom:39,esc:MAI,pede:13,cena:1,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'a',base:'P',solo:['7p:16','7p:16','7p:16','7p:16']},
+ V:{ch:[0, 3, 4, 0, 0, 3, 4, 0],bat:'a',base:'P',solo:['11:4 11:2 11:2 11:4 11:2 11:2','12:4 12:2 12:2 11:6 14:2','13:4 15:3 14#:1 15:8','14:4 16:3 15#:1 16:8','11:4 11:2 11:2 11:4 11:2 11:2','12:4 12:2 12:2 11:6 14:2','13:4 13:3 13:1 15:4 14:2 13:2','14:12 11:2 14:2']},
+ R:{ch:[0, 3, 4, 0, 0, 3, 4, 0],bat:'b',base:'S',solo:['16:8 16:8','15:2 14:2 14:2 12:2 11:4 13:3 14:1','15:4 15:8 14:3 15:1','16:12 11:2 14:2','16:8 16:8','15:2 14:2 14:2 12:2 11:4 13:3 14:1','15:4 15:2 17:2 16:4 15:3 15:1','14:12 r:4']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'bencaos',tipo:3,nome:'Conta as Bênçãos',estilo:'Harpa Cristã 564 · rock',bpm:112,tom:41,esc:MAI,pede:16,cena:4,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'a',base:'P',solo:['7p:16','7p:16','7p:16','7p:16']},
+ V:{ch:[0, 3, 4, 0, 0, 3, 4, 0],bat:'a',base:'P',solo:['9:2 9:2 9:2 10:2 11:2 11:2 11:2 9:2','10:4 9:4 10:8','8:2 9:2 10:2 11:2 13:2 12:2 11:2 10:2','9:4 10:4 11:8','9:2 9:2 9:2 10:2 11:2 11:2 11:2 9:2','10:4 9:4 10:8','8:2 9:2 10:2 11:2 13:2 12:2 11:2 10:2','9:4 8:4 7:8']},
+ R:{ch:[0, 3, 4, 0, 0, 4, 3, 0],bat:'b',base:'S',solo:['11:6 11:2 14:2 11:2 11:2 9:2','10:4 10:4 10:8','10:6 10:2 13:2 12:2 11:2 10:2','9:4 10:4 11:8','14:6 14:2 13:2 12:2 11:2 10:2','13:2 13:2 12:2 12:2 11:8','14:2 14:2 14:2 14:2 13:2 12:2 11:2 10:2','9:4 8:4 7:8']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}},
+{id:'manso',tipo:3,cp:12,sub:6,nome:'Manso e Suave',estilo:'Harpa Cristã 568 · rock',bpm:54,tom:40,esc:MAI,pede:18,cena:3,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'y',base:'Z',solo:['7p:12','7p:12','7p:12','7p:12']},
+ V:{ch:[0, 3, 0, 4, 0, 3, 0, 0],bat:'y',base:'Z',solo:['2:3 1:1 0:2 0:2 -1:2 0:2','1:2 0:2 -2:2 -2:2 -3:2 r:2','0:2 0:2 0:2 2:3 1:1 0:2','1:10 r:2','2:3 1:1 0:2 0:2 -1:2 0:2','1:2 0:2 -2:2 -2:2 -3:2 r:2','0:2 0:2 3:2 2:3 0:1 0:2','0:10 -3:2']},
+ R:{ch:[4, 0, 4, 4, 0, 3, 0, 0],bat:'y',base:'Z',solo:['1:10 2:2','0:4 1:2 2:6','1:2 1:2 1:2 2:1 2:3 3#:2','4:4 3#:2 3:4 r:2','2:3 1:1 0:2 0:2 -1:2 0:2','1:2 0:2 -2:2 -2:2 -3:2 r:2','0:1 0:3 3:2 2:2 0:2 1:2','0:12']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
+{id:'estou',tipo:3,cp:12,sub:4,nome:'Assim como Estou',estilo:'Harpa Cristã 576 · rock',bpm:108,tom:37,esc:MAI,pede:20,cena:2,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'w',base:'W',solo:['7p:12','7p:12','7p:12','7p:12']},
+ V:{ch:[0, 0, 0, 0, 0, 3, 0, 4],bat:'w',base:'W',solo:['9:4 10:4 8:4','7:8 9:4','11:4 11:4 12:4','11:8 11:4','14:4 14:4 13:4','12:8 11:4','11:4 10:4 9:4','9:4 8:4 8:4']},
+ R:{ch:[4, 4, 0, 4, 3, 0, 4, 0],bat:'w',base:'W',solo:['11:4 11:4 12:4','13:4 13:4 11:4','14:4 9:4 10#:4','11:8 7:4','10:4 10:4 9:4','9:4 8:4 7:4','7:3 8:1 9:4 8:4','7:8 r:4']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
+{id:'fervente',tipo:3,cp:12,sub:4,nome:'Em Fervente Oração',estilo:'Harpa Cristã 577 · rock',bpm:118,tom:39,esc:MAI,pede:22,cena:0,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R V R F',I:{ch:[0,3,0,4],bat:'w',base:'W',solo:['7p:12','7p:12','7p:12','7p:12']},
+ V:{ch:[0, 0, 0, 0, 4, 4, 0, 0, 0, 0, 0, 0, 4, 4, 0, 0],bat:'w',base:'W',solo:['9:6 9:2 9:4','7:8 9:2 10:2','11:6 11:2 11:4','9:8 7:2 7:2','9:6 8:2 4:4','9:6 8:2 4:4','7:12','r:8 7:2 8:2','9:6 9:2 9:4','7:8 9:2 10:2','11:6 11:2 11:4','9:8 7:2 7:2','9:6 8:2 4:4','9:6 8:2 4:4','7:12','r:8 11:2 11:2']},
+ R:{ch:[3, 3, 0, 0, 3, 3, 4, 4, 0, 0, 0, 0, 4, 4, 0, 0],bat:'w',base:'W',solo:['12:6 12:2 12:4','12:4 13:4 12:4','12:4 11:4 9:4','11:8 11:4','12:6 12:2 12:4','12:4 13:4 14:4','13:8 12:4','11:8 7:2 8:2','9:6 9:2 9:4','7:8 9:2 10:2','11:6 11:2 11:4','9:8 7:2 7:2','9:6 8:2 4:4','9:6 8:2 4:4','7:12','r:12']},
+ F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}},
+{id:'sossegai',tipo:3,cp:12,sub:6,nome:'Sossegai!',estilo:'Harpa Cristã 578 · rock',bpm:62,tom:43,esc:MAI,pede:24,cena:4,amp:{solo:[16,4,4900]},harm:'',nivel:2,
+ ordem:'I V R F',I:{ch:[0,3,0,4],bat:'y',base:'Z',solo:['7p:12','7p:12','7p:12','7p:12']},
+ V:{ch:[0, 4, 4, 0, 0, 4, 4, 0, 0, 4, 4, 4, 0, 4, 4, 0],bat:'y',base:'Z',solo:['11:2 12:2 11:2 11:2 14:2 16:2','15:6 12:4 14:2','13:2 12:2 11:2 10:4 11:2','9:10 11:2','11:2 12:2 11:2 11:2 14:2 16:2','15:6 12:4 14:2','13:2 12:2 11:2 12:4 13:2','14:12','9:2 9:2 9:2 9:2 9:2 9:2','12:6 13:6','14:2 13:2 12:2 11:4 10#:2','11:10 9:2','11:2 12:2 11:2 11:2 14:2 16:2','15:6 12:4 14:2','13:2 12:2 11:2 12:4 13:2','14:10 9:2']},
+ R:{ch:[0, 4, 4, 0, 0, 4, 0, 3, 4, 0, 4, 0, 0, 0, 4, 0, 0, 0, 4, 0],bat:'y',base:'Z',solo:['9:2 9:2 9:2 9:2 9:2 9:2','10:4 10:2 10:6','8:10 8:2','9:12','9:2 9:2 9:2 9:4 9:2','10:4 10:2 10:4 10:2','11:2 11:2 11:2 11:2 11:2 11:2','12:2 12:2 12:2 12:4 12:2','13:2 13:2 13:2 13:2 13:2 13:2','14:4 14:2 14:4 14:2','15:2 15:2 15:2 15:2 14:2 15:2','16:4 16:2 16:4 11:2','16:4 15:2 14:2 13:2 12:2','11:4 9:2 11:6','10:4 8:2 10:6','9:4 7:2 9:4 11:2','16:4 15:2 14:2 13:2 12:2','11:4 9:2 11:6','10:6 8:4 11:2','9:10 r:2']},
  F:{ch:[0],bat:'f',base:'F',solo:['7p:12']}}];
 /* o gospel leva só os hinos, na mesma ordem. Aba: nível */
 if(GOSPEL){const h=MUS.filter(m=>m.tipo===3);for(const m of h)m.cena=m.cena===1?3:m.cena===3?1:m.cena;MUS.length=0;MUS.push(...h)}
@@ -516,7 +567,7 @@ const ESTILOS={
  blues:{n:'Blues rock',V:['s','t','g'],R:['u','t','g'],S:['u','t','g'],solo:[9,2.8,5000],uni:'c'}};
 /* quem não está aqui continua no estilo pesado escrito na própria música */
 const QUAL={arena:'arena',chuva:'balada',groove:'funk',ode:'arena',cancan:'rnr',tell:'surf',tocata:'grunge',turca:'ska',estrela:'pop',sino:'rnr',gato:'ska',
- perto:'balada',vencendo:'classico',amigo:'pop',graca:'valsa',noite:'pop3',chuvas:'folk6',cruz:'balada6',conversao:'rnr',fala:'balada6',lar:'disco',neve:'blues',saudosa:'folk6',exilado:'reggae',pendao:'ska',luz:'funk',segar:'baiao',face:'blues'};
+ perto:'balada',vencendo:'classico',amigo:'pop',graca:'valsa',noite:'pop3',chuvas:'folk6',cruz:'balada6',conversao:'rnr',fala:'balada6',lar:'disco',neve:'blues',saudosa:'folk6',exilado:'reggae',pendao:'ska',luz:'funk',segar:'baiao',face:'blues',rocha:'balada',tomara:'folk6',faceaface:'arena',jardim:'balada6',poder:'rnr',bencaos:'disco',manso:'balada6',estou:'valsa',fervente:'pop3',sossegai:'folk6'};
 const PESO={firme:'Heavy metal',castelo:'Metal',valor:'Hard rock 6/8',trabalhai:'Punk rock',flor:'Hard rock 6/8',guerreiros:'Heavy metal'};
 for(const m of MUS){const e=ESTILOS[QUAL[m.id]];
  if(e){m.est=QUAL[m.id];m.amp={solo:e.solo};m.unis=e.uni;for(const k of Object.keys(m))if(k.length===1&&!'IJF'.includes(k)&&m[k].solo){const v=k==='S'?e.S:k==='R'||k==='C'?e.R:e.V;Object.assign(m[k],{bat:v[0],base:v[1],bx:v[2],batUp:e.R[0],baseUp:e.R[1],bxUp:e.R[2]})}}
@@ -528,7 +579,7 @@ const PARADAS={};
    0 chamada: a última frase do refrão, como se anuncia um hino. 1 riff: o começo da melodia em acordes graves.
    2 guitarra sozinha começa o tema e a banda entra. 3 pedal: a melodia com a corda grave batendo no meio.
    O último compasso é sempre o que antecede o tema na música, então as notas de entrada já vêm junto */
-const TOCA_INTRO={ode:2,cancan:1,quinta:1,tell:3,tocata:1,turca:2,estrela:1,frei:3,sino:2,gato:1,perto:2,vencendo:1,amigo:0,graca:2,chuvas:0,cruz:1,conversao:3,firme:1,fala:2,lar:0,valor:1,trabalhai:3,neve:0,saudosa:2,exilado:0,pendao:3,luz:2,flor:1,guerreiros:1,segar:0,face:2};
+const TOCA_INTRO={ode:2,cancan:1,quinta:1,tell:3,tocata:1,turca:2,estrela:1,frei:3,sino:2,gato:1,perto:2,vencendo:1,amigo:0,graca:2,chuvas:0,cruz:1,conversao:3,firme:1,fala:2,lar:0,valor:1,trabalhai:3,neve:0,saudosa:2,exilado:0,pendao:3,luz:2,flor:1,guerreiros:1,segar:0,face:2,rocha:2,tomara:0,faceaface:1,jardim:2,poder:3,bencaos:0,manso:2,estou:0,fervente:1,sossegai:3};
 for(const m of MUS){if(!m.tipo||!m.I||m.fora)continue;const cp=m.cp||16,sub=m.sub||4,sec=m.ordem.replace(/[+*]/g,'').split(' ').filter(x=>!'ISF'.includes(x)),A=m[sec[0]],Z=m[sec[sec.length-1]],r=TOCA_INTRO[m.id]||0;
  const comp=(X,i)=>({ch:X.ch[i],n:X.solo[i%X.solo.length].split(' ').map(t=>{const[a,l]=t.split(':');return{g:a==='r'?null:parseInt(a),s:a.includes('#')?'#':'',p:a.endsWith('p')?'p':'',l:+l}})}),cheio=c=>c.n.reduce((x,n)=>x+(n.g===null?0:n.l),0)>=cp/2;
  const zn=Z.ch.length,i0=cheio(comp(A,0))?0:1,fim=comp(Z,zn-1);
@@ -548,7 +599,7 @@ for(const m of MUS){if(!m.tipo||!m.I||m.fora)continue;const cp=m.cp||16,sub=m.su
    acorde: a normal, b agudo, c dedilhado subindo, d corte seco, e grave, f duas batidas */
 const FINAIS={laje:'1f',caixa:'2b',curto:'4d',fio:'0e',arena:'6b',punk:'1d',chuva:'5c',groove:'4f',trovao:'2f',apagao:'7d',
  ode:'0b',gruta:'7f',cancan:'8d',quinta:'1f',tell:'2d',tocata:'0e',turca:'6d',estrela:'5c',frei:'4f',sino:'8f',gato:'1d',
- perto:'3c',vencendo:'1f',amigo:'5c',graca:'0c',noite:'3b',chuvas:'6a',cruz:'0a',conversao:'8d',firme:'2b',castelo:'0f',fala:'3a',lar:'4d',valor:'7e',trabalhai:'4f',neve:'9f',saudosa:'5c',exilado:'1d',pendao:'6f',luz:'4d',flor:'2a',guerreiros:'7b',segar:'1f',face:'9c'};
+ perto:'3c',vencendo:'1f',amigo:'5c',graca:'0c',noite:'3b',chuvas:'6a',cruz:'0a',conversao:'8d',firme:'2b',castelo:'0f',fala:'3a',lar:'4d',valor:'7e',trabalhai:'4f',neve:'9f',saudosa:'5c',exilado:'1d',pendao:'6f',luz:'4d',flor:'2a',guerreiros:'7b',segar:'1f',face:'9c',rocha:'0a',tomara:'5c',faceaface:'3b',jardim:'6a',poder:'8d',bencaos:'4f',manso:'0c',estou:'3a',fervente:'6c',sossegai:'7e'};
 for(const m of MUS){const re=FINAIS[m.id];if(!re)continue;const r=+re[0],fv=re[1],cp=m.cp||16,sub=m.sub||4,u=sub===3?1:2,sec=m.ordem.replace(/[+*]/g,'').split(' ').filter(x=>!'IJSF'.includes(x)),A=m[sec[0]],Z=m[sec[sec.length-1]],zn=Z.ch.length;
  const le=(X,i)=>X.solo[i%X.solo.length].split(' ').map(t=>{const[a,l]=t.split(':');return[a,+l]}),dur=v=>v.reduce((x,n)=>x+n[1],0),so=v=>v.filter(n=>n[0]!=='r').reduce((x,n)=>x+n[1],0),esc=v=>v.map(n=>n[0]+':'+n[1]).join(' '),mexe=(a,d)=>a==='r'?a:parseInt(a)+d+a.replace(/^-?\d+/,''),
   /* tira as notinhas de entrada para a próxima frase, que no fim não vem */
@@ -573,29 +624,30 @@ for(const m of MUS){const re=FINAIS[m.id];if(!re)continue;const r=+re[0],fv=re[1
  m.ordem=m.ordem.replace(/ F$/,' E F')}
 const HINOS=MUS.filter(m=>m.tipo===3).map(m=>m.id);
 if(!GOSPEL)for(let i=MUS.length;i--;)if(MUS[i].tipo===3)MUS.splice(i,1);
-/* DUELO (chefe). Fica sempre no fim de MUS e com fora:1: não aparece na lista, não conta estrelas e não tranca nada.
-   vezes: de quem é cada compasso da seção. 1 rival, 2 quem joga, 3 os dois juntos. Quem joga repete a frase que o rival acabou de tocar */
-{const eco=(...f)=>f.flatMap(p=>[...p,...p]),um=(...f)=>f.flatMap(p=>[p,p]),
- D=GOSPEL?{nome:'Duelo com o Gigante',bpm:112,tom:38,esc:MAI,cena:2,amp:{solo:[12,3,5000]},oit:-12,tr:6,
-  I:['12:4 11:4 9:4 8:4','7:16'],
-  A:eco(['7:4 8:4 9:4 11:4','9:8 7:8'],['11:4 12:2 11:2 9:4 7:4','8:4 9:4 7:8']),
-  B:eco(['9:2 11:2 12:4 11:2 9:2 7:4','9:2 8:2 7:2 5:2 7:8'],['14:4 12:2 11:2 12:4 11:4','9:2 11:2 9:2 8:2 7:8']),
-  C:eco(['7:2 8:2 9:2 11:2 12:2 11:2 9:4','11:2 12:2 14:2 12:2 11:8'],['14:2 12:2 11:2 9:2 11:2 9:2 8:2 7:2','9:4 8:4 7:8']),
-  D:um('14:2 14:2 12:2 11:2 14:8','11:2 11:2 9:2 8:2 11:8','7:2 9:2 11:2 12:2 14:4 16:4','16:2 14:2 12:2 11:2 9:4 7:4'),
-  R:['7p:6 8:2 9:4 11:4','12:8 11:8','9:4 11:4 12:4 14:4','11:12 9:4','7p:6 8:2 9:4 11:4','14:8 12:8','11:4 9:4 8:4 9:4','7p:16'],
-  chs:{I:[0,0],A:[0,0,0,0,0,4,0,4],B:[0,3,0,3,0,0,0,0],C:[0,4,0,4,0,4,0,4],D:[0,0,4,4,0,0,0,0],R:[0,3,0,4,0,3,4,0]}}
- :{nome:'Duelo com o Rival',bpm:118,tom:40,esc:MEN,cena:2,amp:{solo:[18,4,4900]},oit:0,tr:5,
-  I:['14:2 13:2 11:2 9:2 11:4 7:4','9:2 11:2 9:2 7:2 4:8'],
-  A:eco(['7:4 9:4 11:4 9:4','7:4 4:4 7:8'],['11:4 9:2 7:2 9:4 11:4','12:4 11:4 9:8']),
-  B:eco(['7:2 9:2 11:4 11:2 12:2 14:4','12:2 11:2 9:4 11:8'],['14:4 12:2 11:2 12:4 9:4','11:2 9:2 7:2 4:2 7:8']),
-  C:eco(['7:2 9:2 11:2 9:2 7:2 9:2 11:2 14:2','16:4 14:2 12:2 14:8'],['14:2 12:2 11:2 9:2 12:2 11:2 9:2 7:2','9:2 11:2 7:2 4:2 7:8']),
-  D:um('14:2 14:2 12:2 11:2 14:8','11:2 11:2 9:2 7:2 11:8','7:2 9:2 11:2 12:2 14:4 16:4','16:2 14:2 12:2 11:2 9:4 7:4'),
-  R:['7p:6 7:2 9:4 11:4','12p:8 11:4 9:4','11:4 9:4 7:4 9:4','11p:12 9:4','7p:6 7:2 9:4 11:4','14p:8 12:4 11:4','12:4 11:4 9:4 8:4','7p:16'],
-  chs:{I:[0,0],A:[0,0,0,0,0,5,0,5],B:[0,5,0,5,5,0,5,0],C:[0,0,0,0,5,0,5,0],D:[0,0,0,0,0,0,5,5],R:[0,5,0,4,0,3,5,0]}};
- const bt={I:'h',A:'a',B:'a',C:'b',D:'d',R:'b'},ba={I:'H',A:'P',B:'P',C:'P',D:'P',R:'S'},m={id:'duelo1',nome:D.nome,estilo:'Duelo',bpm:D.bpm,tom:D.tom,esc:D.esc,pede:0,cena:D.cena,amp:D.amp,harm:'',nivel:1,tipo:0,fora:1,duelo:1,oit:D.oit,tr:D.tr,ordem:'I A B C D R F',
+/* DUELO (chefe). fora:1: não aparece na lista, não conta estrelas e não tranca nada. A posição na lista é salva: música nova entra depois.
+   vezes: de quem é cada compasso da seção. 1 rival, 2 quem joga, 3 os dois juntos.
+   É feito em cima de uma música: A é o tema, dividido entre os dois. B, C e D são improviso sobre os acordes do tema: o rival termina a frase aberta
+   e quem joga responde com outra, que fecha. R é o tema de novo, os dois na mesma melodia */
+{const D=GOSPEL?{nome:'Duelo com o Gigante',sobre:'Vencendo Vem Jesus',bpm:128,tom:38,esc:MAI,cena:2,amp:{solo:[12,3,5000]},oit:-12,tr:6,ba:{I:'S',A:'P',B:'O',C:'P',D:'P',R:'S'},bt:{I:'h',A:'a',B:'a',C:'b',D:'d',R:'b'},
+  I:['15:4 15:4 14:4 13:4','14:16'],
+  A:['11:3 11:1 11:3 10:1 9:3 11:1 14:3 15:1','16:3 16:1 16:3 15:1 14:4 14:3 13:1','12:3 12:1 12:3 13:1 14:3 13:1 14:3 12:1','11:3 12:1 11:3 9:1 11:4 11:3 11:1','11:3 11:1 11:3 10:1 9:3 11:1 14:3 15:1','16:3 16:1 16:3 15:1 14:4 14:4','15:4 15:4 14:4 13:4','14:16'],
+  B:['7:3 9:1 11:4 12:2 11:2 9:4','11:2 9:2 8:2 9:2 11:8','12:3 14:1 17:4 14:2 12:2 10:4','11:2 9:2 8:2 9:2 7:8','14:2 14:2 16:4 14:2 11:2 9:4','7:2 9:2 11:2 14:2 16:8','15:2 15:2 18:4 15:2 13:2 11:4','16:2 14:2 11:2 9:2 7:8'],
+  C:['7:1 9:1 11:1 14:1 11:2 9:2 7:1 9:1 11:1 14:1 16:4','14:1 16:1 14:1 11:1 9:2 11:2 14:8','10:1 12:1 14:1 17:1 14:2 12:2 10:1 12:1 14:1 17:1 19:4','18:2 16:2 14:1 16:1 14:1 11:1 9:2 11:2 7:4','16:2 14:1 11:1 14:2 11:1 9:1 11:2 9:1 7:1 9:4','11:1 9:1 7:1 9:1 11:2 14:2 16:2 18:2 16:4','18:2 15:1 13:1 15:2 13:1 11:1 13:2 11:1 8:1 11:4','9:1 11:1 14:1 16:1 18:2 16:2 14:2 11:2 14:4'],
+  D:['14:2 16:2 14:2 11:2 14:8','11:2 14:2 11:2 9:2 7:8','17:2 14:2 12:2 14:2 17:8','16:2 14:2 11:2 9:2 11:8','7:2 9:2 11:2 14:2 16:4 18:4','18:2 16:2 14:2 11:2 9:4 7:4','15:2 13:2 11:2 13:2 15:4 18:4','16:2 14:2 11:2 9:2 14:8'],
+  R:['11:6 10:2 9:3 11:1 14:3 15:1','16:8 14:8','12:6 13:2 14:3 13:1 14:3 12:1','11:8 9:8','11:6 10:2 9:3 11:1 14:3 15:1','16:8 14:4 14:4','15:4 15:4 14:4 13:4','14:16'],
+  ch:[0,0,3,0,0,0,4,0],chI:[4,0]}
+ :{nome:'Duelo com o Rival',sobre:'Rei da Montanha',bpm:138,tom:36,esc:MEN,cena:2,amp:{solo:[18,4,4900]},oit:0,tr:5,ba:{I:'H',A:'P',B:'P',C:'P',D:'P',R:'G'},bt:{I:'h',A:'h',B:'a',C:'b',D:'d',R:'d'},
+  I:['0:2 1:2 2:2 3:2 4:2 2:2 4:4','6:2 4:2 2:2 4:2 6:8'],
+  A:['7:2 8:2 9:2 10:2 11:2 9:2 11:4','10#:2 8:2 10#:4 10:2 7#:2 10:4','7:2 8:2 9:2 10:2 11:2 9:2 11:2 14:2','13:2 11:2 9:2 11:2 13:8','7:2 8:2 9:2 10:2 11:2 9:2 11:4','10#:2 8:2 10#:4 10:2 7#:2 10:4','7:2 8:2 9:2 10:2 11:2 9:2 11:2 14:2','13:2 11:2 9:2 11:2 13:8'],
+  B:['7:2 8:2 9:2 11:2 14:4 11:4','10:2 8:2 10:2 13:2 10:8','14:2 13:2 11:2 9:2 11:4 9:4','11:2 9:2 8:2 9:2 7:8','11:2 11:2 14:4 13:2 11:2 9:4','8:2 10:2 13:2 10:2 15:8','16:2 16:2 14:4 16:2 14:2 11:4','13:2 11:2 9:2 8:2 7:8'],
+  C:['7:1 8:1 9:1 11:1 14:2 11:2 9:1 8:1 9:1 11:1 14:4','15:1 13:1 10:1 8:1 10:2 13:2 15:8','16:1 14:1 11:1 9:1 11:2 14:2 16:1 14:1 11:1 9:1 11:4','9:1 11:1 14:1 16:1 18:2 16:2 14:1 13:1 11:1 9:1 7:4','14:2 16:1 14:1 11:2 14:1 11:1 9:2 11:1 9:1 7:4','8:1 10:1 13:1 10:1 13:2 15:2 17:4 15:4','18:2 16:1 14:1 16:2 14:1 11:1 14:2 11:1 9:1 11:4','9:2 11:2 14:2 16:2 14:1 11:1 9:1 8:1 7:4'],
+  D:['14:2 16:2 14:2 11:2 14:8','11:2 14:2 11:2 9:2 7:8','13:2 15:2 13:2 10:2 13:8','16:2 14:2 11:2 9:2 11:8','7:2 9:2 11:2 14:2 16:4 18:4','18:2 16:2 14:2 11:2 9:4 7:4','10:2 13:2 15:2 17:2 15:4 13:4','16:2 14:2 11:2 9:2 7:8'],
+  R:['7:2 8:2 9:2 10:2 11:2 9:2 11:4','10#:2 8:2 10#:4 10:2 7#:2 10:4','7:2 8:2 9:2 10:2 11:2 9:2 11:2 14:2','13:2 11:2 9:2 11:2 13:8','7:2 8:2 9:2 10:2 11:2 9:2 11:4','10#:2 8:2 10#:4 10:2 7#:2 10:4','7:2 8:2 9:2 10:2 11:2 9:2 11:2 14:2','13:2 11:2 9:2 11:2 14:8'],
+  ch:[0,6,0,0,0,6,0,0],chI:[0,0],chD:[0,0,6,0,0,0,6,0]},
+ m={id:'duelo1',nome:D.nome,sobre:D.sobre,estilo:'Duelo',bpm:D.bpm,tom:D.tom,esc:D.esc,pede:0,cena:D.cena,amp:D.amp,harm:'',nivel:1,tipo:0,fora:1,duelo:1,oit:D.oit,tr:D.tr,ordem:'I A B C D R F',
   vezes:{I:'11',A:'11221122',B:'11221122',C:'11221122',D:'12121212',R:'33333333',F:'3'},F:{ch:[0],bat:'f',base:'F',solo:['7p:16']}};
- for(const k in bt)m[k]={ch:D.chs[k],bat:bt[k],base:ba[k],solo:D[k]};MUS.push(m)}
-const DUELO1=MUS.length-1;
+ for(const k in D.bt)m[k]={ch:k==='I'?D.chI:k==='D'&&D.chD||D.ch,bat:D.bt[k],base:D.ba[k],solo:D[k]};MUS.push(m)}
+const DUELO1=MUS.findIndex(m=>m.id==='duelo1');
 const abaDe=m=>GOSPEL?(m.nivel<3?0:m.nivel>3?2:1):m.tipo|0;
 const grau=(m,g)=>{const n=m.esc.length,o=Math.floor(g/n);return m.esc[g-o*n]+12*o};
 /* Partitura completa: cada compasso com acorde, levada e as notas do solo */
@@ -768,7 +820,7 @@ function batidas(P,id){const L=DIF[id].faixas,mapa=L===3?[0,1,-1,2,2]:L===4?[0,1
    Baixo responde com a mesma frase, duas oitavas abaixo. Bateria responde com o ritmo dela: grave no bumbo, médio na caixa, agudo no tom */
 function golpes(l){const a=[...new Set(l.map(n=>n.midi))].sort((x,y)=>x-y);return l.map(n=>{const r=a.indexOf(n.midi)/Math.max(1,a.length-1),k=r<.34?0:r<.7?1:3;return{c:n.c,q:n.q,t:n.t,k,g:.92,v:r>.9?0:1}})}
 function duela(P,m,ii,id){if(!m.vezes)return P;const vz=n=>P.comp[n.c].vez,mi=P.solo.filter(n=>vz(n)===2);
- P.riv=enxuga(P.solo.filter(n=>vz(n)&1).map(n=>({...n,dup:false,midi:vz(n)===3&&ii===0?n.dn||n.midi-12:n.midi})),VAO[id],P.sub,P.passo);
+ P.riv=enxuga(P.solo.filter(n=>vz(n)&1).map(n=>({...n,dup:false,midi:n.midi})),VAO[id],P.sub,P.passo);
  if(ii===0)P.solo=P.solo.filter(n=>vz(n)&2).map(n=>({...n,dn:0,dup:false}));
  else{P.solo=[];
   if(ii===1)P.bx=[...P.bx.filter(n=>vz(n)===3),...mi.map(n=>({c:n.c,q:n.q,len:n.len,t:n.t,ac:P.comp[n.c].ac,raiz:n.midi-12,mb:n.midi-24,pal:0,d:n.len*P.passo*.95,g:.9,am:.5}))].sort((a,b)=>a.t-b.t);
@@ -799,14 +851,15 @@ function monta(im,id,ii){ii=ii|0;
 /* Um show em andamento. e: 0 esperando, 1 acertou, 2 perdeu, 3 segurando */
 /* Cabo de guerra: em duelo, galera é a posição da corda (50 é o meio). Acertar puxa, errar cede, e a frase do rival puxa para ele.
    puxa: quanto ele puxa no total. mal: em quais respostas ele atrapalha */
-const REGRA=[{puxa:26,mal:[4,6]},{puxa:32,mal:[3,5,6]},{puxa:37,mal:[3,4,5,6,8]},{puxa:40,mal:[2,3,4,5,6,8,10]}];
-function novoDuelo(M,id){const n=Math.max(1,M.notas.length),bar=M.passo*M.cp,v1=M.comp.filter(k=>k.vez===1&&k.sec!=='I').length;return{gH:60/n,pM:80/n,rit:REGRA[id].puxa/(v1*bar),bar,vez:0,turno:0,atk:0,aba:-9,r:0,mal:'',malT:0,limpa:0}}
+const REGRA=[{puxa:28,quer:6,mal:[2,4,6]},{puxa:36,quer:7,mal:[2,3,5,7,10]},{puxa:43,quer:8,mal:[2,3,4,5,7,9,11]},{puxa:47,quer:8,mal:[1,2,3,4,5,6,8,10,11]}],MALES=['nevoa','treme','pressa','apagao'];
+function novoDuelo(M,id){const n=Math.max(1,M.notas.length),bar=M.passo*M.cp,v1=M.comp.filter(k=>k.vez===1&&k.sec!=='I').length;return{gH:60/n,pM:88/n,rit:REGRA[id].puxa/(v1*bar),bar,vez:0,turno:0,atk:0,aba:-9,r:0,mal:'',malT:0,limpa:0}}
 function rege(s,t,dt){const D=s.duelo,k=s.comp[Math.floor(t/D.bar)],v=k?k.vez:0;
- if(v!==D.vez){const era=D.vez;D.vez=v;s.ev.push({k:'vez',v,era});D.mal='';
-  if(v===2){D.turno++;if(REGRA[s.id].mal.includes(D.turno)&&t-Math.floor(t/D.bar)*D.bar<.3){D.mal=D.turno%2?'treme':'nevoa';D.malT=t;D.limpa=0;s.ev.push({k:'mal',q:D.mal})}}
+ if(v!==D.vez){const era=D.vez;D.vez=v;s.ev.push({k:'vez',v,era});if(!s.id)D.mal='';
+  /* do Médio para cima, o ataque continua na resposta seguinte até a pessoa se defender */
+  if(v===2||v===3&&era!==3){D.turno++;const j=REGRA[s.id].mal.indexOf(D.turno);if(j>=0&&t-Math.floor(t/D.bar)*D.bar<.3){D.mal=MALES[(j+s.id)%4];D.limpa=0;s.ev.push({k:'mal',q:D.mal})}}
   if(v!==2&&D.atk){D.atk=0;D.aba=(Math.floor(t/D.bar)+((s.comp[Math.floor(t/D.bar)+1]||k||{}).vez===v?2:1))*D.bar;s.ev.push({k:'abala'})}}
  const ab=t<D.aba;if(!ab&&D.foi)s.ev.push({k:'voltou'});D.foi=ab;
- if(v&1&&k.sec!=='I'&&dt<1){if(ab)s.galera=Math.min(100,s.galera+dt*3/D.bar);else if(v===1)s.galera=Math.max(1,s.galera-dt*D.rit)}
+ if(v&1&&k.sec!=='I'&&dt<1){if(ab)s.galera=Math.min(100,s.galera+dt*2.5/D.bar);else if(v===1)s.galera=Math.max(1,s.galera-dt*D.rit)}
  while(D.r<s.riv.length&&s.riv[D.r].t<=t){const n=s.riv[D.r++];if(t-n.t<.3)s.ev.push({k:'riv',f:n.f,erra:ab})}}
 function novoShow(im,id,ii){ii=ii|0;
  const M=monta(im,id,ii),fr={};
@@ -821,7 +874,7 @@ function aperta(s,f,t){
  const dt=t-a.t,p=Math.abs(dt)<=.055;
  s.seq++;s.maior=Math.max(s.maior,s.seq);p?s.perf++:s.bom++;
  s.pontos+=(p?100:60)*multi(s);s.galera=Math.min(100,s.galera+(s.duelo?s.duelo.gH:s.ligado?3:1.6));
- if(s.duelo){const r0=s.raio,D=s.duelo;s.raio=Math.min(100,s.raio+(s.seq>=10?2.3:1.8));if(r0<50&&s.raio>=50)s.ev.push({k:'pronto'});if(D.mal&&++D.limpa>=6){D.mal='';s.ev.push({k:'defesa'})}}
+ if(s.duelo){const r0=s.raio,D=s.duelo;s.raio=Math.min(100,s.raio+(s.seq>=10?2.3:1.8));if(r0<50&&s.raio>=50)s.ev.push({k:'pronto'});if(D.mal&&++D.limpa>=REGRA[s.id].quer){D.mal='';s.ev.push({k:'defesa'})}}
  a.e=a.d?3:1;a.ate=a.t;
  if(a.fr>=0){const q=s.fr[a.fr];if(++q.ok===q.n){const r0=s.raio;s.raio=Math.min(100,s.raio+34);s.ev.push({k:'frase',pronto:r0<50&&s.raio>=50&&!s.ligado})}}
  s.ev.push({k:p?'perf':'bom',f,dt,n:a});return a}
@@ -1775,7 +1828,7 @@ function desenha(agora){
  if(!vinheta)vinheta=fazVinheta();X.drawImage(vinheta,0,0,W,H);
  if(!s){partes(X,FX.part,dt,T);return}
  /* braço da guitarra */
- const L=DIF[s.id].faixas,cheg=DIF[s.id].chega*[1.25,1,.8][S.vel];
+ const L=DIF[s.id].faixas,mal=du&&du.vez!==1&&joga?du.mal:'',vai2=(k,q)=>FX[k]=(FX[k]||0)+((q?1:0)-(FX[k]||0))*Math.min(1,dt*4),cheg=DIF[s.id].chega*[1.25,1,.8][S.vel]*(1-.4*vai2('prs',mal==='pressa'));
  if(!braco||braco.L!==L)braco={L,o:fazBraco(L)};
  X.save();X.setTransform(1,0,0,1,0,0);X.drawImage(braco.o,0,0);X.restore();
  const qb=s.passo*s.sub,tc=s.cp/s.sub,b0=Math.ceil((t-.4)/qb);for(let b=b0;b*qb<t+cheg;b++){const z=(b*qb-t)/cheg;if(z<-.17)continue;const e=esc(z);X.strokeStyle=b%tc?'#e8c9a044':'#fff3dcbb';X.lineWidth=(b%tc?1.6:3)*e;X.beginPath();X.moveTo(xis(-.5,e,L),yps(e));X.lineTo(xis(L-.5,e,L),yps(e));X.stroke()}
@@ -1798,7 +1851,7 @@ function desenha(agora){
   FX.vr=(FX.vr||0)+((du.vez===1?1:0)-(FX.vr||0))*Math.min(1,dt*7);if(FX.vr>.02){trap(X,0,L,G.fe,1.3,L);X.fillStyle='#1a0a30';X.globalAlpha=FX.vr*.5;X.fill();X.globalAlpha=1}
   for(let i=s.riv.length-1;i>=0;i--){const n=s.riv[i];if(n.t>t+cheg||n.t<=t||s.comp[Math.floor(n.t/du.bar+.001)].vez===3)continue;const z=(n.t-t)/cheg,e=esc(z),r=RA*e*2.1,x=xis(n.f,e,L),y=yps(e);X.globalAlpha=.8*Math.min(1,(1-z)*7);X.drawImage(moeda(n.f,3),x-r/2,y-r*.43,r,r*.86);X.globalAlpha=1}}
  let i1=s.i0;while(i1<s.notas.length&&s.notas[i1].t<t+cheg)i1++;
- const tre=du&&du.mal==='treme'&&mov?Math.sin(T*23)*lw*.16:0;if(tre){X.save();X.translate(tre,Math.sin(T*31)*4)}
+ const tre=mal==='treme'&&mov?(Math.sin(T*19)*.2+Math.sin(T*7.3)*.16)*lw:0;if(tre){X.save();X.translate(tre,Math.sin(T*31)*7)}
  for(let i=i1-1;i>=s.i0;i--){const n=s.notas[i];if(n.e===1)continue;const z=(n.t-t)/cheg;if(n.e===2&&z<-.2&&!(n.d&&n.t+n.d>t-.2))continue;
   const x0=n.e===3?0:z;
   if(n.d){const a=Math.max(-.05,x0),b=Math.min(1,(n.t+n.d-t)/cheg);if(b>a){const e0=esc(a),e1=esc(b),w0=lw*.13;X.beginPath();X.moveTo(xis(n.f,e0,L)-w0*e0,yps(e0));X.lineTo(xis(n.f,e0,L)+w0*e0,yps(e0));X.lineTo(xis(n.f,e1,L)+w0*e1,yps(e1));X.lineTo(xis(n.f,e1,L)-w0*e1,yps(e1));X.closePath();X.fillStyle=n.e===2?'#8a7a80':n.e===3?'#fff':COR[n.f];X.fill();X.strokeStyle=n.e===3?COR[n.f]:'#2a0f2e';X.lineWidth=n.e===3?4:1.5;X.stroke()}}
@@ -1809,7 +1862,9 @@ function desenha(agora){
   X.globalAlpha=(n.e===2?.3:1)*Math.min(1,(1-z)*7);X.drawImage(moeda(n.f,es?2:0),nx-r/2,ny-r*.43,r,r*.86);X.globalAlpha=1;
   if(es&&n.e===0&&mov){X.save();X.translate(nx+r*.17,ny-r*.2);X.rotate(T*3+i);X.globalAlpha=.6+.4*Math.sin(T*9+i);X.fillStyle='#fff';X.beginPath();for(let k=0;k<8;k++){const a=k/8*TAU,d=k%2?r*.04:r*.14;X.lineTo(Math.cos(a)*d,Math.sin(a)*d)}X.fill();X.restore()}}
  if(tre)X.restore();
- if(du){FX.nev=(FX.nev||0)+((du.mal==='nevoa'||du.mal==='treme'&&!mov?1:0)-(FX.nev||0))*Math.min(1,dt*5);if(FX.nev>.02){const sp=luzSpr('#b9a6c9',1);for(let k=0;k<9;k++){const e=esc(.3+.055*k),x=G.cx+Math.sin(T*.7+k*2.1)*G.larg*.22*e+(k%3-1)*G.larg*.3*e,r=G.larg*(.3+.35*e);X.globalAlpha=FX.nev*.75;X.drawImage(sp,x-r,yps(e)-r*.5,r*2,r)}X.globalAlpha=1}}
+ if(du){FX.nev=(FX.nev||0)+((mal==='nevoa'||mal==='treme'&&!mov?1:0)-(FX.nev||0))*Math.min(1,dt*5);if(FX.nev>.02){const sp=luzSpr('#b9a6c9',1);for(let k=0;k<14;k++){const e=esc(.2+.047*k),x=G.cx+Math.sin(T*.7+k*2.1)*G.larg*.22*e+(k%3-1)*G.larg*.3*e,r=G.larg*(.3+.35*e);X.globalAlpha=FX.nev*.92;X.drawImage(sp,x-r,yps(e)-r*.5,r*2,r)}X.globalAlpha=1}
+  /* apagão: só dá para ver a palheta quando ela já está perto */
+  if(vai2('apg',mal==='apagao')>.02){X.fillStyle='#07030d';for(const[a,q]of[[.36,.97],[.3,.6],[.25,.4]]){trap(X,0,L,G.fe,esc(a),L);X.globalAlpha=FX.apg*q;X.fill()}X.globalAlpha=1}}
  if(vivo&&mov&&(mult>=4||forte)&&Math.random()<.5){const f=Math.random()<.5?-.5:L-.5,e=.75+Math.random()*.5;pt(FX.part,xis(f,e,L),yps(e),(Math.random()-.5)*30,-60-Math.random()*90,.6,forte?ELE[0]:'#ff8a4a',{g:-60,r:7})}
  partes(X,FX.part,dt,T);X.globalAlpha=1;X.globalCompositeOperation='source-over';X.lineJoin='round';X.textAlign='center';
  if(s.ii===2&&espera>0){const nm=L===3?['Bumbo','Caixa','Pratos']:L===4?['Bumbo','Caixa','Tom','Prato']:['Bumbo','Caixa','Chimbal','Tom','Prato'];X.font='700 13px Barlow,sans-serif';X.lineWidth=4;X.strokeStyle='#2a0f2e';X.fillStyle='#fff3dc';for(let f=0;f<L;f++){X.strokeText(nm[f],xis(f,1,L),G.hit-RA-8);X.fillText(nm[f],xis(f,1,L),G.hit-RA-8)}}
@@ -1872,7 +1927,7 @@ function sai(t){para();show=null;tela=t;mede();FX.apagao=FX.fogos=0;FX.part=[];p
 function acabaDuelo(){const s=show,ok=s.fim===1,id=s.id,k=MUS[s.im].id,p=Math.round(s.pontos),c=S.chefe[k]||{v:0,p:0,d:-1};parado=true;S.run=null;S.shows++;
  if(ok){S.chefe[k]={v:c.v+1,p:Math.max(c.p,p),d:Math.max(c.d,id)};FX.fogos=DENTRO[CENA[MUS[s.im].cena].tipo]?0:7;torcida(2.6);if(!CALMO)for(let i=0;i<80;i++)pt(FX.part,Math.random()*W,-20-Math.random()*H*.5,(Math.random()-.5)*40,60+Math.random()*120,5,COR[Math.random()*5|0],{k:1,g:30,r:9,f:Math.random()*9})}else{para();FX.apagao=1}
  try{localStorage.setItem(CHAVE,JSON.stringify(S))}catch(x){}
- cartao(`<h2>${ok?'Você venceu!':RIVAL.nome+' venceu'}</h2><p style="text-align:center">${ok?(s.galera>=80?'Foi de lavada.':s.galera>=62?'Vitória firme.':'Foi por pouco!'):s.galera>=40?'Faltou muito pouco.':'Escute bem a frase dele antes de responder.'}</p>${ok?`<div class="total">${p.toLocaleString('pt-BR')}</div>`:''}
+ cartao(`<h2>${ok?'Você venceu!':RIVAL.nome+' venceu'}</h2><p style="text-align:center">${ok?(s.galera>=80?'Foi de lavada.':s.galera>=62?'Vitória firme.':'Foi por pouco!'):s.galera>=40?'Faltou muito pouco.':'Guarde o ataque para quando ele estiver na frente.'}</p>${ok?`<div class="total">${p.toLocaleString('pt-BR')}</div>`:''}
  <div class="nums"><div><b>${s.perf}</b>Perfeitas</div><div><b>${s.bom}</b>Boas</div><div><b>${s.perdeu}</b>Perdidas</div><div><b>${s.maior}</b>Sequência</div></div>
  <button class="forte" id="c1">${ok?'Duelar de novo':'Tentar de novo'}</button>${!ok&&id?'<button id="c2">Tentar no '+DIF[id-1].nome.toLowerCase()+'</button>':ok&&id<3?'<button id="c2">Subir para o '+DIF[id+1].nome.toLowerCase()+'</button>':''}<button id="c3">Menu principal</button>`);
  $('c1').onclick=()=>{S.inst=s.ii;comeca(s.im,id)};if($('c2'))$('c2').onclick=()=>{S.dif=ok?id+1:id-1;comeca(s.im,S.dif)};$('c3').onclick=()=>sai(0)}
@@ -1909,19 +1964,19 @@ function quadro(ag){if(show&&!parado)fluidez(ag);if(!show&&(tela===1||tela===2))
     if(!CALMO)for(let i=0;i<46;i++){const a=Math.random()*6.283,v=160+Math.random()*420;pt(FX.part,G.cx,G.hit,Math.cos(a)*v,Math.sin(a)*v*.75-90,.7+Math.random()*.7,i%3?ELE[0]:'#ffffff',{k:5,g:GOSPEL?-40:160,r:9+Math.random()*9})}
     try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(x){}}
    else if(e.k==='vazio')erra(3)
-   else if(e.k==='vez'){if(e.v===1)faixa(e.era?'Vez do '+RIVAL.nome:RIVAL.nome+' desafia!','#ff8a8a');else if(e.v===2){volSolo(1);faixa('Sua vez!','#7ff0df')}else if(e.v===3&&e.era!==3){faixa('Tudo ou nada!');FX.jatos=1.1}}
+   else if(e.k==='vez'){if(e.v===1)faixa(e.era?'Vez do '+RIVAL.nome:RIVAL.nome+' desafia!','#ff8a8a');else if(e.v===2){volSolo(1);faixa('Responda!','#7ff0df')}else if(e.v===3&&e.era!==3){faixa('Tudo ou nada!');FX.jatos=1.1}}
    else if(e.k==='riv'){if(e.erra)erra(Math.random()*3|0);else{FX.rq=1;FX.aneis.push({f:e.f,v:.4,c:'#c9a0ff'})}}
    else if(e.k==='pronto'){faixa('Ataque pronto!',ELE[0]);somEsp('pronto',.8)}
    else if(e.k==='ataque'){FX.flash=.7;if(show.duelo.atk)faixa('Ataque armado!',ELE[0])}
    else if(e.k==='abala'){volRival(0);FX.faixa=null;faixa(RIVAL.cai,ELE[0]);FX.treme=.55;FX.flash=1;somEsp('liga',.9);torcida(1.6);const x=G.mx+show.duelo.lado*86*G.u;fazRaio(x-20*G.u,-10,x,G.palco*.55);if(!CALMO)for(let i=0;i<30;i++)pt(FX.cena,x,G.palco*.6,(Math.random()-.5)*320,-Math.random()*260,.8,i%3?ELE[0]:'#ffffff',{k:5,g:260,r:8})}
    else if(e.k==='voltou')volRival(1)
-   else if(e.k==='mal'){faixa(e.q==='nevoa'?'Fumaça! Acerte 6 seguidas':'Tremor! Acerte 6 seguidas','#ff8a8a');FX.treme=.4}
+   else if(e.k==='mal'){faixa({nevoa:'Fumaça!',treme:'Tremor!',pressa:'Acelerou!',apagao:'Apagão!'}[e.q]+' Acerte '+REGRA[show.id].quer+' seguidas','#ff8a8a');FX.treme=.4}
    else if(e.k==='defesa'){avisa('Defendeu!','#7ff0df',34);for(let f=0;f<L;f++)faisca(f,L,5,'#7ff0df')}}
   show.ev.length=0;{const mm=Math.min(4,1+Math.floor(show.seq/10));if(mm>FX.mult&&!show.duelo){faixa(mm+'x!',['','','#ffc93c','#ff8a4a','#ff74cf'][mm]);if(mm===4)FX.pv=Math.max(FX.pv,80)}FX.mult=mm}placar();if(show.fim)acaba()}
  desenha(ag)}catch(e){console.error(e)}
  requestAnimationFrame(quadro)}
 function placar(){const p=Math.round(show.pontos);if(p!==ultPts){ultPts=p;$('pts').textContent=p.toLocaleString('pt-BR')}
- const m=show.duelo&&show.duelo.vez===1?'Escute a frase':multi(show)+'x'+(show.seq>1?' · '+show.seq+' seguidas':'');if($('mult').textContent!==m)$('mult').textContent=m;
+ const m=show.duelo&&show.duelo.vez===1?'Escute o solo':show.duelo&&show.duelo.mal?'Defesa '+Math.min(show.duelo.limpa,REGRA[show.id].quer)+' de '+REGRA[show.id].quer:multi(show)+'x'+(show.seq>1?' · '+show.seq+' seguidas':'');if($('mult').textContent!==m)$('mult').textContent=m;
  const b=$('galera').querySelector('b');b.style.width=show.galera+'%';b.style.background=show.duelo?'#19c9b5':show.galera<28?'#ff4d4d':show.galera<55?'#ffc93c':'#19c9b5';
  $('anel').style.strokeDashoffset=207*(1-show.raio/100);$('anel').style.stroke=show.ligado?'#fff':show.raio>=50?'#c21f4b':'#ffc93c';$('raio').className=show.raio>=50&&!show.ligado?'pronto':''}
 
@@ -1977,7 +2032,7 @@ function menu(){
  [...$('difs').children].forEach((b,i)=>b.onclick=()=>{S.dif=i;salva();menu()})}
 $('bDuelo').onclick=duelar;
 function duelar(){const seg=(l,k,id)=>`<div class="seg" id="${id}">${l.map((n,i)=>`<button aria-pressed="${S[k]===i}">${n}</button>`).join('')}</div>`;
- cartao(`<h2>${MUS[DUELO1].nome}</h2><p><b>Escute</b> a frase dele e <b>repita</b>. Acertar puxa a barra para você, errar puxa para ele. No fim, vence quem estiver na frente.</p><p>Encha o anel e toque em <b>Ataque!</b> para ele errar. Se ele atrapalhar a pista, acerte 6 seguidas para se defender.</p>${seg(INST,'inst','dI')}${seg(DIF.map(d=>d.nome),'dif','dD')}<button class="forte" id="c1">Começar o duelo</button><button id="c3">Voltar</button>`);
+ cartao(`<h2>${MUS[DUELO1].nome}</h2><p>Em cima de <b>${MUS[DUELO1].sobre}</b>. Ele faz um solo, você <b>responde</b> com o seu, e no fim os dois tocam juntos.</p><p>Acertar puxa a barra para você, errar puxa para ele. Encha o anel e toque em <b>Ataque!</b> para ele errar. Se ele atrapalhar a pista, acerte ${REGRA[S.dif].quer} seguidas para se defender.</p>${seg(INST,'inst','dI')}${seg(DIF.map(d=>d.nome),'dif','dD')}<button class="forte" id="c1">Começar o duelo</button><button id="c3">Voltar</button>`);
  for(const[b,k]of[['dI','inst'],['dD','dif']])[...$(b).children].forEach((x,i)=>x.onclick=()=>{S[k]=i;salva();duelar()});
  $('c1').onclick=()=>{som();comeca(DUELO1,S.dif)};$('c3').onclick=()=>{fecha();menu()}}
 $('bJogar').onclick=()=>vai(3);$('bPers').onclick=()=>vai(1);$('bInst').onclick=()=>vai(2);$('bInicio').onclick=()=>vai(0);
