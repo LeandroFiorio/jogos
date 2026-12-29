@@ -862,8 +862,17 @@ function partitura(m){
  /* dup: nota com segunda voz, no som e nos botões. dn é a altura da segunda voz */
  for(const n of solo)n.dup=!n.p&&!!n.dn;
  if((m.tipo|0)===0&&!m.duelo)harmonia(m,comp,solo,base,passo,cp);
+ combina(solo,base,passo);
  if(m.vezes)for(const k of comp)k.vez=+(m.vezes[k.sec]||'3')[k.i]||0;
  return{comp,solo,bat,base,bx,passo,cp,sub,leve:!GOSPEL&&!m.duelo,dura:c*cp*passo}}
+/* a base nunca segura uma nota a meio tom do que o solo segura: o acorde perde a corda que choca. Era isso que soava desafinado (29/12/2026).
+   Se o choque é da segunda voz com o acorde, quem sai é a segunda voz do som (dn vai para a oitava, e o botão continua) */
+function combina(solo,base,passo){const L=solo.filter(n=>n.len*passo>=.16);let i0=0;
+ for(const h of base){if(h.pal||h.cama||h.uni)continue;const fim=h.t+h.d;while(i0<L.length&&L[i0].t+L[i0].len*passo<h.t-.01)i0++;let nts=h.nts||[0,7,12];const ruim=new Set();
+  for(let i=i0;i<L.length&&L[i].t<fim;i++){const n=L[i],dur=Math.min(fim,n.t+n.len*passo)-Math.max(h.t,n.t);if(dur<.1)continue;for(const v of[n.midi,n.dup?n.dn:0,n.hz||0])if(v)for(const x of nts){const d=((v-h.raiz-x)%12+12)%12;if(d===1||d===11)ruim.add(x%12)}}
+  if(!ruim.size)continue;
+  /* a tônica só sai se a quinta ficar */
+  if(ruim.has(0)&&(ruim.has(7)||!nts.some(x=>x%12===7)))ruim.delete(0);nts=nts.filter(x=>!ruim.has(x%12));if(nts.length)h.nts=nts}}
 /* HARMONIA das originais. hz: a segunda guitarra, que soa junto com cada nota de quem sola (terça, quarta ou sexta, sempre da escala), sem pedir outro botão:
    entra na mesma batida e cala junto se a pessoa erra. Verso: por baixo, e só na segunda metade da primeira vez. Refrão e solo: por cima, como guitarras gêmeas.
    cama: dedilhado limpo com a nona do acorde, bem baixo, por trás das guitarras pesadas */
@@ -1144,8 +1153,8 @@ async function abreGravacoes(){if(BN||!AMOSTRAS)return;const C=new(window.Offlin
    Repetida, alterna entre os dois toques gravados e a nota vizinha, para não soar igual */
 let vezH=0;function distor(o,b,midi,t,dur,g,q){const l=BN[b],c=[];for(const e of l){const cabe=e.x.length/SR>dur+.02||e.x.length>2.2*SR;if(cabe)c.push([Math.abs(e.m-midi)+(e.m<midi-3?.6:0),e])}c.sort((a,z)=>a[0]-z[0]);
  const op=c.filter(z=>z[0]<c[0][0]+1.2).slice(0,3),e=op[(vezH+++(q.lado|0))%op.length][1],x=e.x,n0=x.length-3,R=2**((midi-e.m)/12),k0=t*SR|0,sai=dur*SR,sol=(q.solta||.03)*SR,n=Math.min(dur*SR+sol|0,o.length-k0),leg=q.leg&&!q.bd,ent=leg?260:30,
-  rit=31+(vezH*7%5)*1.6,prof=.0046*(q.vib||0)*(.85+(vezH%3)*.15),de=.2+(vezH%4)*.03;let p=leg?.05*SR:0;
- for(let i=0;i<n;i++){const ts=i/SR;let r=R;if(q.bd&&ts<.2){const k=Math.max(0,(ts-.03)/.17);r*=2**(-q.bd*(1-k*k*(3-2*k))/12)}
+  rit=31+(vezH*7%5)*1.6,prof=.0031*(q.vib||0)*(.85+(vezH%3)*.15),de=.2+(vezH%4)*.03;let p=leg?.05*SR:0;
+ for(let i=0;i<n;i++){const ts=i/SR;let r=R;if(q.bd&&ts<.13){const k=Math.max(0,(ts-.02)/.11);r*=2**(-q.bd*(1-k*k*(3-2*k))/12)}
   if(prof&&ts>de){const w=ts-de;r*=1+prof*Math.min(1,w*2.6)*Math.sin(w*rit+.35*Math.sin(w*5))}
   const j=p|0;if(j>=n0)break;const f=p-j,a=j?x[j-1]:0,b1=x[j],c1=x[j+1],d=x[j+2],y=b1+.5*f*(c1-a+f*(2*a-5*b1+4*c1-d+f*(3*(b1-c1)+d-a)));p+=r;
   o[k0+i]+=y*g*(i<ent?i/ent:1)*(i>sai?Math.max(0,1-(i-sai)/sol):1)}}
@@ -1305,8 +1314,7 @@ async function grava(im,passou,ii,ate,id,tb){ii=ii|0;id=id===undefined?3:id;cons
  for(const h of baixo){if(h.t>=lim)continue;const db=BN?h.d*.97:Math.min(h.d,q*4);soma(bx,toque('b'+h.mb+'|'+h.pal+'|'+db.toFixed(3),a=>corda(a,h.mb,0,db,1,h.pal?.02:.2,{bri:.15,pal:!BN&&h.pal,dedo:1}),db,ampB,2),h.t,(h.pal?.85:1)*(.92+Math.random()*.14))}
  passou&&passou(.55);await folga();
  const hs=new Float32Array(N);
- /* articulação: nota longa que chega subindo ganha uma puxada, uma sim e outra não */
- let px=0;const med=P.solo.map(n=>n.midi).sort((a,b)=>a-b)[P.solo.length>>1]||0,OI=!m.duelo&&med>=74?-12:0;const LS=P.solo.map((n,i)=>{const a=P.solo[i-1];if(m.duelo||n.bd||n.dup||n.p||n.az||n.len*q<.5||!a||a.midi>=n.midi||a.midi<n.midi-5||'IEF'.includes(n.sec)||++px%2)return n;const b=n.midi-(m.tom+12+grau(m,n.g-1));return b===1||b===2?{...n,bd:b}:n}).map(n=>OI?{...n,midi:n.midi+OI,dn:n.dn?n.dn+OI:0,hz:n.hz?n.hz+OI:0}:n);
+ const med=P.solo.map(n=>n.midi).sort((a,b)=>a-b)[P.solo.length>>1]||0,OI=!m.duelo&&med>=74?-12:0;const LS=P.solo.map(n=>OI?{...n,midi:n.midi+OI,dn:n.dn?n.dn+OI:0,hz:n.hz?n.hz+OI:0}:n);
  const LA=await guitarra(LS,N,q,lim,'midi',{vib:2.2,lado:1},TS);so.set(nivelL(LA,.3));await folga();
  if(LS.some(n=>n.dup)){const z=await guitarra(LS.map(n=>n.dup?n:{...n,dn:0}),N,q,lim,'dn',{vib:1.6,lado:0},TS);nivelL(z,.2);for(let i=0;i<N;i++)so[i]+=z[i]}
  if(LS.some(n=>n.hz&&!n.dup)){const z=await guitarra(LS.map(n=>n.dup?{...n,hz:0}:n),N,q,lim,'hz',{vib:1.8,lado:0},TS);hs.set(nivelL(z,.26))}
