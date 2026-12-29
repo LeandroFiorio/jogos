@@ -192,7 +192,7 @@ const TX=GOSPEL?{cod:'LOU1.',cheio:'Louvor perfeito!',bom:'Que louvor lindo!',fi
 /* chaves do progresso: nunca mudar. A do Rock de Garagem é do tempo em que ele se chamava Rock na Laje */
 const VERSAO=1, CHAVE='rock-na-laje-1';
 const DIF=[ // códigos salvos pela posição: novos entram no fim
- {nome:'Fácil', faixas:3, passo:4, vao:.5, janela:.15, chega:2.1, erro:3, solta:0},
+ {nome:'Fácil', faixas:3, passo:4, vao:.5, janela:GOSPEL?.15:.18, chega:2.1, erro:3, solta:0},
  {nome:'Médio', faixas:4, passo:2, vao:.27,janela:.13, chega:1.75,erro:4, solta:0},
  {nome:'Difícil',faixas:5,passo:1, vao:0,  janela:.11, chega:1.4, erro:5, solta:1},
  {nome:'Expert', faixas:5,passo:1, vao:0,  janela:.09, chega:1.12,erro:6, solta:1}];
@@ -789,7 +789,7 @@ function partitura(m){
  for(const n of solo)n.dup=!n.p&&!!n.dn;
  if((m.tipo|0)===0&&!m.duelo)harmonia(m,comp,solo,base,passo,cp);
  if(m.vezes)for(const k of comp)k.vez=+(m.vezes[k.sec]||'3')[k.i]||0;
- return{comp,solo,bat,base,bx,passo,cp,sub,leve:(m.tipo|0)===0&&!m.duelo&&(m.nivel||1)<4,dura:c*cp*passo}}
+ return{comp,solo,bat,base,bx,passo,cp,sub,leve:!GOSPEL&&!m.duelo,dura:c*cp*passo}}
 /* HARMONIA das originais. hz: a segunda guitarra, que soa junto com cada nota de quem sola (terça, quarta ou sexta, sempre da escala), sem pedir outro botão:
    entra na mesma batida e cala junto se a pessoa erra. Verso: por baixo, e só na segunda metade da primeira vez. Refrão e solo: por cima, como guitarras gêmeas.
    cama: dedilhado limpo com a nona do acorde, bem baixo, por trás das guitarras pesadas */
@@ -807,9 +807,13 @@ function harmonia(m,comp,solo,base,passo,cp){const n7=m.esc.length,vez={},nv=com
 /* Regra do jogo: o que soa no instrumento de quem joga é exatamente o que aparece para tocar. A mesma lista vai para as palhetas (monta) e para o som (grava).
    VAO: menor distância entre dois toques. Nota mais rápida que isso sai do som E das palhetas, e a vizinha se estica. */
 const VAO=[.17,.12,.095,.07];
-/* músicas originais: cada dificuldade tem mesmo menos notas, e as de nível baixo têm menos ainda. Nas outras vale só no solo, para a melodia conhecida ficar inteira */
-const FOLGA=[[.34,.32,.3,.27,.25],[.26,.24,.21,.18,.16],[.18,.165,.15,.12,.1],[.07,.07,.07,.07,.07]];
-const vaoDe=(m,id,P)=>m.duelo?VAO[id]:n=>(m.tipo|0)===0||P.comp[n.c]&&P.comp[n.c].sec==='S'?Math.max(VAO[id],FOLGA[id][(m.nivel||1)-1]):VAO[id];
+/* Rock de Garagem, pedido do Leandro em 28/12/2026: o Fácil e o Médio tocam mais devagar (som e palhetas juntos) e com menos notas, em todas as músicas.
+   TETO: andamento máximo por dificuldade, sem passar do limite de LENTO. FOLGA: menor distância entre toques, por dificuldade e nível.
+   Nos hinos o andamento não muda e a folga vale só no solo, para a melodia ficar inteira. O duelo tem as próprias regras */
+const TETO=[104,122,150,999],LENTO=[.62,.74,.86,1];
+const noNivel=(m,id)=>{if(GOSPEL||m.duelo||id===undefined||id>2)return m;const k=Math.max(LENTO[id],Math.min(1,TETO[id]*((m.sub||4)===6?.6:1)/m.bpm));return k<1?{...m,bpm:Math.round(m.bpm*k)}:m};
+const FOLGA=GOSPEL?[[.34,.32,.3,.27,.25],[.26,.24,.21,.18,.16],[.18,.165,.15,.12,.1],[.07,.07,.07,.07,.07]]:[[.46,.45,.44,.42,.4],[.27,.26,.245,.235,.225],[.19,.18,.17,.15,.13],[.07,.07,.07,.07,.07]];
+const vaoDe=(m,id,P)=>m.duelo?VAO[id]:n=>!GOSPEL||P.comp[n.c]&&P.comp[n.c].sec==='S'?Math.max(VAO[id],FOLGA[id][(m.nivel||1)-1]):VAO[id];
 function enxuga(l,vao0,sub,passo){let vao=vao0;const o=[],peso=n=>n.q%sub===0?3:(sub===3?n.q%3===2:n.q%2===0)?2:1,
  estica=(b,n)=>{if(!b.pal&&b.t+b.len*passo>n.t-.003){b.len+=n.len;if(b.d)b.d+=n.len*passo}};
  l.forEach((n0,i)=>{const n={...n0},a=o[o.length-1],b=o[o.length-2],c=l[i+1];if(typeof vao0==='function')vao=vao0(n);
@@ -822,7 +826,7 @@ function parte(P,m,id,ii){const l=enxuga(ii?P.bx:P.solo,vaoDe(m,id,P),P.sub,P.pa
  /* nota dobrada em terça = duas palhetas. No Fácil soa uma nota só; no Médio, dobram só as longas */
  if(!ii)for(const n of l)n.dup=n.dup&&id>0&&(id>1||n.len>=Math.min(P.sub*2,8));return l}
 /* bateria: cada batida ou é de quem joga (f = faixa), ou fica com a banda (f = -1), ou sai do som (f = -2) */
-function batidas(P,id){const L=DIF[id].faixas,mapa=L===3?[0,1,-1,2,2]:L===4?[0,1,-1,2,3]:[0,1,2,3,4],vg=P.leve&&!id?.3:[.24,.17,.11,.075][id],sub=P.sub,ult=[-9,-9,-9,-9,-9];
+function batidas(P,id){const L=DIF[id].faixas,mapa=L===3?[0,1,-1,2,2]:L===4?[0,1,-1,2,3]:[0,1,2,3,4],vg=(P.leve?[.45,.3,.16,.075]:[.24,.17,.11,.075])[id],sub=P.sub,ult=[-9,-9,-9,-9,-9];
  let g=1;for(const k of sub===3?[1,3]:[1,2,sub])if(k*P.passo>=vg-.001){g=k;break}else g=k;
  const l=P.bat.map(e=>({...e,f:mapa[e.k]})),junto=new Map();
  /* quem manda numa batida dupla: caixa, tom, bumbo, prato, chimbal */
@@ -853,7 +857,7 @@ function faixasRival(P,L,ii,id){if(ii===2)return batidas({...P,bat:golpes(P.riv)
  const j={};for(const n of P.riv)(j[n.c>>1]=j[n.c>>1]||new Set()).add(n.midi);for(const k in j)j[k]=[...j[k]].sort((a,b)=>a-b);let u=-1,um=0;
  return P.riv.map(n=>{const h=j[n.c>>1];let f=h.length<2?L>>1:Math.round(h.indexOf(n.midi)*(L-1)/(h.length-1));if(n.midi===um&&u>=0)f=u;else if(u>=0&&(n.midi-um)*(f-u)<=0){f=u+(n.midi>um?1:-1);if(f<0)f=Math.min(1,L-1);if(f>=L)f=L-2}u=f;um=n.midi;return{t:n.t,f,d:n.len>=6&&n.len*P.passo>.55?(n.len-1.5)*P.passo:0}})}
 function monta(im,id,ii){ii=ii|0;
- const m=MUS[im],P=duela(partitura(m),m,ii,id),L=DIF[id].faixas,out=[],fim={dura:P.dura,passo:P.passo,comp:P.comp,cp:P.cp,sub:P.sub,...(P.riv?{riv:faixasRival(P,L,ii,id)}:{})},fr0=c=>{const j=c>>1;return j%3===1&&!P.riv?j:-1};
+ const m=noNivel(MUS[im],id),P=duela(partitura(m),m,ii,id),L=DIF[id].faixas,out=[],fim={dura:P.dura,passo:P.passo,comp:P.comp,cp:P.cp,sub:P.sub,...(P.riv?{riv:faixasRival(P,L,ii,id)}:{})},fr0=c=>{const j=c>>1;return j%3===1&&!P.riv?j:-1};
  if(ii===2){for(const e of batidas(P,id))if(e.f>=0)out.push({t:e.t,f:e.f,d:0,fr:fr0(e.c)});return{notas:out,...fim}}
  const src=parte(P,m,id,ii),alt=n=>ii?n.mb:n.midi,janela={};for(const n of src)(janela[n.c>>1]=janela[n.c>>1]||new Set()).add(alt(n));
  for(const k in janela)janela[k]=[...janela[k]].sort((a,b)=>a-b);
@@ -1101,7 +1105,7 @@ function normaliza(o,alvo){let p=0;for(let i=0;i<o.length;i++){const a=Math.abs(
 /* devolve {banda:[esquerda,direita], solo, erros}. solo é o instrumento de quem joga (ii), banda é o resto.
    Com ate, grava só o começo e devolve as partes separadas. */
 async function grava(im,passou,ii,ate,id,tb){ii=ii|0;id=id===undefined?3:id;const lim=ate||1e9;try{await abreGravacoes()}catch(e){console.error(e)}
- const m=MUS[im],soul=!!m.soul,P=duela(partitura(m),m,ii,id),N=(Math.min(P.dura,lim)+2.4)*SR|0,gl=new Float32Array(N),gr=new Float32Array(N),so=new Float32Array(N),bx=new Float32Array(N),dr=new Float32Array(N),T=BN?BN.T:tambores(),q=P.passo,A=m.amp.solo;
+ const m=ate?MUS[im]:noNivel(MUS[im],id),soul=!!m.soul,P=duela(partitura(m),m,ii,id),N=(Math.min(P.dura,lim)+2.4)*SR|0,gl=new Float32Array(N),gr=new Float32Array(N),so=new Float32Array(N),bx=new Float32Array(N),dr=new Float32Array(N),T=BN?BN.T:tambores(),q=P.passo,A=m.amp.solo;
  /* quem joga ouve o que toca: a parte dele sai da mesma lista das palhetas */
  const bat=ate?P.bat.map(e=>({...e,f:0})):ii===2?batidas(P,id):P.bat.map(e=>({...e,f:-1})),dbl=new Float32Array(N),dbr=new Float32Array(N);
  let baixo=P.bx;if(!ate&&ii===1)baixo=parte(P,m,id,1);
@@ -1876,14 +1880,14 @@ function mira(C,z){const m=Math.abs(C.r)*H*.5/z,pr=(v,s0,T)=>{const a=s0/z+m,b=T
 let PT=null;
 /* peças da bateria: ponta da baqueta e de onde a mão vem */
 const PECA={hat:[-39,-47,10.5,-4.5],cxa:[24,-35,-4,-11],t0:[-12,-45,-6,-10],t1:[12,-45,6,-10],t2:[-26,-32,3,-12.5],prE:[-28,-67.5,5,10],prD:[31,-63.5,-8,7]};
-function maestro(im,s){if(PT&&PT.im===im)return PT;const P=s&&s.duelo?duela(partitura(MUS[im]),MUS[im],s.ii,s.id):partitura(MUS[im]),faz=l=>{const r=[];for(const n of l)if(!r.length||n.t-r[r.length-1].t>.02)r.push(n);return r};
+function maestro(im,s){const ni=s?s.id:-1;if(PT&&PT.im===im&&PT.ni===ni)return PT;const P=s&&s.duelo?duela(partitura(MUS[im]),MUS[im],s.ii,s.id):partitura(s?noNivel(MUS[im],s.id):MUS[im]),faz=l=>{const r=[];for(const n of l)if(!r.length||n.t-r[r.length-1].t>.02)r.push(n);return r};
  const so=faz(P.solo),bx=faz(P.bx),lim=(l,k)=>{const v=l.map(n=>n[k]);return[Math.min(...v),Math.max(...v)]},mao=[[],[]];let vez=0;
  /* cada mão cuida do seu lado, para os braços nunca se cruzarem na frente do corpo */
  const livre=(j,t)=>{const u=mao[j][mao[j].length-1];return!u||t-u.t>=.03};
  for(const e of P.bat){if(!e.k)continue;let pc,i;if(e.k===1)pc='cxa',i=1;else if(e.k===2)pc='hat',i=0;else if(e.k===3){const v=Math.min(2,e.v|0);pc='t'+v;i=v===1?1:0}
   else{i=vez++%2?0:1;if(!livre(i,e.t))i=1-i;pc=i?'prD':'prE'}
   if(livre(i,e.t))mao[i].push({t:e.t,pc});else if(e.k===4)mao[i][mao[i].length-1].pc=pc}
- const rv=P.riv||[];return PT={im,...P,so,bx,rv,lr:lim(rv,'midi'),ls:lim(so,'midi'),lb:lim(bx,'mb'),mao,cur:{}}}
+ const rv=P.riv||[];return PT={im,ni,...P,so,bx,rv,lr:lim(rv,'midi'),ls:lim(so,'midi'),lb:lim(bx,'mb'),mao,cur:{}}}
 function onde(k,l,t){let i=PT.cur[k]===undefined?-1:PT.cur[k];if(i>=l.length||i>=0&&l[i].t>t)i=-1;while(i+1<l.length&&l[i+1].t<=t)i++;PT.cur[k]=i;return i}
 /* palhetada: cruza as cordas bem na hora da nota, para baixo numa, para cima na outra */
 function palhetada(k,l,t,amp){const i=onde(k,l,t),a=l[i],b=l[i+1],ta=a?t-a.t:9,tb=b?b.t-t:9,f=Math.min(1,ta/.05,tb/.055),longa=Math.min(1,Math.max(0,(ta-.12)*3))*Math.min(1,tb*5);return{i,a,b,ta,st:((i&1)?1:-1)*amp*f*(1+longa*.45)}}
