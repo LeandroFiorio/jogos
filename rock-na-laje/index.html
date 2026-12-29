@@ -1473,12 +1473,13 @@ const risco=(c,cor,w,...ps)=>{c.strokeStyle=cor;c.lineWidth=w;c.beginPath();for(
 function membro(c,a,j,b,w0,w1,w2,cor,op={}){
  const r=op.mole||.27,A=[j[0]+(a[0]-j[0])*r,j[1]+(a[1]-j[1])*r],B=[j[0]+(b[0]-j[0])*r,j[1]+(b[1]-j[1])*r],P=[],mx=(p,q,t)=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],fim=op.ate||1,M=14;
  for(let i=0;i<=M;i++){const t=i/M*fim;let p;if(t<.37)p=mx(a,A,t/.37);else if(t<.63){const k=(t-.37)/.26;p=mx(mx(A,j,k),mx(j,B,k),k)}else p=mx(B,b,(t-.63)/.37);P.push([p[0],p[1],t<.5?w0+(w1-w0)*t*2:w1+(w2-w1)*(t-.5)*2])}
- const seg=ex=>{for(let i=0;i<M;i++){c.lineWidth=(P[i][2]+P[i+1][2])/2+ex;c.beginPath();c.moveTo(P[i][0],P[i][1]);c.lineTo(P[i+1][0],P[i+1][1]);c.stroke()}};
- c.lineCap=c.lineJoin='round';c.strokeStyle=TI;seg(LW*1.700);c.strokeStyle=cor;seg(0);
+ const corta=op.punho||fim<1,K=(()=>{if(!corta)return M;let i=M;while(i>1&&Math.hypot(P[i-1][0]-P[M][0],P[i-1][1]-P[M][1])<P[M][2]*.62+1)i--;return Math.max(1,i-1)})();
+ const seg=ex=>{for(let i=0;i<M;i++){if(corta&&i===K){const e=P[M],q=P[M-2],dx=e[0]-q[0],dy=e[1]-q[1],h=Math.hypot(dx,dy)||1,u=dx/h,v=dy/h,X=e[0]+u*ex/2,Y=e[1]+v*ex/2;c.save();c.beginPath();for(const[a,b]of[[0,-30],[0,30],[-40,30],[-40,-30]])c.lineTo(X+u*a-v*b,Y+v*a+u*b);c.clip()}c.lineWidth=(P[i][2]+P[i+1][2])/2+ex;c.beginPath();c.moveTo(P[i][0],P[i][1]);c.lineTo(P[i+1][0],P[i+1][1]);c.stroke()}if(corta&&K<M)c.restore()};
+ c.lineCap=c.lineJoin='round';c.strokeStyle=TI;seg(LW*1.700);c.strokeStyle=cor;seg(0);if(op.est)op.est(P);
  const m=P[M>>1],d=[P[M][0]-P[0][0],P[M][1]-P[0][1]],l=Math.hypot(d[0],d[1])||1;let nx=-d[1]/l,ny=d[0]/l;if(nx+ny*.5<0){nx=-nx;ny=-ny}
  {const I=[],E=[];for(let i=0;i<=M;i++){const q=P[Math.max(0,i-1)],k=P[Math.min(M,i+1)],dx=k[0]-q[0],dy=k[1]-q[1],h=Math.hypot(dx,dy)||1;let u=-dy/h,v=dx/h;if(u*nx+v*ny<0){u=-u;v=-v}const w=P[i][2],z=.5-.32*Math.min(1,i/5);E.push([P[i][0]+u*w*.5,P[i][1]+v*w*.5]);I.push([P[i][0]+u*w*z,P[i][1]+v*w*z])}c.fillStyle=hx(SOM,.27);c.beginPath();for(const p of E)c.lineTo(p[0],p[1]);for(const p of I.reverse())c.lineTo(p[0],p[1]);c.fill()}
  /* ombro: apaga o contorno do lado de dentro, de cima até o meio; sobra só a dobra da axila */
- if(op.emenda){const d=a[0]<0?1:-1,up=-Math.PI/2;c.strokeStyle=op.emenda;c.lineWidth=1.150;c.lineCap='butt';c.beginPath();c.arc(a[0],a[1],w0/2+.4,up+d*.62,up+d*2.050,d<0);c.stroke();c.lineCap='round'}
+ if(op.emenda){const d=a[0]<0?1:-1,up=-Math.PI/2;c.strokeStyle=op.emenda;c.lineWidth=1.150;c.lineCap='butt';c.beginPath();c.arc(a[0],a[1],w0/2+.4,up+d*.62,up+d*2.050,d<0);c.stroke();if(op.costura){c.strokeStyle=op.costura;c.lineWidth=.6;c.beginPath();c.arc(a[0],a[1],w0/2+.4,up+d*.5,up+d*2.100,d<0);c.stroke()}c.lineCap='round'}
  if(op.punho){const e=P[M],q=P[M-1],dx=e[0]-q[0],dy=e[1]-q[1],h=Math.hypot(dx,dy)||1,u=-dy/h*e[2]*.5,v=dx/h*e[2]*.5,g=op.gp||1.700;for(const[cr,w,k]of[[TI,g+LW*1.700,1.040],[op.punho,g,1.040]]){c.strokeStyle=cr;c.lineWidth=w;c.beginPath();c.moveTo(e[0]-u*k,e[1]-v*k);c.lineTo(e[0]+u*k,e[1]+v*k);c.stroke()}}
  return P}
 /* mão de cartoon: quatro dedos e polegar. m é o pulso, (dx,dy) para onde aponta. fechada 1: segura palheta ou baqueta; 2: aberta. pal: palheta na ponta */
@@ -1497,14 +1498,21 @@ const OMB=o=>o.fem?6.800:9.500,BRA=o=>o.fem?[4,3.500,2.900]:[5.700,4.700,3.900];
 /* roupa: 0 a 6 camisetas, 7 social, 8 terno, 9 vestido, 10 couro, 11 jaqueta jeans, 12 moletom, 13 regata, 14 colete, 15 camisa aberta por cima da camiseta */
 const VESTE=o=>{const e=o.estampa|0,ca=o.camisa;return{e,couro:e===10,jeans:e===11,aberta:e===8||e===10||e===11||e===15,
  manga:e===13||e===9?0:e===8||e===10||e===11||e===12?.86:e===7||e===15||e===14?.54:.33,corM:e===14?'#f3ebdc':ca,larga:e===12?1.230:e===10||e===11||e===8?1.140:e===7||e===15||e===14?1.180:1.200}};
-function manga(c,o,s,j,m){const v=VESTE(o);if(!v.manga)return;const w=BRA(o),l=v.larga,lo=v.manga>.8,cor=v.corM;
- membro(c,s,j,m,w[0]*l*1.050,w[1]*l*(lo?1.100:1.250),w[2]*l*1.200,cor,{ate:v.manga,emenda:v.e===14?0:cor,gp:v.e===12?2.300:v.e===7||v.e===15||v.e===14?2.400:1.300,punho:v.e===8?'#f7f1e6':v.e===12?sb2(cor):v.couro?mixa(cor,'#ffffff',.16):luz2(cor)});if(v.e===5||v.e===15)for(const k of v.e===5?[.45]:[.3,.62]){const p=[s[0]+(j[0]-s[0])*k,s[1]+(j[1]-s[1])*k],dx=j[0]-s[0],dy=j[1]-s[1],h=Math.hypot(dx,dy)||1,u=w[0]*l*.5;c.lineCap='butt';risco(c,hx(SOM,.34),1.900,[p[0]-dy/h*u,p[1]+dx/h*u,p[0]+dy/h*u,p[1]-dx/h*u]);c.lineCap='round'}}
+function manga(c,o,s,j,m){const v=VESTE(o);if(!v.manga)return;const w=BRA(o),l=v.larga,lo=v.manga>.8,cor=v.corM,e=v.e,claro=luzDe(cor)>.6?'#33222e':'#fbf1dc';
+ /* a estampa continua na manga, atravessada em relação ao braço */
+ const est=e===2||e===4||e===5||e===15?P=>{const n=P.length-1,nor=i=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],h=Math.hypot(dx,dy)||1;return[-dy/h,dx/h]},em=d=>{if(d<0){const q=nor(0);return[P[0][0]-q[1]*d*-1,P[0][1]+q[0]*d*-1,P[0][2]*.94,q]}let ac=0;for(let i=0;i<n;i++){const q=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);if(ac+q>=d){const t=(d-ac)/q;return[P[i][0]+(P[i+1][0]-P[i][0])*t,P[i][1]+(P[i+1][1]-P[i][1])*t,P[i][2],nor(i)]}ac+=q}return null};c.lineCap='butt';
+  const faixa=(d,cr,lw)=>{const p=em(d);if(p)risco(c,cr,lw,[p[0]-p[3][0]*p[2]*.5,p[1]-p[3][1]*p[2]*.5,p[0]+p[3][0]*p[2]*.5,p[1]+p[3][1]*p[2]*.5])},longo=(k,cr,lw)=>{c.strokeStyle=cr;c.lineWidth=lw;c.beginPath();{const q=nor(0);c.lineTo(P[0][0]+q[0]*P[0][2]*k-q[1]*2.800,P[0][1]+q[1]*P[0][2]*k+q[0]*2.800)}for(let i=0;i<=n;i++){const q=nor(i);c.lineTo(P[i][0]+q[0]*P[i][2]*k,P[i][1]+q[1]*P[i][2]*k)}c.stroke()};
+  if(e===2)for(let d=1.800;d<30;d+=5)faixa(d,claro,2.200);
+  else if(e===4){c.fillStyle=claro;for(let d=.5,k=0;d<30;d+=2.600,k++){const p=em(d);if(!p)break;for(const x of k%2?[-.26,.26]:[0]){c.beginPath();c.arc(p[0]+p[3][0]*p[2]*x,p[1]+p[3][1]*p[2]*x,.85,0,7);c.fill()}}}
+  else{for(let d=-.900;d<30;d+=5)faixa(d,hx(SOM,.34),2.200);longo(.12,hx(SOM,.34),2);for(let d=1.600;d<30;d+=5)faixa(d,'#ffffff30',.6);longo(-.22,'#ffffff30',.6)}
+  c.lineCap='round'}:0;
+ membro(c,s,j,m,w[0]*l*1.050,w[1]*l*(lo?1.100:1.250),w[2]*l*1.200,cor,{ate:v.manga,est,emenda:e===14?0:cor,costura:mixa(cor,SOM,.6),gp:e===12?2.300:e===7||e===15||e===14?2.400:1.300,punho:e===8?'#f7f1e6':e===12?sb2(cor):v.couro?mixa(cor,'#ffffff',.16):luz2(cor)})}
 const sb2=cor=>mixa(cor,SOM,.27),luz2=cor=>mixa(cor,'#ffffff',.2);
 /* d 3: cotovelo para fora e para baixo; 1 ou -1 escolhe o lado; mo: 0 mão solta, 1 fechada, 2 aberta */
 /* altura do ombro: o topo do braço encosta na linha do tronco */
 const OY=o=>{const v=VESTE(o);return(o.fem?-27.500:-27.200)+BRA(o)[0]*(v.manga?v.larga*1.050:1)/2};
 /* mão ligada ao braço: o braço para um pouco antes do pulso e a pele emenda os dois, sem contorno no meio */
-function comMao(c,o,s,j,e,vx,vy,mo,pal,meio){const dx=e[0]-j[0],dy=e[1]-j[1],h=Math.hypot(dx,dy)||1,q=Math.hypot(vx,vy)||1,w=BRA(o)[2],f=[e[0]-dx/h*2,e[1]-dy/h*2],k=o.fem?.85:1;bracoM(c,o,s,j,f);if(meio)meio();const g=[e[0]-vx/q*.6,e[1]-vy/q*.6];mao(c,g,vx,vy,o.pele,k,mo,pal);const p=[g[0]+vx/q*1.500*k,g[1]+vy/q*1.500*k],a=[f[0]+dx/h*.5,f[1]+dy/h*.5];c.lineCap='round';L2(c,a,p,w-.500,o.pele)}
+function comMao(c,o,s,j,e,vx,vy,mo,pal,meio){const dx=e[0]-j[0],dy=e[1]-j[1],h=Math.hypot(dx,dy)||1,q=Math.hypot(vx,vy)||1,w=BRA(o)[2],f=[e[0]-dx/h*2,e[1]-dy/h*2],k=o.fem?.85:1;bracoM(c,o,s,j,f);if(meio)meio();const g=[e[0]-vx/q*.6,e[1]-vy/q*.6];const p=[g[0]+vx/q*1.300*k,g[1]+vy/q*1.300*k],a=[f[0]+dx/h*.5,f[1]+dy/h*.5];c.lineCap='butt';L2(c,a,p,w+LW*1.700,TI);c.lineCap='round';mao(c,g,vx,vy,o.pele,k,mo,pal);L2(c,a,p,w-.050,o.pele)}
 function membroSup(c,o,s,m,d,mo,dir){let r=ik(s,m,14.300,13.600,d>1?1:d);if(d>1){const r2=ik(s,m,14.300,13.600,-1),g=s[0]<0?-1:1,pt=q=>g*q[0][0]+q[0][1]*.6;if(pt(r2)>pt(r))r=r2}const[j,e]=r;const v=dir||[e[0]-j[0],e[1]-j[1]];comMao(c,o,s,j,e,v[0],v[1],mo,mo===1&&o.guita);return e}
 function bracoM(c,o,s,j,e){const w=BRA(o),q=o.estampa|0;membro(c,s,j,e,w[0],w[1],w[2],o.pele,{emenda:q===13||q===9?o.pele:0});manga(c,o,s,j,e)}
 /* contorno do tronco; origem no quadril, ombros em -25. Homem: peito largo e cintura fina. Mulher: cintura marcada e quadril */
@@ -1515,7 +1523,7 @@ const poli=(c,ps)=>{ps.forEach((p,i)=>i?p.length>2?c.quadraticCurveTo(p[0],p[1],
 const estrela=(c,x,y,R,r,n=5)=>{for(let i=0;i<n*2;i++){const a=i/(n*2)*TAU-Math.PI/2,k=i%2?r:R;c[i?'lineTo':'moveTo'](x+Math.cos(a)*k,y+Math.sin(a)*k)}c.closePath()};
 function estampaArte(c,e,cam){const cl=luzDe(cam)>.6?'#33222e':'#fbf1dc',at=luzDe(cam)>.6?'#d8483a':'#ffc93c';
  if(e===1){c.fillStyle=at;c.beginPath();estrela(c,0,-16.500,5.400,2.400);c.fill()}
- if(e===2){c.fillStyle=cl;for(let y=-25;y<6;y+=5)c.fillRect(-15,y,30,2.200)}
+ if(e===2){c.fillStyle=cl;for(let y=-22.500;y<6;y+=5)c.fillRect(-15,y,30,2.200)}
  if(e===3){c.fillStyle=at;c.beginPath();poli(c,[[2.500,-24],[-4.200,-15.500],[-.4,-15.500],[-2.300,-8],[4.500,-17.600],[.8,-17.600]]);c.fill()}
  if(e===4){c.fillStyle=cl;for(let y=-27,k=0;y<6;y+=4,k++)for(let x=-14+(k%2)*2;x<14;x+=4){c.beginPath();c.arc(x,y,.85,0,7);c.fill()}}
  if(e===6){c.fillStyle=cl;c.font='400 11px Shrikhand,serif';c.textAlign='center';c.fillText('07',-.5,-12.500)}}
@@ -1641,11 +1649,11 @@ function musico(c,x,y,alt,o,p){
  const u=alt/100;c.save();c.translate(x,y);c.scale(u*(o.vira||1),u);c.lineCap=c.lineJoin='round';c.fillStyle='#12061a66';c.beginPath();c.ellipse(1,1.800,21,3.400,0,0,7);c.fill();
  o=toonO(o);const f=o.fem?1:0,ve=f&&o.estampa===9,ag=p.ag||0,hy=-41+ag*5,qx=p.quad||0,ab=p.abre||0,cal=ve?o.pele:o.calca,formal=o.estampa===8||o.estampa===14||GOSPEL&&o.estampa===7;
  /* pernas: o peso vai de uma para a outra; a perna solta dobra um pouco o joelho */
- const LP=ve?[5.500,4.200,3]:f?[8.200,5.500,4.600]:formal?[8.500,7,6.600]:[8.500,6.600,5.800];
- for(const i of[1,0]){const d=i?1:-1,solta=Math.max(0,-d*qx)*.22,to=[d*((f?4.200:6)+ab*.9),-4.200],hip=[d*(f?3.300:3.500)+qx,hy+1.500],jo=[(hip[0]+to[0])/2+d*(.4+ag*4+solta),(hip[1]+to[1])/2-1];
+ const LP=ve?[5.500,4.200,3]:f?[7.600,5.500,4.600]:formal?[7.400,6.800,6.500]:[7.400,6.400,5.800];
+ for(const i of[1,0]){const d=i?1:-1,solta=Math.max(0,-d*qx)*.22,to=[d*((f?4.200:6)+ab*.9),-4.200],hip=[d*(f?3:3.050)+qx,hy+1.500],jo=[(hip[0]+to[0])/2+d*(.4+ag*4+solta),(hip[1]+to[1])/2-1];
   pe(c,o,[to[0],to[1]+2.300],d,p.pe?p.pe[i]:0);membro(c,hip,jo,[to[0],to[1]+(ve?-2:-.6)],LP[0],LP[1],LP[2],cal,ve?{}:{punho:formal?cal:mixa(cal,luzDe(cal)>.5?SOM:'#ffffff',.16),gp:2.200})}
  /* quadril e cinto */
- c.save();c.translate(qx,hy);if(!ve){const w=f?7.300:7.500,qd=()=>{c.moveTo(-w+.6,-4);c.quadraticCurveTo(-w-.5,1,-w+.1,4);c.quadraticCurveTo(-w*.55,6.200,0,6.300);c.quadraticCurveTo(w*.55,6.200,w-.1,4);c.quadraticCurveTo(w+.5,1,w-.6,-4);c.closePath()};forma(c,qd,cal,{lw:0,a:0});risco(c,TI,LW,[-w+.4,-4,-w-.4,1,-w+.1,4],[w-.4,-4,w+.4,1,w-.1,4],[0,4,.3,6,0,8.500]);forma(c,()=>c.rect(-w-.2,1.500,w*2+.4,2.300),formal?'#2a1c28':'#4a2b22',{lw:.7,a:0});forma(c,()=>c.rect(-1.700,1.200,3.400,2.900),'#ffc93c',{lw:.7,a:0})}
+ c.save();c.translate(qx,hy);if(!ve){const w=f?6.600:6.550,qd=()=>{c.moveTo(-w+.6,-4);c.quadraticCurveTo(-w-.5,1,-w+.1,4);c.quadraticCurveTo(-w*.55,6.200,0,6.300);c.quadraticCurveTo(w*.55,6.200,w-.1,4);c.quadraticCurveTo(w+.5,1,w-.6,-4);c.closePath()};forma(c,qd,cal,{lw:0,a:0});risco(c,TI,LW,[-w+.4,-4,-w-.4,1,-w+.1,4],[w-.4,-4,w+.4,1,w-.1,4],[0,4,.3,6,0,8.500]);forma(c,()=>c.rect(-w-.2,1.500,w*2+.4,2.300),formal?'#2a1c28':'#4a2b22',{lw:.7,a:0});forma(c,()=>c.rect(-1.700,1.200,3.400,2.900),'#ffc93c',{lw:.7,a:0})}
  c.restore();
  /* saia do vestido: atrasa um pouco em relação ao quadril */
  if(ve){const l=o.camisa,b=hy+25,at=-qx*.6,X=11.500+ab*.6;forma(c,()=>{c.moveTo(qx-4.700,hy-7.500);c.bezierCurveTo(qx-8,hy,qx-9,hy+11,-X+at,b);for(let i=0;i<4;i++)c.quadraticCurveTo(-X+at+X*(i*.5+.25),b+3.400,-X+at+X*(i+1)*.5,b);c.bezierCurveTo(qx+9,hy+11,qx+8,hy,qx+4.700,hy-7.500);c.closePath()},l,{s:[3,1],det:()=>{risco(c,luz2(l),1.300,[-X+at-2,b-1.800,at,b+2,X+at+2,b-1.800]);risco(c,hx(TI,.55),.65,[qx-2,hy-2,qx-4,hy+10,at-5.500,b],[qx+1.500,hy,qx+2,hy+12,at+1,b],[qx+3.500,hy-2,qx+6,hy+9,at+6.500,b])}})}
@@ -1680,6 +1688,17 @@ function bateriaArte(c,o){const suave=()=>{},grad=(c,x0,y0,x1,y1,...q)=>q[q.leng
  for(const q of[-1,1]){L2(c,[q*16,-6],[q*23,1],1.300,ce);L2(c,[q*15.700,-6.200],[q*22.700,.8],.6,cr)}
  tambor(-26,-31,10,17,cas);for(const x of[-34.500,-17.500])L2(c,[x,-16],[x,1.500],.9,met);
  L2(c,[25,-22],[25,-3],1.400,ce);L2(c,[24.700,-22],[24.700,-3],.6,cr);L2(c,[25,-6],[18,1.500],1,met);L2(c,[25,-6],[32,1.500],1,met);tambor(25,-34,9.600,5.500,met)}
+/* pegada de baterista: a baqueta atravessa a mão, com os dedos fechados em volta, o polegar ao longo dela e a ponta de trás sobrando.
+   (vx,vy) é a direção da ponta. A mão fica por cima da baqueta; quando ela está em pé, fica no meio, para não pular de lado na virada */
+function baqueta(c,o,om,ct,m,vx,vy,p){const k=o.fem?.86:1,pe=o.pele,ux=-vy,uy=vx,lad=Math.max(-1,Math.min(1,-uy*2.200)),sg=lad<0?-1:1,U=[ux*sg,uy*sg],of=1.500*Math.abs(lad)*k,H=[m[0]+U[0]*of,m[1]+U[1]*of],P=(a,b)=>[m[0]+vx*a*k+U[0]*b*k,m[1]+vy*a*k+U[1]*b*k];
+ const dx=H[0]-ct[0],dy=H[1]-ct[1],h=Math.hypot(dx,dy)||1,w=BRA(o)[2],f=[H[0]-dx/h*3,H[1]-dy/h*3];bracoM(c,o,om,ct,f);c.lineCap=c.lineJoin='round';
+ const a=[f[0]+dx/h*.5,f[1]+dy/h*.5],D=[2.900,1.050,-.8,-2.550].map((x,i)=>[P(x,1.900-(i===3?.3:0)),P(x-.25,-1.750+(i===3?.4:0))]),pal=(ex,cr)=>{L2(c,P(-1.700,1.300),P(2.200,1.400),4.100*k+ex,cr)};
+ c.lineCap='butt';L2(c,a,H,w+LW*1.700,TI);c.lineCap='round';pal(1.700,TI);L2(c,a,H,w-.050,pe);pal(0,pe);
+ const pt=[p[0]+vx*.4,p[1]+vy*.4],tr=[m[0]-vx*7*k,m[1]-vy*7*k];L2(c,tr,pt,3.100,TI);L2(c,tr,[pt[0]-vx*2,pt[1]-vy*2],1.700,'#f2c986');L2(c,[pt[0]-vx*3,pt[1]-vy*3],pt,1.100,'#f2c986');c.fillStyle=TI;c.beginPath();c.arc(pt[0],pt[1],1.750,0,7);c.fill();c.fillStyle='#fbe3b4';c.beginPath();c.arc(pt[0],pt[1],1.050,0,7);c.fill();
+ const T=[P(2.600,1.700),P(5.600,.35)];L2(c,T[0],T[1],3.500*k,TI);L2(c,T[0],T[1],1.950*k,pe);
+ for(const d of D)L2(c,d[0],d[1],3.500*k,TI);for(const d of D)L2(c,d[0],d[1],2*k,pe);
+ /* costas da mão por cima do começo dos dedos */
+ L2(c,P(-1.900,2.200),P(2.300,2.300),2.300*k,pe);c.lineCap='butt';c.lineCap='round';risco(c,hx(TI,.85),.5,...[0,1,2].map(i=>{const A=D[i],B=D[i+1];return[(A[1][0]+B[1][0])/2,(A[1][1]+B[1][1])/2,(A[1][0]+B[1][0])/2+U[0]*2.300,(A[1][1]+B[1][1])/2+U[1]*2.300]}));c.lineCap='round'}
 function bateria(c,x,y,alt,o,d){o=toonO(o);const u=alt/100,met=METAIS[o.metal|0],ouro=['#c9973f','#c9973f','#8f8d86'][o.metal|0],bu=FX.bumbo,ch=FX.chimbal,pr=FX.prato,w=CALMO?0:Math.sin(d.T*34)*pr*.13,ko=[o.casco,o.pint|0,o.cor2||'',o.metal|0,o.logo|0,o.inicial||''].join();
  c.save();c.translate(x,y);c.scale(u,u);c.lineCap=c.lineJoin='round';c.fillStyle='#12061a66';c.beginPath();c.ellipse(0,1.500,45,5,0,0,7);c.fill();
  const pe3=(px,py)=>{for(const[a,b]of[[[px,0],[px,py]],[[px,-9],[px-6,2]],[[px,-9],[px+6,2]]]){L2(c,a,b,2.500,TI);L2(c,a,b,1.200,met)}};pe3(-30,-66);pe3(36,-62);pe3(-40,-45);
@@ -1692,7 +1711,7 @@ function bateria(c,x,y,alt,o,d){o=toonO(o);const u=alt/100,met=METAIS[o.metal|0]
  M.forEach((q,i)=>{const sg=i?1:-1,sx=sg*OMB(o),a=d.incl||0,om=[sx*Math.cos(a)-OY(o)*Math.sin(a),-34+sx*Math.sin(a)+OY(o)*Math.cos(a)],m=q.m;
   /* cotovelo aberto ao lado do corpo, na altura das costelas; sobe junto quando a mão sobe. O antebraço vem para a frente, por cima da manga */
   const sobe=m[1]>-62?Math.max(-4.2,Math.min(1.5,(m[1]+50)*.35)):-4.2+(m[1]+62)*.75;let ct=[om[0]+sg*10.500,om[1]+10.800+sobe];const dx=ct[0]-m[0],dy=ct[1]-m[1],l=Math.hypot(dx,dy);if(l>15)ct=[m[0]+dx*15/l,m[1]+dy*15/l];
-  const px=q.p[0]-m[0],py=q.p[1]-m[1],k=Math.hypot(px,py)||1,vx=px/k,vy=py/k;comMao(c,o,om,ct,m,vx,vy,1,0,()=>{L2(c,[m[0]+vx*2,m[1]+vy*2],[m[0]+vx*12.500,m[1]+vy*12.500],2.900,TI);L2(c,[m[0]+vx*2,m[1]+vy*2],[m[0]+vx*12.500,m[1]+vy*12.500],1.500,'#f2c986')})});
+  const px=q.p[0]-m[0],py=q.p[1]-m[1],k=Math.hypot(px,py)||1,vx=px/k,vy=py/k;baqueta(c,o,om,ct,m,vx,vy,q.p)});
  c.restore()}
 const PELES=['#8d5a3b','#c98d62','#5f3a28','#e5b48a'],ROUPAS=['#9a2f33','#b08432','#2a6f6a','#3c5c90','#d8cfc0','#5b3b5e'],CABELOS=['#2a1717','#4a2a1c','#1d1420','#7d2b1d','#d9a441'],JEANS=['#2b2f55','#3a2440','#1f3a4a'];
 /* plateia vista de costas, em duas filas. O corpo de cada pessoa vira imagem uma vez (fazGente); só os braços são desenhados a cada quadro */
@@ -1849,7 +1868,7 @@ function mira(C,z){const m=Math.abs(C.r)*H*.5/z,pr=(v,s0,T)=>{const a=s0/z+m,b=T
 /* Maestro: a banda toca o que está na partitura. PT guarda a música do momento (no menu, a escolhida, sem som) */
 let PT=null;
 /* peças da bateria: ponta da baqueta e de onde a mão vem */
-const PECA={hat:[-39,-47,10.5,-4.5],cxa:[24,-35,-4,-11],t0:[-12,-45,-6,-10],t1:[12,-45,6,-10],t2:[-26,-32,3,-12.5],prE:[-28,-67.5,5,10],prD:[31,-63.5,-8,7]};
+const PECA={hat:[-39,-47,10.5,-4.5],cxa:[24,-35,6.5,-9.5],t0:[-12,-45,-7.5,-8.8],t1:[12,-45,7.5,-8.8],t2:[-26,-32,-4.5,-10.8],prE:[-28,-67.5,5,10],prD:[31,-63.5,-8,7]};
 function maestro(im,s){const ni=s?s.id:-1;if(PT&&PT.im===im&&PT.ni===ni)return PT;const P=s&&s.duelo?duela(partitura(MUS[im]),MUS[im],s.ii,s.id):partitura(s?noNivel(MUS[im],s.id):MUS[im]),faz=l=>{const r=[];for(const n of l)if(!r.length||n.t-r[r.length-1].t>.02)r.push(n);return r};
  const so=faz(P.solo),bx=faz(P.bx),lim=(l,k)=>{const v=l.map(n=>n[k]);return[Math.min(...v),Math.max(...v)]},mao=[[],[]];let vez=0;
  /* cada mão cuida do seu lado, para os braços nunca se cruzarem na frente do corpo */
