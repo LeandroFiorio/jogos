@@ -1971,12 +1971,17 @@ function musico(c,x,y,alt,o,p){
  else if(o.gaita){/* correias, gaita no peito e as duas mãos por cima */
   const fo=p.fole===undefined?.35:p.fole,es=o.fem?.76:.84,gx=o.fem?.6:.8,gy=-13,te=p.tec===undefined?.5:p.tec,oy=OY(o),
    xe=gx-18.300*es,xd=gx+(-7+(9+fo*8.500)*.95+fo*1.700+7.500)*es, // bordas de fora do teclado e dos baixos
-   mE=[xe-2.300,gy+.5-te*7.500+(p.st||0)*.3],mD=[xd+2,gy-1.500+fo*.6],cE=[Math.min(-sx-9.500,xe-5.200),gy+6.800-te*1.200],cD=[Math.max(sx+8.500,xd+5.200),gy+7],gaita=()=>{
+   /* o antebraço tem tamanho fixo: o cotovelo acompanha a mão para onde ela for */
+   mE=[xe-1.600,gy-.800-te*5.500+(p.st||0)*.2],mD=[xd+1.300,gy-1.500+fo*.5],cE=[mE[0]-4.600,mE[1]+7.600],cD=[mD[0]+4.800,mD[1]+7.600],gaita=()=>{
    for(const d of[-1,1])L2(c,[d*(sx-3),oy-2],[d*6.500,gy-8],3.300,TI),L2(c,[d*(sx-3),oy-2],[d*6.500,gy-8],1.900,'#5a2f1a');
    c.save();c.translate(gx,gy);c.scale(es,es);desGaita(c,o,fo*.654);c.restore()};
   /* os dois braços passam por trás da gaita; na frente ficam só as mãos, uma nas teclas e a outra por dentro da correia dos baixos */
-  comMao(c,o,[sx,oy],cD,mD,-1,-.12,0,0,()=>comMao(c,o,[-sx,oy],cE,mE,1,.1+(.5-te)*.25,0,0,gaita));
-  L2(c,[xd-.3,gy-6.500],[xd+.6+fo*.3,gy+8.500],2.900,TI);L2(c,[xd-.3,gy-6.500],[xd+.6+fo*.3,gy+8.500],1.500,'#5a2f1a')}
+  const V=VESTE(o),longa=V.manga>.8,wb=BRA(o),frente=(j,e,vx,vy)=>{/* do cotovelo ao pulso, por cima de tudo, e a mão na ponta */
+   const dx=e[0]-j[0],dy=e[1]-j[1],h=Math.hypot(dx,dy),ux=dx/h,uy=dy/h,nx=-uy,ny=ux,a=wb[1]*.54*(longa?V.larga*1.050:1),b=wb[2]*.52*(longa?V.larga*1.100:1),cr=longa?V.corM:o.pele,P=()=>{c.moveTo(j[0]+nx*a,j[1]+ny*a);c.lineTo(e[0]+nx*b,e[1]+ny*b);c.lineTo(e[0]-nx*b,e[1]-ny*b);c.lineTo(j[0]-nx*a,j[1]-ny*a);c.arc(j[0],j[1],a,Math.atan2(-ny,-nx),Math.atan2(ny,nx),ux*ny-uy*nx>0);c.closePath()};
+   forma(c,P,cr,{s:[1.200,-.4],a:.18});if(longa)L2(c,[e[0]+nx*b,e[1]+ny*b],[e[0]-nx*b,e[1]-ny*b],2.400,TI),L2(c,[e[0]+nx*(b-.3),e[1]+ny*(b-.3)],[e[0]-nx*(b-.3),e[1]-ny*(b-.3)],1.100,V.e===8?'#f7f1e6':luz2(V.corM));
+   mao(c,[e[0]+ux*.7,e[1]+uy*.7],vx,vy,o.pele,o.fem?.85:1,0);if(!longa){c.lineCap='butt';L2(c,[e[0]-ux*1.500,e[1]-uy*1.500],[e[0]+ux*.7+vx*1.200,e[1]+uy*.7+vy*1.200],b*2-.300,o.pele);c.lineCap='round'}},meio=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],sE=[-sx,oy],sD=[sx,oy];
+  bracoM(c,o,sE,meio(sE,cE),cE);bracoM(c,o,sD,meio(sD,cD),cD);gaita();frente(cD,mD,-.8,-.6);
+  L2(c,[xd-.3,gy-6.500],[xd+.6+fo*.3,gy+8.500],2.900,TI);L2(c,[xd-.3,gy-6.500],[xd+.6+fo*.3,gy+8.500],1.500,'#5a2f1a');frente(cE,mE,.86,-.5)}
  else{membroSup(c,o,[-sx,OY(o)],mE,p.dE||3,0,p.aE);membroSup(c,o,[sx,OY(o)],mD,p.dD||3,0,p.aD)}
  c.translate((p.cabx||0),YC(o)+(p.desce||0));c.rotate(p.cab||0);const no=p.aceno||0;c.scale(CAB,CAB*(1-no*.04));cabeca(c,o,{...p,tras:1});c.restore()}
 /* prato: bronze torneado, com cúpula */
@@ -2285,7 +2290,7 @@ function desenha(agora){
     Gospel: o peso passa devagar de uma perna para a outra, olhos que se fecham, rosto que se ergue, canta junto. Ninguém tira os pés do chão */
  const pose=(i,x,y,alt,mao)=>{const q=POS[i],meu=i!==3&&eu===(i===4?3:i),sol=solando&&(eu===3?i===4:i===0),cheio=sec==='R'||sec==='C'&&!!du||forte||fim,en=caiu?0:(cheio?1:sec==='S'?.8:sec==='I'||sec==='J'?.4:.6),rapida=P.passo*P.sub<.42,pesado=!GOSPEL&&(P.passo<.12||rapida),fz=i*.9;
   chega(q,'en',en,dt,1.6);chega(q,'av',sol?1:0,dt,1.1);chega(q,'abre',GOSPEL?(i===3?2:.4):sol||forte?3.6:cheio?2.6:1.4,dt,1.8);
-  chega(q,'gang',caiu?.3:sol?(GOSPEL?-.1:-.2):forte&&!i?-.16:!GOSPEL&&cheio?-.05:0,dt,2.2);chega(q,'casa',mao.casa,dt,12);
+  chega(q,'gang',caiu?.3:sol?(GOSPEL?-.1:-.2):forte&&!i?-.16:!GOSPEL&&cheio?-.05:0,dt,2.2);chega(q,'casa',mao.casa,dt,i===4?7:12);
   /* batida: a cabeça desce no tempo e volta macia; em música rápida, um aceno a cada dois tempos */
   const fb=rapida?bb/2:bb,ac=mov*Math.pow(.5+.5*Math.cos(fb*TAU),1.6),onda=mov*Math.sin(bb*Math.PI/(GOSPEL?4:2)+fz),lenta=mov*Math.sin(bb*Math.PI/8+fz*1.7),resp=mov*Math.sin(T*1.5+i*1.3);
   chega(q,'incl',caiu?.08:sol?(GOSPEL?-.05:-.1):forte&&!i?-.07:0,dt,2);
