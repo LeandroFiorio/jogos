@@ -1013,7 +1013,7 @@ function acompanha(L,P,m,ativo){const q=P.passo,cp=P.cp,bar=q*cp,sub=P.sub,fala=
   const l=g.map(i=>({...L[i],d:falada(L,P,i)-L[i].t-.02})),v=segunda(l,P,m);if(v.some(x=>x)){l.forEach((n,j)=>{if(v[j])fala.push({midi:v[j],t:n.t+.006,d:n.d,v:.5,liga:j>0&&!!v[j-1]})});usa.push([l[0].t,fim])}});
  let vz=[57,64];P.comp.forEach((K,c)=>{if(!ativo(c)||'IJ'.includes(K.sec))return;for(const[a,b,ac]of K.ac2!==undefined&&K.ac2!==K.ac?[[0,cp/2,K.ac],[cp/2,cp,K.ac2]]:[[0,cp,K.ac]]){const ta=(c*cp+a)*q;let tb=(c*cp+b)*q;const u=usa.find(z=>z[0]<tb-.05&&z[1]>ta+.05);if(u){if(u[0]-ta<.35)continue;tb=u[0]}
    const pA=NOTAS_AC(m,ac).map(x=>pcM(x+m.tom)),mel=[];for(const n of L)if(n.t<tb-.05&&n.t+n.len*q>ta+.05&&n.len>1)mel.push(n.midi);let mb=1e9,mv=null;for(let x=52;x<68;x++)if(pA.includes(pcM(x))&&!mel.some(z=>[1,11].includes(pcM(z-x)))&&!briga(P,x,ta,tb))for(let y=x+3;y<=x+12&&y<72;y++)if(pA.includes(pcM(y))&&!mel.some(z=>[1,11].includes(pcM(z-y)))&&!briga(P,y,ta,tb)){const k=Math.abs(x-vz[0])+Math.abs(y-vz[1])+(y-x===vz[1]-vz[0]?1.5:0);if(k<mb){mb=k;mv=[x,y]}}
-   if(mv){vz=mv;pad.push({midi:mv[0],t:ta+.02,d:tb-ta-.09,v:.3,liga:0},{midi:mv[1],t:ta+.026,d:tb-ta-.09,v:.3,liga:0})}}});return{fala,pad}}
+   if(mv){vz=mv;pad.push({midi:mv[0],t:ta+.02,d:tb-ta-.09,v:.33,liga:0},{midi:mv[1],t:ta+.026,d:tb-ta-.09,v:.33,liga:0})}}});return{fala,pad}}
 /* quem canta em cada compasso quando a pessoa está no baixo ou na bateria: a gaita começa, a guitarra responde na seção seguinte */
 function quemCanta(P){let v=0,an='';const r=P.comp.map(k=>{if(k.i===0&&!'IJ'.includes(k.sec)&&(an!==''))v^=1;if(!'IJ'.includes(k.sec))an=k.sec;return'IJEF'.includes(k.sec)?0:v^1});return c=>r[c]}
 /* monta tudo: solo da gaita, acompanhamento da gaita e o que a guitarra toca */
@@ -1312,7 +1312,7 @@ function linha(l,N,q,lim,v,o){const di=new Float32Array(N);l=l.filter(n=>n[v]&&n
 /* eco no andamento da música. Some enquanto a guitarra toca e só aparece nos vazios, para não parecer nota sem botão */
 function ecoT(src,l,r,T,niv){const D=Math.max(800,T*SR|0),b=new Float32Array(D),n=src.length;let i0=0,lp=0,hp=0,e=0,s=0;for(let i=0;i<n;i++){const a=Math.abs(src[i]);e+=(a-e)*(a>e?.01:.00016);const y=b[i0];lp+=.24*(y-lp);hp+=.02*(lp-hp);const w=lp-hp;b[i0]=src[i]+w*.42;if(++i0>=D){i0=0;s^=1}const g=w*niv(i)/(1+e*e*160);l[i]+=g*(s?.45:1);r[i]+=g*(s?1:.45)}}
 /* toca a gaita: gravação de palheta, com o fole crescendo e descansando. claro: mais aberta, para passar pela guitarra pesada */
-const GB=[.05,.062]; // volume da gaita quando acompanha: original e rock
+const GB=[.098,.118]; // volume da gaita quando acompanha: original e rock
 function gaitaToca(l,N,claro){const s=new Float32Array(N),V=BN.sa;for(const n of l){const e=V.reduce((a,b)=>Math.abs(b.m-n.midi)<Math.abs(a.m-n.midi)?b:a),x=e.x,R=2**((n.midi-e.m)/12),k0=n.t*SR|0,sai=n.d*SR,c=(n.d+.09)*SR|0,at=(n.liga?.02:.045)*SR,lg=n.d>.5,L1=1.1*SR,L2=3.1*SR,xf=.25*SR;let p=300;
   for(let i=0;i<c&&k0+i<N;i++){if(k0+i<0){p+=R;continue}if(p>=L2)p-=L2-L1;const j=p|0,f=p-j;let y=x[j]+(x[j+1]-x[j])*f;if(p>L2-xf){const w=(p-L2+xf)/xf,z=p-(L2-L1),h=z|0;y=y*Math.cos(w*1.5708)+(x[h]+(x[h+1]-x[h])*(z-h))*Math.sin(w*1.5708)}
    s[k0+i]+=y*n.v*(lg?.74+.32*Math.sin(Math.min(1,i/sai)*2.75):1)*Math.min(1,i/at)*(i>sai?Math.max(0,1-(i-sai)/(.09*SR)):1);p+=R}}
@@ -1969,9 +1969,14 @@ function musico(c,x,y,alt,o,p){
   const DD=[0,1,2,3].map(k=>{const ap=p.ded===undefined?k%2:k===p.ded%4||p.dup&&k===(p.ded+2)%4,x=fr-3.500+k*2.250;return[[x-.1,3.800+(k===3?-.4:0)],[x+.45,ap?-1.600:.6]]});for(const d of DD)L2(c,d[0],d[1],3.500,TI);for(const d of DD){L2(c,d[0],d[1],1.950,o.pele)}risco(c,hx(SOM,.3),.45,...DD.map(d=>[d[1][0]-.6,d[1][1]+1.600,d[1][0]+.5,d[1][1]+1.600]));c.restore();
   mE=[gx+(-ca*1.500-sa*st)*gs,gy+(-sa*1.500+ca*st)*gs];const pu2=p.punho||0;let mo=1,dir=null;if(pu2>.01){const e=pu2*pu2*(3-2*pu2);mE=[mE[0]+(-18-mE[0])*e-Math.sin(e*3.140)*6,mE[1]+(-47-mE[1])*e];if(e>.55){mo=GOSPEL?2:1;dir=[-.12,-1]}}else dir=[ca*.75-sa*.5,sa*.75+ca*.65];membroSup(c,o,[-sx,OY(o)],mE,3,mo,dir)}
  else if(o.gaita){/* correias, gaita no peito e as duas mãos por cima */
-  const fo=p.fole===undefined?.35:p.fole,gy=-15.500,te=p.tec===undefined?.5:p.tec;for(const d of[-1,1])L2(c,[d*(sx-3.500),OY(o)-1.500],[d*7,gy-8],3.300,TI),L2(c,[d*(sx-3.500),OY(o)-1.500],[d*7,gy-8],1.900,'#5a2f1a');
-  c.save();c.translate(1,gy);desGaita(c,o,fo);c.restore();
-  const xb=1-7+(9+fo*13)*.95+fo*1.300+5.500;const oy=OY(o),md=[xb,gy+2.500],me=[-15.800,gy+7.500-te*12+(p.st||0)*.35];comMao(c,o,[sx,oy],[Math.max(sx+4.500,xb+3.500),oy+13.500],md,-.45,-.6,0);comMao(c,o,[-sx,oy],[-sx-6.500,oy+13.500],me,.75,-.4,0)}
+  const fo=p.fole===undefined?.35:p.fole,es=o.fem?.76:.84,gx=o.fem?.6:.8,gy=-13,te=p.tec===undefined?.5:p.tec,oy=OY(o),
+   xe=gx-18.300*es,xd=gx+(-7+(9+fo*8.500)*.95+fo*1.700+7.500)*es, // bordas de fora do teclado e dos baixos
+   mE=[xe-2.300,gy+.5-te*7.500+(p.st||0)*.3],mD=[xd+2,gy-1.500+fo*.6],cE=[Math.min(-sx-9.500,xe-5.200),gy+6.800-te*1.200],cD=[Math.max(sx+8.500,xd+5.200),gy+7],gaita=()=>{
+   for(const d of[-1,1])L2(c,[d*(sx-3),oy-2],[d*6.500,gy-8],3.300,TI),L2(c,[d*(sx-3),oy-2],[d*6.500,gy-8],1.900,'#5a2f1a');
+   c.save();c.translate(gx,gy);c.scale(es,es);desGaita(c,o,fo*.654);c.restore()};
+  /* os dois braços passam por trás da gaita; na frente ficam só as mãos, uma nas teclas e a outra por dentro da correia dos baixos */
+  comMao(c,o,[sx,oy],cD,mD,-1,-.12,0,0,()=>comMao(c,o,[-sx,oy],cE,mE,1,.1+(.5-te)*.25,0,0,gaita));
+  L2(c,[xd-.3,gy-6.500],[xd+.6+fo*.3,gy+8.500],2.900,TI);L2(c,[xd-.3,gy-6.500],[xd+.6+fo*.3,gy+8.500],1.500,'#5a2f1a')}
  else{membroSup(c,o,[-sx,OY(o)],mE,p.dE||3,0,p.aE);membroSup(c,o,[sx,OY(o)],mD,p.dD||3,0,p.aD)}
  c.translate((p.cabx||0),YC(o)+(p.desce||0));c.rotate(p.cab||0);const no=p.aceno||0;c.scale(CAB,CAB*(1-no*.04));cabeca(c,o,{...p,tras:1});c.restore()}
 /* prato: bronze torneado, com cúpula */
