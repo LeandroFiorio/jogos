@@ -1822,7 +1822,7 @@ function manga(c,o,s,j,m){const v=VESTE(o);if(!v.manga)return;const w=BRA(o),l=v
   else if(e===4){c.fillStyle=claro;for(let d=.5,k=0;d<30;d+=2.600,k++){const p=em(d);if(!p)break;for(const x of k%2?[-.26,.26]:[0]){c.beginPath();c.arc(p[0]+p[3][0]*p[2]*x,p[1]+p[3][1]*p[2]*x,.85,0,7);c.fill()}}}
   else{for(let d=-.900;d<30;d+=5)faixa(d,hx(SOM,.34),2.200);longo(.12,hx(SOM,.34),2);for(let d=1.600;d<30;d+=5)faixa(d,'#ffffff30',.6);longo(-.22,'#ffffff30',.6)}
   c.lineCap='round'}:0;
- membro(c,s,j,m,w[0]*l*1.050,w[1]*l*(lo?1.100:1.250),w[2]*l*1.200,cor,{ate:o.semP&&lo?1:v.manga,est,emenda:e===14?0:cor,costura:mixa(cor,SOM,.6),gp:e===12?2.300:e===7||e===15||e===14?2.400:1.300,punho:o.semP&&lo?0:e>=20?'#eab93c':e===8?'#f7f1e6':e===12?sb2(cor):v.couro?mixa(cor,'#ffffff',.16):luz2(cor)})}
+ membro(c,s,j,m,w[0]*l*1.050,w[1]*l*(lo?1.100:1.250),w[2]*l*1.200,cor,{ate:o.semP&&lo?1:lo?v.manga:Math.min(v.manga,o.mgx||1),est,emenda:e===14?0:cor,costura:mixa(cor,SOM,.6),gp:e===12?2.300:e===7||e===15||e===14?2.400:1.300,punho:o.semP&&lo?0:e>=20?'#eab93c':e===8?'#f7f1e6':e===12?sb2(cor):v.couro?mixa(cor,'#ffffff',.16):luz2(cor)})}
 const sb2=cor=>mixa(cor,SOM,.27),luz2=cor=>mixa(cor,'#ffffff',.2);
 /* d 3: cotovelo para fora e para baixo; 1 ou -1 escolhe o lado; mo: 0 mão solta, 1 fechada, 2 aberta */
 /* altura do ombro: o topo do braço encosta na linha do tronco */
@@ -2058,28 +2058,28 @@ function musico(c,x,y,alt,o,p){
   mE=[gx+(-ca*1.500-sa*st)*gs,gy+(-sa*1.500+ca*st)*gs];const pu2=p.punho||0;let mo=1,dir=null;if(pu2>.01){const e=pu2*pu2*(3-2*pu2);mE=[mE[0]+(-18-mE[0])*e-Math.sin(e*3.140)*6,mE[1]+(-47-mE[1])*e];if(e>.55){mo=GOSPEL?2:1;dir=[-.12,-1]}}else dir=[ca*.75-sa*.5,sa*.75+ca*.65];if(o.baixo){const W=q=>[gx+(ca*q[0]-sa*q[1])*gs,gy+(sa*q[0]+ca*q[1])*gs],pul=W([-9.300,-11.800]);if(pu2<=.01){maoBaixo(c,o,[-sx,OY(o)],pul,()=>{c.translate(gx,gy);c.rotate(ga);c.scale(gs,gs)},p.dd);mE=null}}
   if(mE)membroSup(c,o,[-sx,OY(o)],mE,3,mo,dir)}
  else if(o.gaita){/* correias, gaita no peito e as duas mãos por cima */
-  const fo=p.fole===undefined?.35:p.fole,fG=fo*.654,es=o.fem?.8:.9,gx=o.fem?1.300:1.600,gy=-8.500+(p.gd||0),oy=OY(o),gi=p.gi||0,cg=Math.cos(gi),sg=Math.sin(gi),tr=q=>[gx+(q[0]-gx)*cg-(q[1]-gy)*sg,gy+(q[0]-gx)*sg+(q[1]-gy)*cg],L=q=>[gx+q[0]*es,gy+q[1]*es],
+  const fo=p.fole===undefined?.35:p.fole,fG=fo*.654,es=o.fem?.74:.83,gx=o.fem?2.400:3,gy=-7.800+(p.gd||0),oy=OY(o),gi=p.gi||0,cg=Math.cos(gi),sg=Math.sin(gi),tr=q=>[gx+(q[0]-gx)*cg-(q[1]-gy)*sg,gy+(q[0]-gx)*sg+(q[1]-gy)*cg],L=q=>[gx+q[0]*es,gy+q[1]*es],
    V=VESTE(o),longa=V.manga>.8,wb=BRA(o),pele=o.pele,
-   ante=(j,e)=>{/* antebraço por cima de tudo, do cotovelo ao pulso */const dx=e[0]-j[0],dy=e[1]-j[1],h=Math.hypot(dx,dy)||1,ux=dx/h,uy=dy/h,nx=-uy,ny=ux,a=wb[1]*.54*(longa?V.larga*1.050:1),b=wb[2]*.47*(longa?V.larga*1.100:1);
-    forma(c,()=>{c.moveTo(j[0]+nx*a,j[1]+ny*a);c.lineTo(e[0]+nx*b,e[1]+ny*b);c.lineTo(e[0]-nx*b,e[1]-ny*b);c.lineTo(j[0]-nx*a,j[1]-ny*a);c.arc(j[0],j[1],a,Math.atan2(-ny,-nx),Math.atan2(ny,nx),ux*ny-uy*nx>0);c.closePath()},longa?V.corM:pele,{s:[1.200,-.4],a:.18});
-    if(longa)L2(c,[e[0]+nx*b,e[1]+ny*b],[e[0]-nx*b,e[1]-ny*b],2.400,TI),L2(c,[e[0]+nx*(b-.3),e[1]+ny*(b-.3)],[e[0]-nx*(b-.3),e[1]-ny*(b-.3)],1.100,V.e===8?'#f7f1e6':luz2(V.corM))},
-   emenda=(j,e,k)=>{if(longa)return;const dx=e[0]-j[0],dy=e[1]-j[1],h=Math.hypot(dx,dy)||1;c.lineCap='butt';L2(c,[e[0]-dx/h*1.300,e[1]-dy/h*1.300],[e[0]+dx/h*k,e[1]+dy/h*k],wb[2]*.94-.2,pele);c.lineCap='round'},meio=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2],sE=[-sx,oy],sD=[sx,oy];
+   emenda=(j,e,k)=>{if(longa)return;const dx=e[0]-j[0],dy=e[1]-j[1],h=Math.hypot(dx,dy)||1;c.lineCap='butt';L2(c,[e[0]-dx/h*1.300,e[1]-dy/h*1.300],[e[0]+dx/h*k,e[1]+dy/h*k],wb[2]*.94-.2,pele);c.lineCap='round'},sE=[-sx,oy],sD=[sx,oy],
+   /* cotovelo para fora e baixo, sem o braço passar do tamanho dele */
+   cotG=(s,m,d,fx,fy)=>{const R=o.fem?19.500:22,x=m[0]+d*fx,k=Math.min(Math.abs(x-s[0]),R*.9);return[s[0]+d*k,Math.min(m[1]+fy,s[1]+Math.sqrt(R*R-k*k))]};
   /* DIREITA NAS TECLAS: m.b é a tecla do polegar; cada dedo tem a sua, e o que toca afunda. O antebraço vem do lado, na linha dos dedos */
-  const m=p.mg||{b:4,on:[],e:0},yc=teclaY(m.b+2.200),WE=[-27.600,yc+1.900],mE=L(WE),cE=[mE[0]-5.200,mE[1]+7],toca=i=>m.on.includes(i)?m.e:0,PX=[-19,-17.700,-17.100,-17.500,-18.500],
+  const m=p.mg||{b:4,on:[],e:0},yc=teclaY(m.b+2.200),WE=[-27.600,yc+1.700],mE=tr(L(WE)),cE=cotG([-sx,oy],mE,-1,6.500,7.500),toca=i=>m.on.includes(i)?m.e:0,PX=[-19,-17.700,-17.100,-17.500,-18.500],
    ponta=i=>{const t=toca(i);return[PX[i]-1.500+t*1.900,teclaY(m.b+i)-(1-t)*.25]},KD=[1,2,3,4].map(i=>[-23,yc-1.700+(i-1)*1.450]),
    aperta=m.e>.35?m.on.map(i=>Math.round((m.alvo===undefined?m.b:m.alvo)+i)):[];
   /* ESQUERDA NOS BAIXOS: pulso por dentro da correia, na caixa que o fole leva; o cotovelo fica baixo */
-  const G=caixaG(fG),cG=Math.cos(G.a),sG=Math.sin(G.a),Q=q=>[G.x+q[0]*cG-q[1]*sG,G.y+q[0]*sG+q[1]*cG],bx=p.bx||{f:1,e:0},WD=[13,5.500],mD=L(Q(WD)),cD=[mD[0]+5,mD[1]+7.500];
-  const eE=tr(cE),eD=tr(cD),oS={...o,semP:1};bracoM(c,oS,sE,meio(sE,eE),eE);bracoM(c,oS,sD,meio(sD,eD),eD);
+  const G=caixaG(fG),cG=Math.cos(G.a),sG=Math.sin(G.a),Q=q=>[G.x+q[0]*cG-q[1]*sG,G.y+q[0]*sG+q[1]*cG],bx=p.bx||{f:1,e:0},WD=[13,5.500],mD=tr(L(Q(WD))),cD=cotG([sx,oy],mD,1,4.500,6);
+  
+  /* cada braço é uma peça só, do ombro ao pulso, desenhada uma vez, atrás da gaita. Só as mãos passam na frente */
+  {const oG={...o,mgx:.4};bracoM(c,oG,sE,cE,mE);bracoM(c,oG,sD,cD,mD)}
   for(const d of[-1,1]){const q=tr([d*6.500,gy-9]);L2(c,[d*(sx-3),oy-2],q,3.300,TI);L2(c,[d*(sx-3),oy-2],q,1.900,'#5a2f1a')}
-  c.save();c.translate(gx,gy);c.rotate(gi);c.translate(-gx,-gy);
-  c.save();c.translate(gx,gy);c.scale(es,es);desGaita(c,o,fG,aperta);c.restore();
-  ante(cD,mD);c.save();c.translate(gx+G.x*es,gy+G.y*es);c.rotate(G.a);c.scale(es,es);
+  const eixo=()=>{c.save();c.translate(gx,gy);c.rotate(gi);c.scale(es,es)};
+  eixo();desGaita(c,o,fG,aperta);c.restore();emenda(cD,mD,.9);
+  eixo();c.translate(G.x,G.y);c.rotate(G.a);
   {const D=[0,1,2,3].map(i=>[4.300+(i===1||i===2?-.7:.2)-(bx.f===i?bx.e*.6:-.5),-4+i*1.850]);maoDedos(c,pele,[0,1,2,3].map(i=>[9,-1.900+i*1.450]),D,()=>{c.moveTo(8.700,-2.500);c.quadraticCurveTo(11.300,-2.300,14,3.200);c.lineTo(11.800,7.200);c.quadraticCurveTo(8.500,5.500,8.500,2.800)},1.500);
-   c.strokeStyle=TI;c.lineWidth=3;c.beginPath();c.moveTo(8.300,-G.hb+1.500);c.quadraticCurveTo(13.400,1.500,8.300,G.hb-1);c.stroke();c.strokeStyle='#5a2f1a';c.lineWidth=1.700;c.stroke()}c.restore();emenda(cD,mD,.6);
-  ante(cE,mE);c.save();c.translate(gx,gy);c.scale(es,es);
-  maoDedos(c,pele,KD,[1,2,3,4].map(ponta),()=>{c.moveTo(-28.800,yc-.3);c.quadraticCurveTo(-26,yc-2.900,-23.200,yc-2.500);c.quadraticCurveTo(-22.200,yc+.4,-23.200,yc+3.500);c.quadraticCurveTo(-26,yc+4.100,-28.600,yc+3.200)},1.500,[[-25.600,yc-1.700],ponta(0)]);c.restore();emenda(cE,mE,1.200);
-  c.restore()}
+   c.strokeStyle=TI;c.lineWidth=3;c.beginPath();c.moveTo(8.300,-G.hb+1.500);c.quadraticCurveTo(13.400,1.500,8.300,G.hb-1);c.stroke();c.strokeStyle='#5a2f1a';c.lineWidth=1.700;c.stroke()}c.restore();
+  emenda(cE,mE,1);eixo();
+  maoDedos(c,pele,KD,[1,2,3,4].map(ponta),()=>{c.moveTo(-28.800,yc-.3);c.quadraticCurveTo(-26,yc-2.900,-23.200,yc-2.500);c.quadraticCurveTo(-22.200,yc+.4,-23.200,yc+3.500);c.quadraticCurveTo(-26,yc+4.100,-28.600,yc+3.200)},1.500,[[-25.600,yc-1.700],ponta(0)]);c.restore();}
  else{membroSup(c,o,[-sx,OY(o)],mE,p.dE||3,0,p.aE);membroSup(c,o,[sx,OY(o)],mD,p.dD||3,0,p.aD)}
  c.translate((p.cabx||0),YC(o)+(p.desce||0));c.rotate(p.cab||0);const no=p.aceno||0;c.scale(CAB,CAB*(1-no*.04));cabeca(c,o,{...p,tras:1});c.restore()}
 /* prato: bronze torneado, com cúpula */
@@ -2355,7 +2355,7 @@ function maestro(im,s){const ni=s?s.id:-1;const iv=s?s.ii:S.inst;if(PT&&PT.im===
   return mao.map((m,j)=>{const r=[];m.forEach((e,i)=>{r.push(e);const b=m[i+1],h=j?'cxa':'hat';if((!b||b.t-e.t>1.100)&&e.pc!==h)r.push({t:e.t+.6,pc:h,mudo:1})});return r})},mao=maos2(P.bat),maoR=P.rtipo===2?maos2(P.riv):null;
  const rv=P.riv||[];return PT={im,ni,iv,ga,lg:lim(ga,'midi'),...P,so,bx,rv,lr:lim(rv,'midi'),ls:lim(so,'midi'),lb:lim(bx,'mb'),mao,maoR,gol:P.rtipo===2?[P.bat,P.riv].map(l=>[0,1,2,3,4].map(k=>l.filter(e=>e.k===k&&!e.banda))):null,cur:{}}}
 /* cada nota da gaita ganha a tecla (k), a posição da mão (b, tecla do polegar) e o dedo. A mão só muda de lugar quando a nota sai do alcance dos cinco dedos */
-function digita(l){const lo=Math.min(...l.map(n=>n.midi)),hi=Math.max(...l.map(n=>n.midi)),sp=Math.max(22,hi-lo),mid=(lo+hi)/2,T=v=>Math.max(0,Math.min(13,Math.round((v-mid)/sp*13+6.500)));let b=4;for(const n of l){n.k=T(n.midi);let a=n.k,z=n.k;if(n.dn){let q=T(n.dn);if(q===n.k)q+=n.dn<n.midi?-1:1;q=Math.max(0,Math.min(13,q));if(Math.abs(q-n.k)<=4){n.k2=q;a=Math.min(a,q);z=Math.max(z,q)}}if(a<b)b=a;else if(z>b+4)b=z-4;b=Math.max(0,Math.min(9,b));n.b=b}return l}
+function digita(l){const lo=Math.min(...l.map(n=>n.midi)),hi=Math.max(...l.map(n=>n.midi)),sp=Math.max(22,hi-lo),mid=(lo+hi)/2,T=v=>Math.max(1,Math.min(13,Math.round((v-mid)/sp*12+7)));let b=4;for(const n of l){n.k=T(n.midi);let a=n.k,z=n.k;if(n.dn){let q=T(n.dn);if(q===n.k)q+=n.dn<n.midi?-1:1;q=Math.max(0,Math.min(13,q));if(Math.abs(q-n.k)<=4){n.k2=q;a=Math.min(a,q);z=Math.max(z,q)}}if(a<b)b=a;else if(z>b+4)b=z-4;b=Math.max(0,Math.min(9,b));n.b=b}return l}
 const GT={b:4};
 function maoGaita(l,t,dt,erro){const i=onde('gaD',l,t),a=l[i],n=l[i+1],pre=n&&n.t-t<.16?n:a||n;if(!pre)return{b:4,on:[],e:0};GT.b+=(pre.b-GT.b)*(1-Math.exp(-dt*24));let e=0,on=[];if(a){const f=Math.max(.09,Math.min(a.d||.2,n?n.t-a.t-.05:9)),d=t-a.t;e=d<f?Math.min(1,d/.03+.3):Math.max(0,1-(d-f)/.07);on=[a.k-a.b];if(a.k2!==undefined)on.push(a.k2-a.b);if(e<=0)on=[]}
  return{b:GT.b+(erro?Math.sin(t*50)*.4:0),alvo:a?a.b:pre.b,on,e}}
