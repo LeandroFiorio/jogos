@@ -1588,7 +1588,7 @@ function mede(){
  /* deitado: a banda fica à esquerda e a pista usa quase toda a altura, com a mesma inclinação de quando está em pé.
     k: quanto a pista afunila. fe: largura no fundo. povo: linha da plateia */
  G.larg=dei?Math.min(W*.54,H*1.16):Math.min(W*.95,560);G.cx=dei?W*.525:W/2;{/* cada instrumento tem a sua inclinação: o braço afunila, o teclado da gaita fica mais de frente */
-  const ii=show?show.ii:0;G.ii=ii;G.k=(dei?[1.3,1.5,1.1,.8]:[4,4.6,3,1.5])[ii];if(ii===3)G.larg*=.88}G.fe=1/(1+G.k);
+  const ii=show?show.ii:0;G.ii=ii;G.k=(dei?[1.3,1.5,1.1,.8]:[4,4.6,3,2.4])[ii]}G.fe=1/(1+G.k);
  G.tec=dei?H*(G.ii===3?.19:.145):Math.min(H*(G.ii===3?.15:.13),G.ii===3?120:104);G.hit=H-sb-G.tec;G.longe=dei?H*.17:H*.44;
  G.palco=dei?H*.64:H*.37;G.mx=dei?W*.185:W/2;if(dei&&!show){G.palco=H*.66;G.longe=H*.78;G.mx=W*.265}if(!dei&&!show){G.palco=H*(tela?.24:H<680?.47:.5);G.longe=G.palco+H*.08}G.povo=dei&&show?H*.7:G.longe;G.hy=(G.longe-G.fe*G.hit)/(1-G.fe);G.u=Math.min(G.mx*2,G.palco*1.5)/360;
  borda=null;fundo=null;braco=null;povo=null;gente={}}
@@ -2228,33 +2228,28 @@ function trap(c,f0,f1,s0,s1,L){c.beginPath();c.moveTo(xis(f0-.5,s0,L),yps(s0));c
 function tira(c,x0,x1,s0,s1){const X=(x,s)=>G.cx+(x-.5)*G.larg*s;c.beginPath();c.moveTo(X(x0,s0),yps(s0));c.lineTo(X(x1,s0),yps(s0));c.lineTo(X(x1,s1),yps(s1));c.lineTo(X(x0,s1),yps(s1));c.closePath()}
 /* parte parada da pista, desenhada uma vez: braço da guitarra, braço do baixo, casco da bateria ou painel da gaita */
 function fazBraco(L,ii){
- const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(E,E);const sb=(H-G.hy)/(G.hit-G.hy)+.02,v=S.ins[ii]||{},R=sorte(5),y0=yps(G.fe),lon=(cs)=>grad(c,0,y0,0,H,...cs);
+ const o=document.createElement('canvas');o.width=cv.width;o.height=cv.height;const c=o.getContext('2d');c.scale(E,E);const sb=(H-G.hy)/(G.hit-G.hy)+.02,v=S.ins[ii]||{},y0=yps(G.fe),lon=(cs)=>grad(c,0,y0,0,H,...cs);
  if(ii<2){let m=[['#7a3d2a','#5a2a22','#3c1a1e'],['#b07a45','#87572f','#583620'],['#40353f','#2a222b','#18131b']][v.braco]||['#7a3d2a','#5a2a22','#3c1a1e'];if(ii)m=m.map(k=>mixa(k,'#120a10',.42));
   trap(c,-.13,L+.13,G.fe,sb,L);c.fillStyle='#2a0f2e';c.fill();trap(c,0,L,G.fe,sb,L);c.fillStyle=lon(m);c.fill();
-  c.save();c.clip();for(let i=0;i<60;i++){const f=R()*L,q=G.fe+R()*(.9-G.fe);c.strokeStyle=R()<.5?'#00000022':'#ffb27a16';c.lineWidth=1+R()*2;c.beginPath();c.moveTo(xis(f-.5,q,L),yps(q));c.lineTo(xis(f-.5,q+.3,L),yps(q+.3));c.stroke()}
+  c.save();c.clip();
   /* o braço é curvo: as beiradas escurecem */
   for(let k=0;k<5;k++){c.fillStyle='#0000001c';tira(c,0,.02+k*.02,G.fe,sb);c.fill();tira(c,.98-k*.02,1,G.fe,sb);c.fill()}c.restore();
   /* cordas: grossas para finas, da esquerda para a direita */
-  for(let f=0;f<L;f++){const x=(f+.5)/L,w=ii?.0125-.0012*f:.0052-.0007*f;c.fillStyle='#00000055';tira(c,x-w+.007,x+w+.007,G.fe,sb);c.fill();c.fillStyle=ii?'#9a938c':'#d8cdbd';tira(c,x-w,x+w,G.fe,sb);c.fill();c.fillStyle=ii?'#e9e2d8':'#ffffff';tira(c,x-w*.45,x+w*.15,G.fe,sb);c.fill();
-   if(ii){/* corda enrolada */c.strokeStyle='#3a343a88';for(let y=y0;y<H;){const q=(y-G.hy)/(G.hit-G.hy);c.lineWidth=.9*q+.2;c.beginPath();c.moveTo(G.cx+(x-w-.5)*G.larg*q,y);c.lineTo(G.cx+(x+w-.5)*G.larg*q,y+1.4*q);c.stroke();y+=Math.max(1.2,3.4*q)}}}
-  for(const a of[0,1]){c.fillStyle=ii?'#f1e6cf':'#ffc93c';tira(c,a-.007,a+.007,G.fe,sb);c.fill()}
+  for(let f=0;f<L;f++){const x=(f+.5)/L,w=ii?.0125-.0012*f:.0052-.0007*f;c.fillStyle='#00000055';tira(c,x-w+.007,x+w+.007,G.fe,sb);c.fill();c.fillStyle=ii?'#9a938c':'#d8cdbd';tira(c,x-w,x+w,G.fe,sb);c.fill();c.fillStyle=ii?'#e9e2d8':'#ffffff';tira(c,x-w*.45,x+w*.15,G.fe,sb);c.fill();}
+  for(const a of[0,1]){c.fillStyle='#f1e6cf';tira(c,a-.005,a+.005,G.fe,sb);c.fill()}
 }else{/* bateria e gaita: painel escuro e liso, com um toque da cor do instrumento */
   const K=mixa(CORES[v.cor]||'#ad2329','#16131b',.93);trap(c,0,L,G.fe,sb,L);c.fillStyle=lon([mixa(K,'#ffffff',.1),K,mixa(K,'#000000',.3)]);c.fill();
-  for(let f=1;f<L;f++){c.fillStyle='#ffffff1f';tira(c,f/L-.0018,f/L+.0018,G.fe,sb);c.fill()}for(const a of[0,1]){c.fillStyle='#e9e2d6';tira(c,a-.005,a+.005,G.fe,sb);c.fill()}}
+  for(let f=1;f<L;f++){c.fillStyle='#ffffff1f';tira(c,f/L-.0018,f/L+.0018,G.fe,sb);c.fill()}for(const a of[0,1]){c.fillStyle=ii===3?CORES[v.cor]||'#ad2329':'#e9e2d6';const w=ii===3?.011:.005;tira(c,a-w,a+w,G.fe,sb);c.fill()}}
  return o}
 /* corda vibrando: borrão claro em volta da corda, mais largo no baixo */
 function vibra(f,L,v,ii,T){const x=(f+.5)/L,am=(ii?.026:.014)*v,n=ii?2:3,N=ii?14:18,p=[];X.save();X.globalCompositeOperation='lighter';X.fillStyle=ii?'#ffe9c8':'#ffffff';for(const[k,al]of[[1,.2],[.5,.32]]){X.globalAlpha=al*Math.min(1,v*2);X.beginPath();for(const l of[1,-1])for(let i=0;i<=N;i++){const u=l>0?i/N:1-i/N,q=G.fe+(1-G.fe)*u,d=l*(am*k*Math.abs(Math.sin(u*Math.PI*n))*(.8+.2*Math.sin(T*50+f))+.004);X.lineTo(G.cx+(x+d-.5)*G.larg*q,yps(q))}X.fill()}X.restore()}
-/* fole nas duas laterais da pista: abre e fecha com a música. Só duas cores, sem contorno */
-function foleLado(L,ab,cor){const N=G.dei?8:11,es=mixa(cor,'#14080e',.6),cl=mixa(cor,'#14080e',.3),X0=(x,q)=>G.cx+(x-.5)*G.larg*q,po=i=>G.fe+(1.24-G.fe)*Math.pow(i/N,1.15+.3*ab);
- for(const l of[0,1]){const d=l?1:-1,w=.045,z=.066;for(let i=0;i<N;i++){const a=po(i),b=po(i+1),m=(a+b)/2;for(const[p,q,u,v,k]of[[a,m,w,z,es],[m,b,z,w,cl]]){X.fillStyle=k;X.beginPath();X.moveTo(X0(l,p),yps(p));X.lineTo(X0(l+d*u,p),yps(p));X.lineTo(X0(l+d*v,q),yps(q));X.lineTo(X0(l,q),yps(q));X.fill()}}}}
 /* nota da gaita: barra lisa do comprimento da nota. e0 é a ponta de baixo, que encosta na tecla na hora de tocar */
 function barraG(f,L,e0,e1,cor,al){const w=.31/L,X0=(k,q)=>G.cx+((f+.5)/L+k-.5)*G.larg*q,b=5*e0,cam=d=>{X.beginPath();X.moveTo(X0(-w,e0),yps(e0)-b+d);X.lineTo(X0(w,e0),yps(e0)-b+d);X.lineTo(X0(w,e1),Math.min(yps(e0)-b,yps(e1)+b)+d);X.lineTo(X0(-w,e1),Math.min(yps(e0)-b,yps(e1)+b)+d);X.closePath();X.fill();X.stroke()};
  X.save();X.globalAlpha=al;X.lineJoin='round';X.lineWidth=b*2;X.fillStyle=X.strokeStyle=mixa(cor,'#12060c',.45);cam(3*e0);X.fillStyle=X.strokeStyle=cor;cam(0);X.restore()}
-/* teclado da gaita: uma tecla branca por faixa, que afunda e toma a cor da nota. As pretas são só enfeite, na ordem de dó a sol */
-function teclasG(L,T,ap,cor){const yT=G.hit,yB=H+12,q=y=>(y-G.hy)/(G.hit-G.hy),X0=(x,y)=>G.cx+(x-.5)*G.larg*q(y),tq=(x0,x1,a,b)=>{X.beginPath();X.moveTo(X0(x0,a),a);X.lineTo(X0(x1,a),a);X.lineTo(X0(x1,b),b);X.lineTo(X0(x0,b),b);X.closePath()},dx=CALMO?0:Math.sin(T*70)*FX.erro*3;
- X.save();X.globalAlpha=1;X.globalCompositeOperation='source-over';X.translate(dx,0);tq(-.07,1.07,yT-3,yB);X.fillStyle='#17121a';X.fill();
- for(let f=0;f<L;f++){const p=ap[f],cr=cor[f],y1=yT+p*G.tec*.06;tq(f/L+.004,(f+1)/L-.004,yT+p*G.tec*.06,yB);X.fillStyle=grad(X,0,yT,0,H,mixa('#e9e2d6',cr,.8*p),mixa('#fffdf8',cr,.62*p),mixa('#fffdf8',cr,.4*p));X.fill();tq(f/L+.004,(f+1)/L-.004,y1,y1+G.tec*.07);X.fillStyle=cr;X.fill()}
- for(let f=1;f<L;f++){if(f===3)continue;const x=f/L,w=.18/L;tq(x-w,x+w,yT-1,yT+G.tec*.54);X.fillStyle='#17121a';X.fill();tq(x-w*.66,x+w*.66,yT-1,yT+G.tec*.47);X.fillStyle='#342d3a';X.fill()}
+/* teclas da gaita: uma por faixa, só brancas (as pretas pareciam tocáveis e o Leandro errava por causa delas). Afundam e tomam a cor da nota. Retas, sem perspectiva: a divisa desenhada é a mesma do toque, e as das pontas cabem na tela */
+function teclasG(L,T,ap,cor){const yT=G.hit,yB=G.hit+G.tec-5,X0=x=>G.cx+(x-.5)*G.larg,R=9,dx=CALMO?0:Math.sin(T*70)*FX.erro*3,tq=(x0,x1,a,b,r)=>{const e=(x0+x1)/2,p=[[X0(x0),a],[X0(x1),a],[X0(x1),b],[X0(x0),b]];X.beginPath();X.moveTo((p[0][0]+p[1][0])/2,a);X.arcTo(p[1][0],a,p[2][0],b,r);X.arcTo(p[2][0],b,p[3][0],b,R);X.arcTo(p[3][0],b,p[0][0],a,R);X.arcTo(p[0][0],a,p[1][0],a,r);X.closePath()};
+ X.save();X.globalAlpha=1;X.globalCompositeOperation='source-over';X.translate(dx,0);X.fillStyle='#120e17';X.beginPath();const k=.5*(H+9-yT)/(yT-G.hy)+.014;X.moveTo(X0(-.014),yT);X.lineTo(X0(1.014),yT);X.lineTo(X0(1+k),H+9);X.lineTo(X0(-k),H+9);X.fill();
+ for(let f=0;f<L;f++){const p=ap[f],a=f/L+.008,b=(f+1)/L-.008,y1=yT+2+p*5;tq(a,b,y1,yB+p*2,4);X.fillStyle=mixa('#fbf7ef',cor[f],.62*p);X.fill();X.save();X.clip();X.fillStyle=cor[f];X.fillRect(0,y1,W,G.tec*.075);X.restore()}
  X.restore()}
 /* baqueta que desce na peça tocada */
 function baquetaP(f,L,RA,v){if(v<=0)return;const l=f<L/2?1:-1,x=xis(f,1,L)+l*RA*.12,y=G.hit-RA*.12,g=RA*2.5,a=l*(1-v)*.55;X.save();X.globalAlpha=Math.min(1,v*2.500);X.translate(x+l*g*.55,y+g*.84);X.rotate(a);X.lineCap='round';for(const[w,c]of[[.26,'#2a0f2e'],[.17,'#e3b678']]){X.strokeStyle=c;X.lineWidth=RA*w;X.beginPath();X.moveTo(0,0);X.lineTo(-l*g*.55,-g*.84);X.stroke()}X.strokeStyle='#fff1d6';X.lineWidth=RA*.05;X.beginPath();X.moveTo(-RA*.04,0);X.lineTo(-l*g*.5-RA*.04,-g*.76);X.stroke();X.fillStyle='#f3d3a0';X.strokeStyle='#2a0f2e';X.lineWidth=RA*.05;X.beginPath();X.ellipse(-l*g*.55,-g*.84,RA*.13,RA*.17,l*-.57,0,7);X.fill();X.stroke();X.restore()}
@@ -2528,11 +2523,12 @@ function desenha(agora){
  /* braço da guitarra */
  const L=DIF[s.id].faixas,mal=du&&du.vez!==1&&joga?du.mal:'',vai2=(k,q)=>FX[k]=(FX[k]||0)+((q?1:0)-(FX[k]||0))*Math.min(1,dt*4),cheg=DIF[s.id].chega*[1.25,1,.8][S.vel]*(1-.4*vai2('prs',mal==='pressa'));
  const ii=s.ii,CF=[0,1,2,3,4].map(f=>corN(ii,f)),mo=(f,k)=>moeda(f,k,ii,PECB[L][f]);if(!braco||braco.L!==L||braco.ii!==ii)braco={L,ii,o:fazBraco(L,ii)};
- if(ii===3)foleLado(L,mov*Math.sin(Math.max(0,bt)*Math.PI/4),CORES[S.ins[3].cor]);
  X.save();X.setTransform(1,0,0,1,0,0);X.drawImage(braco.o,0,0,cv.width,cv.height);X.restore();
  const qb=s.passo*s.sub,tc=s.cp/s.sub,b0=Math.ceil((t-.4)/qb);for(let b=b0;b*qb<t+cheg;b++){const z=(b*qb-t)/cheg;if(z<-.17)continue;const e=esc(z);const li=(d,cor,w)=>{X.strokeStyle=cor;X.lineWidth=w*e;X.beginPath();X.moveTo(xis(-.5,e,L),yps(e)+d*e);X.lineTo(xis(L-.5,e,L),yps(e)+d*e);X.stroke()};
-  if(ii<2){/* os tempos são os trastes, e cada compasso leva a sua marca de madrepérola */li(2,'#00000050',4);li(0,b%tc?'#b9b0a8a0':'#f4efe6',b%tc?2.4:4);if(b%tc===0){const zm=z+tc*qb/2/cheg;if(zm<1&&zm>-.17){const m=esc(zm),h=G.larg*(ii?.05:.034)*m;X.fillStyle='#fff3dc';X.globalAlpha=.26;X.beginPath();if(ii){X.moveTo(G.cx-h*2.2,yps(m)-h*.8);X.lineTo(G.cx+h*2.2,yps(m)-h*.8);X.lineTo(G.cx+h*2.4,yps(m)+h*.8);X.lineTo(G.cx-h*2.4,yps(m)+h*.8)}else X.ellipse(G.cx,yps(m),h,h*.62,0,0,7);X.fill();X.globalAlpha=1}}}
-  else li(0,b%tc?'#ffffff2e':'#ffffff90',b%tc?1.6:3)}
+  if(ii<2){/* os tempos são os trastes, e cada compasso leva a sua marca de madrepérola */li(0,b%tc?'#cfc6bc70':'#f4efe6c0',b%tc?1.8:3);if(b%tc===0){const zm=z+tc*qb/2/cheg;if(zm<1&&zm>-.17){const m=esc(zm),h=G.larg*(ii?.034:.03)*m;X.fillStyle='#fff3dc';X.globalAlpha=.26;X.beginPath();if(ii){X.moveTo(G.cx-h*2.2,yps(m)-h*.8);X.lineTo(G.cx+h*2.2,yps(m)-h*.8);X.lineTo(G.cx+h*2.4,yps(m)+h*.8);X.lineTo(G.cx-h*2.4,yps(m)+h*.8)}else X.ellipse(G.cx,yps(m),h,h*.62,0,0,7);X.fill();X.globalAlpha=1}}}
+  else{if(ii===3){/* dobras do fole: meia batida clara, meia escura */const z1=z+qb/2/cheg;if(z<1){const e1=esc(Math.min(1,z1));X.fillStyle='#ffffff0d';X.beginPath();X.moveTo(xis(-.5,e,L),yps(e));X.lineTo(xis(L-.5,e,L),yps(e));X.lineTo(xis(L-.5,e1,L),yps(e1));X.lineTo(xis(-.5,e1,L),yps(e1));X.fill()}}
+   else if(b%tc===0){/* pele de tambor */const zm=z+tc*qb/2/cheg;if(zm<1&&zm>-.17){const m=esc(zm),h=G.larg*.15*m;X.strokeStyle='#ffffff';X.globalAlpha=.13;X.lineWidth=3*m;for(const k of[1,.8]){X.beginPath();X.ellipse(G.cx,yps(m),h*k,h*k*.5,0,0,7);X.stroke()}X.globalAlpha=1}}
+   li(0,b%tc?'#ffffff26':'#ffffff80',b%tc?1.4:2.6)}}
  if(FX.erro>0){trap(X,0,L,G.fe,1.3,L);X.fillStyle='#ff2a2a';X.globalAlpha=FX.erro*.16;X.fill();X.globalAlpha=1}
  X.save();X.globalCompositeOperation='lighter';
  const pul=mov?Math.max(0,1-((bt%1+1)%1)*2.4):.5,mc=forte?ELE[0]:['#ffc93c','#ffc93c','#ff8a4a','#ff74cf'][mult-1];
@@ -2549,7 +2545,7 @@ function desenha(agora){
   X.scale(1.12,.86);const k=(FX.dedo[f]?.92:1)*(1+pn*.22);X.scale(k,k);if(ii===2){const w=RA*2.6;X.drawImage(mo(f,FX.dedo[f]||pn>.3?5:4),-w/2,-w/2,w,w)}
   else if(ii<2){molde(X,RA*.94,ii);X.fillStyle=FX.dedo[f]||pn>.3?CF[f]:'#17121cd8';X.fill();X.strokeStyle=CF[f];X.lineWidth=3.5;X.stroke()}X.restore();
   if(pn>.9)FX.vib[f]=1;FX.vib[f]=Math.max(0,FX.vib[f]-dt*(ii===2?5:ii?1.5:2.2));FX.ap[f]+=((FX.dedo[f]||pn>.4?1:0)-FX.ap[f])*Math.min(1,dt*28);if(ii<2&&FX.vib[f]>.02&&mov)vibra(f,L,FX.vib[f],ii,T)}
- X.save();X.globalCompositeOperation='lighter';for(let i=FX.aneis.length;i--;){const a=FX.aneis[i];a.v-=dt;if(a.v<=0){FX.aneis.splice(i,1);continue}const k=1-a.v/.4;X.globalAlpha=1-k;X.strokeStyle=a.c;X.lineWidth=6*(1-k)+1;X.beginPath();X.ellipse(xis(a.f,1,L),G.hit,RA*(1+k*1.5)*1.12,RA*(1+k*1.5)*.6,0,0,7);X.stroke()}X.restore();
+ X.save();X.globalCompositeOperation='lighter';for(let i=FX.aneis.length;i--;){const a=FX.aneis[i];a.v-=dt;if(a.v<=0||ii===3){FX.aneis.splice(i,1);continue}const k=1-a.v/.4;X.globalAlpha=1-k;X.strokeStyle=a.c;X.lineWidth=6*(1-k)+1;X.beginPath();X.ellipse(xis(a.f,1,L),G.hit,RA*(1+k*1.5)*1.12,RA*(1+k*1.5)*.6,0,0,7);X.stroke()}X.restore();
  if(du){/* a frase do rival desce apagada: é para escutar e ver, não para tocar */
   FX.vr=(FX.vr||0)+((du.vez===1?1:0)-(FX.vr||0))*Math.min(1,dt*7);if(FX.vr>.02){trap(X,0,L,G.fe,1.3,L);X.fillStyle='#1a0a30';X.globalAlpha=FX.vr*.5;X.fill();X.globalAlpha=1}
   for(let i=s.riv.length-1;i>=0;i--){const n=s.riv[i];if(n.t>t+cheg||n.t<=t||s.comp[Math.floor(n.t/du.bar+.001)].vez===3)continue;const z=(n.t-t)/cheg,e=esc(z),r=RA*e*2.1,x=xis(n.f,e,L),y=yps(e);X.globalAlpha=.8*Math.min(1,(1-z)*7);if(ii===3)barraG(n.f,L,e,esc(z+Math.max(n.d||0,.07*cheg)/cheg),mixa(CF[n.f],'#6a4a8a',.6),X.globalAlpha);else X.drawImage(mo(n.f,3),x-r/2,y-r*.43,r,r*.86);X.globalAlpha=1}}
