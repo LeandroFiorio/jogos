@@ -58,6 +58,11 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 /* cinco telas (data-t): 0 início, 1 personagem, 2 instrumento, 3 músicas, 4 opções. Fora do início: figura em cima, cabeçalho com voltar e painel embaixo */
 #menu{position:fixed;inset:0;pointer-events:none;display:grid;grid-template:"topo" clamp(140px,26vh,230px) "corpo" minmax(0,1fr) / 100%}
 #menu[data-t="0"]{grid-template-rows:minmax(0,1fr) auto}
+/* abertura: esconde o menu até o primeiro toque. Sem JavaScript pronto, mostra Carregando */
+#abre{position:fixed;inset:0;z-index:5;width:100%;height:100%;border:0;border-radius:0;padding:0 20px calc(var(--sb) + 15vh);display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#0000 45%,#000a);color:var(--papel);touch-action:manipulation}
+#abre span{font-family:Shrikhand,serif;font-weight:400;font-size:clamp(28px,8.5vw,42px);line-height:1.15;text-shadow:0 0 14px #10203f,0 3px 0 var(--tinta)}#abre.ja span{animation:chama 1s ease-in-out infinite alternate}@keyframes chama{from{opacity:.55}to{transform:scale(1.04)}}
+#abre:not([hidden])~#menu>:not(#logo){visibility:hidden}#abre[hidden]{display:none}#abre:focus-visible span{text-decoration:underline}
+@media (orientation:landscape){#abre{padding-bottom:calc(var(--sb) + 7vh)}}@media (prefers-reduced-motion:reduce){#abre.ja span{animation:none}}
 #logo{grid-area:topo;padding:calc(var(--st) + 22px) 20px 0;text-align:center}
 #logo h1{font-size:clamp(44px,15vw,76px);color:var(--papel);text-shadow:0 0 14px #10203f99,0 3px 0 #2f6fd0,0 6px 0 var(--tinta);transform:rotate(-4deg);animation:boia 2.4s ease-in-out infinite alternate}
 #publico{position:absolute;top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px);margin:0;padding:0 12px;line-height:46px;border-radius:12px;background:#10203fcc;color:var(--sol);font-weight:700;font-variant-numeric:tabular-nums}
@@ -138,6 +143,7 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 }
 @media (orientation:landscape) and (max-height:420px){#cab{gap:8px}#cab h2{font-size:19px}#inicio{gap:9px}#inicio .joga{min-height:54px;font-size:26px}#inicio button{min-height:44px}.carta canvas{height:58px}#bVolta{min-height:48px}#abas button,.seg button{min-height:38px;padding-block:2px}#painel .forte{min-height:44px;font-size:17px}.mus{min-height:48px}.mus canvas{height:40px}#painel{gap:5px}}
 </style>
+<button id="abre"><span>Carregando…</span></button>
 <div id="menu" data-t="0">
   <div id="logo"><h1>Guitar <br>with God</h1></div>
   <p id="publico"></p>
@@ -2897,6 +2903,8 @@ function calibra(){
 
 if(S.run&&!recupera(S.run)){S.run=null;salva()}
 mede();menu();requestAnimationFrame(quadro);
+/* toque na abertura: libera o som, mostra o menu e a música dos menus começa */
+{const a=$('abre'),sai=()=>{if(a.hidden)return;a.hidden=true;som();setTimeout(menuSom,30)};a.classList.add('ja');a.firstChild.textContent='Toque para começar';a.onclick=sai;addEventListener('keydown',e=>{if(!a.hidden&&['Enter','Space'].includes(e.code)){e.preventDefault();sai()}})}
 if(document.fonts)Promise.all([document.fonts.load('400 30px Shrikhand'),document.fonts.load('600 16px Barlow')]).catch(()=>{});
 </script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>

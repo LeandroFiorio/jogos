@@ -58,6 +58,11 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 /* cinco telas (data-t): 0 início, 1 personagem, 2 instrumento, 3 músicas, 4 opções. Fora do início: figura em cima, cabeçalho com voltar e painel embaixo */
 #menu{position:fixed;inset:0;pointer-events:none;display:grid;grid-template:"topo" clamp(140px,26vh,230px) "corpo" minmax(0,1fr) / 100%}
 #menu[data-t="0"]{grid-template-rows:minmax(0,1fr) auto}
+/* abertura: esconde o menu até o primeiro toque. Sem JavaScript pronto, mostra Carregando */
+#abre{position:fixed;inset:0;z-index:5;width:100%;height:100%;border:0;border-radius:0;padding:0 20px calc(var(--sb) + 15vh);display:flex;align-items:flex-end;justify-content:center;background:linear-gradient(#0000 45%,#000a);color:var(--papel);touch-action:manipulation}
+#abre span{font-family:Shrikhand,serif;font-weight:400;font-size:clamp(28px,8.5vw,42px);line-height:1.15;text-shadow:0 0 14px #2a0f2e,0 3px 0 var(--tinta)}#abre.ja span{animation:chama 1s ease-in-out infinite alternate}@keyframes chama{from{opacity:.55}to{transform:scale(1.04)}}
+#abre:not([hidden])~#menu>:not(#logo){visibility:hidden}#abre[hidden]{display:none}#abre:focus-visible span{text-decoration:underline}
+@media (orientation:landscape){#abre{padding-bottom:calc(var(--sb) + 7vh)}}@media (prefers-reduced-motion:reduce){#abre.ja span{animation:none}}
 #logo{grid-area:topo;padding:calc(var(--st) + 22px) 20px 0;text-align:center}
 #logo h1{font-size:clamp(44px,15vw,76px);color:var(--papel);text-shadow:0 0 14px #2a0f2e99,0 3px 0 var(--coral),0 6px 0 var(--tinta);transform:rotate(-4deg);animation:boia 2.4s ease-in-out infinite alternate}
 #publico{position:absolute;top:calc(var(--st) + 12px);right:calc(var(--sr) + 12px);margin:0;padding:0 12px;line-height:46px;border-radius:12px;background:#2a0f2ecc;color:var(--sol);font-weight:700;font-variant-numeric:tabular-nums}
@@ -138,6 +143,7 @@ h1,h2{font-family:Shrikhand,Georgia,serif;font-weight:400;margin:0;line-height:1
 }
 @media (orientation:landscape) and (max-height:420px){#cab{gap:8px}#cab h2{font-size:19px}#inicio{gap:9px}#inicio .joga{min-height:54px;font-size:26px}#inicio button{min-height:44px}.carta canvas{height:58px}#bVolta{min-height:48px}#abas button,.seg button{min-height:38px;padding-block:2px}#painel .forte{min-height:44px;font-size:17px}.mus{min-height:48px}.mus canvas{height:40px}#painel{gap:5px}}
 </style>
+<button id="abre"><span>Carregando…</span></button>
 <div id="menu" data-t="0">
   <div id="logo"><h1>Rock de<br> Garagem</h1></div>
   <p id="publico"></p>
@@ -1581,7 +1587,7 @@ function mede(){
  /* deitado: a banda fica à esquerda e a pista usa quase toda a altura, com a mesma inclinação de quando está em pé.
     k: quanto a pista afunila. fe: largura no fundo. povo: linha da plateia */
  G.larg=dei?Math.min(W*.54,H*1.16):Math.min(W*.95,560);G.cx=dei?W*.525:W/2;{/* cada instrumento tem a sua inclinação: o braço afunila, o teclado da gaita fica mais de frente */
-  const ii=show?show.ii:0;G.ii=ii;G.k=(dei?[1.3,1.5,1.1,1.3]:[4,4.6,3,4])[ii]}G.fe=1/(1+G.k);
+  const ii=show?pista(show.ii):0;G.ii=ii;G.k=(dei?[1.3,1.5,1.1,1.3]:[4,4.6,3,4])[ii]}G.fe=1/(1+G.k);
  G.tec=dei?H*.145:Math.min(H*.13,104);G.hit=H-sb-G.tec;G.longe=dei?H*.17:H*.44;
  G.palco=dei?H*.64:H*.37;G.mx=dei?W*.185:W/2;if(dei&&!show){G.palco=H*.66;G.longe=H*.78;G.mx=W*.265}if(!dei&&!show){G.palco=H*(tela?.24:H<680?.47:.5);G.longe=G.palco+H*.08}G.povo=dei&&show?H*.7:G.longe;G.hy=(G.longe-G.fe*G.hit)/(1-G.fe);G.u=Math.min(G.mx*2,G.palco*1.5)/360;
  borda=null;fundo=null;braco=null;povo=null;gente={}}
@@ -2226,6 +2232,8 @@ function moeda(f,tipo,ii=0,q=PECB[5][f]){const cb=corN(ii,f),k=ii+cb+tipo+(ii===
  const es=tipo===2?'#b97a12':mixa(cor,'#12060c',.55);c.save();c.translate(0,-r*.03);c.scale(.8,.78);molde(c,r,ii);c.strokeStyle=tipo===2?'#d99a1c':'#ffffffd0';c.lineWidth=r*.07;c.stroke();c.clip();c.fillStyle='#ffffff38';c.beginPath();c.ellipse(-r*.2,-r*.72,r*1.1,r*.42,-.1,0,7);c.fill();c.restore();
  c.strokeStyle=es;c.lineWidth=r*.1;c.lineCap='round';if(ii===1)for(const x of[-.26,0,.26]){c.beginPath();c.moveTo(x*r,-r*.24);c.lineTo(x*r,r*.16);c.stroke()}else for(const[y,w]of[[-.24,.36],[-.02,.27],[.2,.17]]){c.beginPath();c.moveTo(-r*w,r*y);c.lineTo(r*w,r*y);c.stroke()}
  return moedas[k]=o}
+/* pista de cada instrumento: a gaita usa a da guitarra, pedido do Leandro. O desenho próprio da gaita (ii 3) está guardado, sem uso */
+const pista=ii=>ii===3?0:ii;
 function trap(c,f0,f1,s0,s1,L){c.beginPath();c.moveTo(xis(f0-.5,s0,L),yps(s0));c.lineTo(xis(f1-.5,s0,L),yps(s0));c.lineTo(xis(f1-.5,s1,L),yps(s1));c.lineTo(xis(f0-.5,s1,L),yps(s1));c.closePath()}
 /* faixa fina ao longo da pista, em x (fração da pista) x0 a x1 */
 function tira(c,x0,x1,s0,s1){const X=(x,s)=>G.cx+(x-.5)*G.larg*s;c.beginPath();c.moveTo(X(x0,s0),yps(s0));c.lineTo(X(x1,s0),yps(s0));c.lineTo(X(x1,s1),yps(s1));c.lineTo(X(x0,s1),yps(s1));c.closePath()}
@@ -2534,7 +2542,7 @@ function desenha(agora){
  if(!s){partes(X,FX.part,dt,T);return}
  /* braço da guitarra */
  const L=DIF[s.id].faixas,mal=du&&du.vez!==1&&joga?du.mal:'',vai2=(k,q)=>FX[k]=(FX[k]||0)+((q?1:0)-(FX[k]||0))*Math.min(1,dt*4),cheg=DIF[s.id].chega*[1.25,1,.8][S.vel]*(1-.4*vai2('prs',mal==='pressa'));
- const ii=s.ii,CF=[0,1,2,3,4].map(f=>corN(ii,f)),mo=(f,k)=>moeda(f,k,ii,PECB[L][f]);if(!braco||braco.L!==L||braco.ii!==ii)braco={L,ii,o:fazBraco(L,ii)};
+ const ii=pista(s.ii),CF=[0,1,2,3,4].map(f=>corN(ii,f)),mo=(f,k)=>moeda(f,k,ii,PECB[L][f]);if(!braco||braco.L!==L||braco.ii!==ii)braco={L,ii,o:fazBraco(L,ii)};
  if(ii===3)foleLado(L,mov*Math.sin(Math.max(0,bt)*Math.PI/4),CORES[S.ins[3].cor]);
  X.save();X.setTransform(1,0,0,1,0,0);X.drawImage(braco.o,0,0,cv.width,cv.height);X.restore();
  const qb=s.passo*s.sub,tc=s.cp/s.sub,b0=Math.ceil((t-.4)/qb);for(let b=b0;b*qb<t+cheg;b++){const z=(b*qb-t)/cheg;if(z<-.17)continue;const e=esc(z);const li=(d,cor,w)=>{X.strokeStyle=cor;X.lineWidth=w*e;X.beginPath();X.moveTo(xis(-.5,e,L),yps(e)+d*e);X.lineTo(xis(L-.5,e,L),yps(e)+d*e);X.stroke()};
@@ -2687,7 +2695,7 @@ function fluidez(ag){const d=ag-FL.u;FL.u=ag;if(d>120||d<=0)return;FL.s+=d;if(++
  if(m>19.5){if(E>1.7||FL.n&&E>1.3){limE=Math.max(FL.n?1.3:1.7,E*.8);nitidez()}else if(!FL.n)FL.n=1;else return;try{localStorage.setItem(CTELA,JSON.stringify({n:FL.n,e:limE,d:Date.now()}))}catch(e){}}}
 /* deixa pronto tudo que apareceria pela primeira vez no meio da música */
 function aquece(){try{X.save();X.setTransform(1,0,0,1,0,0);X.globalAlpha=.004;const L=DIF[show.id].faixas,v=o=>X.drawImage(o,0,0,8,8);
- for(let f=0;f<L;f++)for(const t of show.duelo?[0,2,3,4,5]:[0,2,4,5])v(moeda(f,t,show.ii,PECB[L][f]));
+ for(let f=0;f<L;f++)for(const t of show.duelo?[0,2,3,4,5]:[0,2,4,5])v(moeda(f,t,pista(show.ii),PECB[L][f]));
  for(const q of[...COR,...ELE,'#ffffff','#fff3b0','#ffc93c','#ffe08a','#fff1dc','#c9a0ff','#7ff0df','#ff8a4a','#ff74cf','#8a7a80'])v(luzSpr(q));v(luzSpr('#b9a6c9',1));
  X.font='400 27px Shrikhand';X.lineWidth=7;for(const t of['Perfeito!','Boa, foi cedo','Boa, foi tarde','Perdeu','Energia!','1234x']){X.strokeText(t,20,20);X.fillText(t,20,20)}
  fazBorda();v(borda.o);X.restore();for(const d of[1.6,2.2,2.6])ruidoT(d)}catch(e){console.error(e)}}
@@ -2730,8 +2738,7 @@ const quando=e=>{const n=performance.now(),t=e.timeStamp;return t>0&&t<=n&&n-t<2
 /* na contagem o toque também vale, se já estiver na janela de uma nota: a primeira costuma cair bem no tempo zero */
 function desce(f,e){if(!show||parado)return;FX.dedo[f]=1;const t=tempo(quando(e)),J=DIF[show.id].janela;if(!espera||show.notas.some(n=>n.e===0&&n.f===f&&Math.abs(n.t-t)<=J))aperta(show,f,t)}
 function sobe(f,e){FX.dedo[f]=0;if(show&&!parado)solta(show,f,tempo(quando(e)))}
-function faixaEm(e,L){const u=(((e.clientX-G.cx)/G.larg)/(show.ii===3?abreG(e.clientY):1)+.5)*L,f=Math.max(0,Math.min(L-1,Math.floor(u)));if(show.ii!==3)return f;
- const d=Math.round(u),preta=d!==3&&e.clientY>topoG()&&e.clientY<pretaG();if(d<1||d>=L||Math.abs(u-d)>(preta?.2:.09))return f;const t=tempo(quando(e)),J=DIF[show.id].janela;let m=f,q=J;for(const n of show.notas){if(n.t>t+J)break;if(n.e===0&&(n.f===d||n.f===d-1)&&Math.abs(n.t-t)<q){q=Math.abs(n.t-t);m=n.f}}return m}
+function faixaEm(e,L){return Math.max(0,Math.min(L-1,Math.floor(((e.clientX-G.cx)/G.larg+.5)*L)))}
 cv.addEventListener('pointerdown',e=>{e.preventDefault();if(!show||parado||e.clientY<G.longe)return;try{cv.setPointerCapture(e.pointerId)}catch(x){}
  const L=DIF[show.id].faixas,f=faixaEm(e,L);dedos.set(e.pointerId,f);desce(f,e)});
 for(const k of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,e=>{const f=dedos.get(e.pointerId);if(f===undefined)return;dedos.delete(e.pointerId);if(![...dedos.values()].includes(f))sobe(f,e)});
@@ -2790,7 +2797,7 @@ function menu(){
  retrato($('oRival').querySelector('canvas'),RIVAIS[S.aba],!chefeAberto(S.aba+1));$('oRival').onclick=()=>duelar(S.aba+1);
  $('musicas').querySelectorAll('.mus:not(.rival)').forEach(b=>{const i=+b.dataset.i,ic=MUS[i].cena,c=b.querySelector('canvas').getContext('2d');
   if(!minis[ic]){minis[ic]=document.createElement('canvas');minis[ic].width=174;minis[ic].height=162;pintaCena(minis[ic].getContext('2d'),174,162,150,ic)}
-  c.drawImage(minis[ic],0,0);c.save();c.translate(87,92);c.rotate(-.25);c.drawImage(moeda(i%5,0,S.inst),-62,-62,124,124);c.restore();
+  c.drawImage(minis[ic],0,0);c.save();c.translate(87,92);c.rotate(-.25);c.drawImage(moeda(i%5,0,pista(S.inst)),-62,-62,124,124);c.restore();
   b.onclick=()=>{if(MM.pv&&MM.pv.i===i){paraPrevia();return}S.mus=i;salva();menu();previa(i)}});marcaPrevia();
  $('musicas').scrollTop=rol;
  $('abas').innerHTML=TX.abas.map((n,i)=>`<button aria-pressed="${S.aba===i}" aria-label="Nível ${n}${venceu(i+1)?', rival vencido':''}">Nível ${n}${venceu(i+1)?' ✓':''}</button>`).join('');
@@ -2812,8 +2819,8 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&!show&&tela&&$('fundo').hid
 $('bTocar').onclick=()=>{som();if(!S.viuComo){como(()=>comeca(S.mus,S.dif));return}comeca(S.mus,S.dif)};
 $('bVolta').onclick=()=>{som();const r=recupera(S.run);if(!r){S.run=null;salva();menu();return}show=r;const t=r.t;prepara();show.t=t;toca(t)};
 function como(depois){
- cartao(`<h2>Como jogar</h2><div class="como"><canvas></canvas><p>Toque na faixa quando a nota chegar no alvo. ${['As notas são palhetas no braço da guitarra.','As notas são blocos nas cordas grossas do baixo.','Cada faixa é uma peça da bateria.','As notas descem até as teclas da gaita.'][S.inst]}</p><canvas></canvas><p>Nota com rastro: segure o dedo até o rastro acabar.</p><canvas></canvas><p>Acerte todas as notas claras do trecho para ganhar energia. Com metade do anel, ${TX.ligar}.</p></div><p>Na tela Músicas você escolhe tocar guitarra, baixo${GOSPEL?', bateria ou gaita':' ou bateria'}. Se errar, a nota soa desafinada e você perde pontos.</p><p>Aumente o volume e tire o celular do silencioso. Com fone sem fio, use Acertar o tempo, em Opções.</p><button class="forte" id="c1">${depois?'Começar':'Entendi'}</button>`);
- $('cartao').querySelectorAll('canvas').forEach((c,i)=>{c.width=c.height=156;const x=c.getContext('2d');if(i===1){x.fillStyle=corN(S.inst,2);x.fillRect(64,0,28,80)}x.drawImage(moeda([0,2,1][i],i===2?2:0,S.inst),0,i===1?28:6,156,i===1?128:150)});
+ cartao(`<h2>Como jogar</h2><div class="como"><canvas></canvas><p>Toque na faixa quando a nota chegar no alvo. ${['As notas são palhetas no braço da guitarra.','As notas são blocos nas cordas grossas do baixo.','Cada faixa é uma peça da bateria.','As notas são palhetas, como na guitarra.'][S.inst]}</p><canvas></canvas><p>Nota com rastro: segure o dedo até o rastro acabar.</p><canvas></canvas><p>Acerte todas as notas claras do trecho para ganhar energia. Com metade do anel, ${TX.ligar}.</p></div><p>Na tela Músicas você escolhe tocar guitarra, baixo${GOSPEL?', bateria ou gaita':' ou bateria'}. Se errar, a nota soa desafinada e você perde pontos.</p><p>Aumente o volume e tire o celular do silencioso. Com fone sem fio, use Acertar o tempo, em Opções.</p><button class="forte" id="c1">${depois?'Começar':'Entendi'}</button>`);
+ $('cartao').querySelectorAll('canvas').forEach((c,i)=>{c.width=c.height=156;const x=c.getContext('2d');if(i===1){x.fillStyle=corN(S.inst,2);x.fillRect(64,0,28,80)}x.drawImage(moeda([0,2,1][i],i===2?2:0,pista(S.inst)),0,i===1?28:6,156,i===1?128:150)});
  $('c1').onclick=()=>{S.viuComo=1;salva();fecha();depois&&depois()}}
 const SETA='<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
 /* as janelas de Opções voltam para cá */
@@ -2896,6 +2903,8 @@ function calibra(){
 
 if(S.run&&!recupera(S.run)){S.run=null;salva()}
 mede();menu();requestAnimationFrame(quadro);
+/* toque na abertura: libera o som, mostra o menu e a música dos menus começa */
+{const a=$('abre'),sai=()=>{if(a.hidden)return;a.hidden=true;som();setTimeout(menuSom,30)};a.classList.add('ja');a.firstChild.textContent='Toque para começar';a.onclick=sai;addEventListener('keydown',e=>{if(!a.hidden&&['Enter','Space'].includes(e.code)){e.preventDefault();sai()}})}
 if(document.fonts)Promise.all([document.fonts.load('400 30px Shrikhand'),document.fonts.load('600 16px Barlow')]).catch(()=>{});
 </script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
