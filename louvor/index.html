@@ -2200,11 +2200,9 @@ const corN=(ii,f)=>COR[f];
 function palheta(c,r){c.beginPath();c.moveTo(-r,-r*.52);c.bezierCurveTo(-r*.75,-r*.95,r*.75,-r*.95,r,-r*.52);c.bezierCurveTo(r*1.08,-.05*r,r*.36,r*.86,0,r*.86);c.bezierCurveTo(-r*.36,r*.86,-r*1.08,-.05*r,-r,-r*.52);c.closePath()}
 /* molde da nota: palheta na guitarra, bloco no baixo. Bateria e gaita usam pecaBat e botaoG */
 function molde(c,r,ii){if(ii===1){rr(c,-r,-r*.66,r*2,r*1.24,r*.34)}else palheta(c,r)}
-/* botão da gaita: aro de metal e botão abaulado na cor da faixa. tipo como em pecaBat */
-function botaoG(c,r,cor,tipo){const el=(x,y,a,b)=>{c.beginPath();c.ellipse(x*r,y*r,r*a,r*b,0,0,7)};if(tipo===4){el(0,0,.98,.9);c.fillStyle='#17121cd8';c.fill();c.strokeStyle=cor;c.lineWidth=r*.08;c.stroke();el(0,0,.64,.58);c.strokeStyle=cor+'80';c.lineWidth=r*.05;c.stroke();return}
- const ouro=tipo===2;el(0,.13,1,.92);c.fillStyle='#1a1018';c.fill();el(0,0,1,.92);c.fillStyle=ouro?grad(c,-r,-r,r,r,'#fff6d6','#ffc93c','#b97a12','#ffe08a'):grad(c,-r,-r,r,r,'#ffffff','#aeb4c0','#6d7280','#e9edf2');c.fill();c.strokeStyle='#1a1018';c.lineWidth=r*.05;c.stroke();
- const g=c.createRadialGradient(-r*.24,-r*.3,r*.05,0,0,r*.82);g.addColorStop(0,mixa(cor,'#ffffff',.7));g.addColorStop(.4,cor);g.addColorStop(1,mixa(cor,'#12060c',.38));el(0,0,.77,.7);c.fillStyle=g;c.fill();c.strokeStyle=mixa(cor,'#12060c',.6);c.lineWidth=r*.05;c.stroke();
- el(0,.02,.42,.37);c.strokeStyle='#ffffff8c';c.lineWidth=r*.055;c.stroke();c.save();c.translate(-r*.26,-r*.4);c.rotate(-.32);c.beginPath();c.ellipse(0,0,r*.27,r*.1,0,0,7);c.fillStyle='#ffffffb0';c.fill();c.restore()}
+/* nota da gaita: redonda e simples, no mesmo estilo da palheta (cor da faixa, friso claro e uma bolinha). tipo como em pecaBat */
+function botaoG(c,r,cor,tipo){const el=(y,a)=>{c.beginPath();c.ellipse(0,y*r,r*a,r*a*.94,0,0,7)};if(tipo===4){el(0,.84);c.fillStyle='#17121cd8';c.fill();c.strokeStyle=cor;c.lineWidth=r*.085;c.stroke();return}
+ const es=tipo===2?'#b97a12':mixa(cor,'#12060c',.5);el(.12,.86);c.fillStyle=es;c.fill();el(0,.86);c.fillStyle=grad(c,0,-r,0,r,mixa(cor,'#ffffff',.35),cor,cor);c.fill();el(-.01,.64);c.strokeStyle=tipo===2?'#d99a1c':'#ffffffd0';c.lineWidth=r*.07;c.stroke();el(-.01,.2);c.fillStyle=es;c.fill()}
 /* qual peça cada faixa toca: 0 bumbo, 1 caixa, 2 chimbal, 3 tom, 4 prato. A mesma divisão de batidas() */
 const PECB={3:[0,1,4],4:[0,1,3,4],5:[0,1,2,3,4]};
 /* peça da bateria vista de cima, simples: casco, aro e pele, ou disco de bronze. tipo: 0 nota, 2 nota clara, 3 do rival, 4 alvo parado, 5 alvo apertado */
@@ -2240,12 +2238,10 @@ function fazBraco(L,ii){
   for(const a of[0,1]){c.fillStyle='#f1e6cf';tira(c,a-.005,a+.005,G.fe,sb);c.fill()}
 }else{/* bateria e gaita: painel escuro e liso, com um toque da cor do instrumento */
   const K=mixa(CORES[v.cor]||'#ad2329','#16131b',.93);trap(c,0,L,G.fe,sb,L);c.fillStyle=lon([mixa(K,'#ffffff',.1),K,mixa(K,'#000000',.3)]);c.fill();
-  for(let f=1;f<L;f++){c.fillStyle='#ffffff1f';tira(c,f/L-.0018,f/L+.0018,G.fe,sb);c.fill()}for(const a of[0,1]){c.fillStyle=ii===3?CORES[v.cor]||'#ad2329':'#e9e2d6';const w=ii===3?.011:.005;tira(c,a-w,a+w,G.fe,sb);c.fill()}}
+  for(let f=1;f<L;f++){c.fillStyle='#ffffff1f';tira(c,f/L-.0018,f/L+.0018,G.fe,sb);c.fill()}for(const a of[0,1]){c.fillStyle='#e9e2d6';tira(c,a-.005,a+.005,G.fe,sb);c.fill()}}
  return o}
 /* corda vibrando: borrão claro em volta da corda, mais largo no baixo */
 function vibra(f,L,v,ii,T){const x=(f+.5)/L,am=(ii?.026:.014)*v,n=ii?2:3,N=ii?14:18,p=[];X.save();X.globalCompositeOperation='lighter';X.fillStyle=ii?'#ffe9c8':'#ffffff';for(const[k,al]of[[1,.2],[.5,.32]]){X.globalAlpha=al*Math.min(1,v*2);X.beginPath();for(const l of[1,-1])for(let i=0;i<=N;i++){const u=l>0?i/N:1-i/N,q=G.fe+(1-G.fe)*u,d=l*(am*k*Math.abs(Math.sin(u*Math.PI*n))*(.8+.2*Math.sin(T*50+f))+.004);X.lineTo(G.cx+(x+d-.5)*G.larg*q,yps(q))}X.fill()}X.restore()}
-/* nota comprida da gaita: um fole que desce atrás do botão, com as dobras presas à nota */
-function foleNota(f,L,z0,a,b,cl,es){const P=.05,w=[.15/L,.21/L],X0=(k,q)=>G.cx+((f+.5)/L+k-.5)*G.larg*q;for(let k=Math.floor((b-z0)/P);k>=0;k--){const u=z0+k*P,v=u+P,p=Math.max(a,u),q=Math.min(b,v);if(q<=p)continue;const wd=z=>{const m=(z-u)/P;return k%2?w[1]+(w[0]-w[1])*m:w[0]+(w[1]-w[0])*m},e0=esc(p),e1=esc(q),A=wd(p),B=wd(q);X.fillStyle=k%2?es:cl;X.beginPath();X.moveTo(X0(-A,e0),yps(e0)+.6);X.lineTo(X0(A,e0),yps(e0)+.6);X.lineTo(X0(B,e1),yps(e1));X.lineTo(X0(-B,e1),yps(e1));X.fill()}}
 /* baqueta que desce na peça tocada */
 function baquetaP(f,L,RA,v){if(v<=0)return;const l=f<L/2?1:-1,x=xis(f,1,L)+l*RA*.12,y=G.hit-RA*.12,g=RA*2.5,a=l*(1-v)*.55;X.save();X.globalAlpha=Math.min(1,v*2.500);X.translate(x+l*g*.55,y+g*.84);X.rotate(a);X.lineCap='round';for(const[w,c]of[[.26,'#10203f'],[.17,'#e3b678']]){X.strokeStyle=c;X.lineWidth=RA*w;X.beginPath();X.moveTo(0,0);X.lineTo(-l*g*.55,-g*.84);X.stroke()}X.strokeStyle='#fff1d6';X.lineWidth=RA*.05;X.beginPath();X.moveTo(-RA*.04,0);X.lineTo(-l*g*.5-RA*.04,-g*.76);X.stroke();X.fillStyle='#f3d3a0';X.strokeStyle='#10203f';X.lineWidth=RA*.05;X.beginPath();X.ellipse(-l*g*.55,-g*.84,RA*.13,RA*.17,l*-.57,0,7);X.fill();X.stroke();X.restore()}
 
@@ -2546,7 +2542,7 @@ function desenha(agora){
  for(let i=i1-1;i>=s.i0;i--){const n=s.notas[i];if(n.e===1)continue;const z=(n.t-t)/cheg;if(n.e===2&&z<-.2&&!(n.d&&n.t+n.d>t-.2))continue;
   const x0=n.e===3?0:z;
   if(n.e===3&&ii<2)FX.vib[n.f]=Math.max(FX.vib[n.f],.75);
-  if(n.d){const a=Math.max(-.05,x0),b=Math.min(1,(n.t+n.d-t)/cheg);if(b>a&&ii===3){const c0=n.e===2?'#8a7a80':n.e===3?mixa(CF[n.f],'#ffffff',.45):CF[n.f];foleNota(n.f,L,z,a,b,c0,mixa(c0,'#12060c',.38))}else if(b>a){const e0=esc(a),e1=esc(b),w0=lw*(ii===1?.18:.13);X.beginPath();X.moveTo(xis(n.f,e0,L)-w0*e0,yps(e0));X.lineTo(xis(n.f,e0,L)+w0*e0,yps(e0));X.lineTo(xis(n.f,e1,L)+w0*e1,yps(e1));X.lineTo(xis(n.f,e1,L)-w0*e1,yps(e1));X.closePath();X.fillStyle=n.e===2?'#8a7a80':n.e===3?mixa(CF[n.f],'#ffffff',.6):CF[n.f];X.fill()}}
+  if(n.d){const a=Math.max(-.05,x0),b=Math.min(1,(n.t+n.d-t)/cheg);if(b>a){const e0=esc(a),e1=esc(b),w0=lw*(ii===1?.18:.13);X.beginPath();X.moveTo(xis(n.f,e0,L)-w0*e0,yps(e0));X.lineTo(xis(n.f,e0,L)+w0*e0,yps(e0));X.lineTo(xis(n.f,e1,L)+w0*e1,yps(e1));X.lineTo(xis(n.f,e1,L)-w0*e1,yps(e1));X.closePath();X.fillStyle=n.e===2?'#8a7a80':n.e===3?mixa(CF[n.f],'#ffffff',.6):CF[n.f];X.fill()}}
   if(n.e===3){if(mov){const e1=esc(Math.min(1,(n.t+n.d-t)/cheg)),R=sorte(7+n.f+Math.floor(T*20)),p=[];for(let k=0;k<=5;k++){const ee=1+(e1-1)*k/5;p.push([xis(n.f,ee,L)+(k&&k<5?(R()-.5)*lw*.3*ee:0),yps(ee)])}
     X.save();X.globalCompositeOperation='lighter';riscaRaio(X,p,.9,2,CF[n.f]);brilha(X,xis(n.f,1,L),G.hit,RA*(1.7+Math.sin(T*30)*.2),CF[n.f],.7);X.restore();if(Math.random()<.6)faisca(n.f,L,1)}continue}
   if(z<-.24)continue;const e=esc(Math.max(-.2,z)),r=RA*e*2.6*1.06,nx=xis(n.f,e,L),ny=yps(e),es=n.fr>=0;
@@ -2782,7 +2778,7 @@ addEventListener('keydown',e=>{if(e.code==='Escape'&&!show&&tela&&$('fundo').hid
 $('bTocar').onclick=()=>{som();if(!S.viuComo){como(()=>comeca(S.mus,S.dif));return}comeca(S.mus,S.dif)};
 $('bVolta').onclick=()=>{som();const r=recupera(S.run);if(!r){S.run=null;salva();menu();return}show=r;const t=r.t;prepara();show.t=t;toca(t)};
 function como(depois){
- cartao(`<h2>Como jogar</h2><div class="como"><canvas></canvas><p>Toque na faixa quando a nota chegar no alvo. ${['As notas são palhetas no braço da guitarra.','As notas são blocos nas cordas grossas do baixo.','Cada faixa é uma peça da bateria.','As notas são os botões da gaita.'][S.inst]}</p><canvas></canvas><p>${S.inst===3?'Botão com fole: segure o dedo até o fole acabar.':'Nota com rastro: segure o dedo até o rastro acabar.'}</p><canvas></canvas><p>Acerte todas as notas claras do trecho para ganhar energia. Com metade do anel, ${TX.ligar}.</p></div><p>Na tela Músicas você escolhe tocar guitarra, baixo${GOSPEL?', bateria ou gaita':' ou bateria'}. Se errar, a nota soa desafinada e você perde pontos.</p><p>Aumente o volume e tire o celular do silencioso. Com fone sem fio, use Acertar o tempo, em Opções.</p><button class="forte" id="c1">${depois?'Começar':'Entendi'}</button>`);
+ cartao(`<h2>Como jogar</h2><div class="como"><canvas></canvas><p>Toque na faixa quando a nota chegar no alvo. ${['As notas são palhetas no braço da guitarra.','As notas são blocos nas cordas grossas do baixo.','Cada faixa é uma peça da bateria.','As notas são redondas, uma cor para cada faixa.'][S.inst]}</p><canvas></canvas><p>Nota com rastro: segure o dedo até o rastro acabar.</p><canvas></canvas><p>Acerte todas as notas claras do trecho para ganhar energia. Com metade do anel, ${TX.ligar}.</p></div><p>Na tela Músicas você escolhe tocar guitarra, baixo${GOSPEL?', bateria ou gaita':' ou bateria'}. Se errar, a nota soa desafinada e você perde pontos.</p><p>Aumente o volume e tire o celular do silencioso. Com fone sem fio, use Acertar o tempo, em Opções.</p><button class="forte" id="c1">${depois?'Começar':'Entendi'}</button>`);
  $('cartao').querySelectorAll('canvas').forEach((c,i)=>{c.width=c.height=156;const x=c.getContext('2d');if(i===1){x.fillStyle=corN(S.inst,2);x.fillRect(64,0,28,80)}x.drawImage(moeda([0,2,1][i],i===2?2:0,S.inst),0,i===1?28:6,156,i===1?128:150)});
  $('c1').onclick=()=>{S.viuComo=1;salva();fecha();depois&&depois()}}
 const SETA='<svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>';
