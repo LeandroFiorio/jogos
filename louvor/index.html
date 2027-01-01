@@ -2247,9 +2247,10 @@ function vibra(f,L,v,ii,T){const x=(f+.5)/L,am=(ii?.026:.014)*v,n=ii?2:3,N=ii?14
 /* fole nas duas laterais da pista: abre e fecha com a música. Só duas cores, sem contorno */
 function foleLado(L,ab,cor){const N=G.dei?8:11,es=mixa(cor,'#14080e',.6),cl=mixa(cor,'#14080e',.3),X0=(x,q)=>G.cx+(x-.5)*G.larg*q,po=i=>G.fe+(1.24-G.fe)*Math.pow(i/N,1.15+.3*ab);
  for(const l of[0,1]){const d=l?1:-1,w=.045,z=.066;for(let i=0;i<N;i++){const a=po(i),b=po(i+1),m=(a+b)/2;for(const[p,q,u,v,k]of[[a,m,w,z,es],[m,b,z,w,cl]]){X.fillStyle=k;X.beginPath();X.moveTo(X0(l,p),yps(p));X.lineTo(X0(l+d*u,p),yps(p));X.lineTo(X0(l+d*v,q),yps(q));X.lineTo(X0(l,q),yps(q));X.fill()}}}}
-/* nota da gaita: barra lisa do comprimento da nota. e0 é a ponta de baixo, que encosta na tecla na hora de tocar */
-function barraG(f,L,e0,e1,cor,al){const w=.31/L,X0=(k,q)=>G.cx+((f+.5)/L+k-.5)*G.larg*q,b=5*e0,cam=d=>{X.beginPath();X.moveTo(X0(-w,e0),yps(e0)-b+d);X.lineTo(X0(w,e0),yps(e0)-b+d);X.lineTo(X0(w,e1),Math.min(yps(e0)-b,yps(e1)+b)+d);X.lineTo(X0(-w,e1),Math.min(yps(e0)-b,yps(e1)+b)+d);X.closePath();X.fill();X.stroke()};
- X.save();X.globalAlpha=al;X.lineJoin='round';X.lineWidth=b*2;X.fillStyle=X.strokeStyle=mixa(cor,'#12060c',.45);cam(3*e0);X.fillStyle=X.strokeStyle=cor;cam(0);X.restore()}
+/* nota da gaita: barra fina de pontas redondas, do comprimento da nota, com degradê suave e um fio de brilho. e0 é a ponta de baixo, que encosta na tecla na hora de tocar */
+function barraG(f,L,e0,e1,cor,al){const lar=G.larg/L,R=.165*lar,X0=q=>xis(f,q,L),y0=yps(e0),y1=Math.min(yps(e1),y0-R*e0*1.1),ea=(y1-G.hy)/(G.hit-G.hy),r0=R*e0,r1=R*ea,x0=X0(e0),x1=X0(ea),cam=(k,d)=>{const a=r0*k,b=r1*k,ya=y0-r0*.5+d,yb=y1+r1*.5+d;X.beginPath();X.moveTo(x0-a,ya);X.lineTo(x1-b,yb);X.ellipse(x1,yb,b,b*.62,0,Math.PI,0);X.lineTo(x0+a,ya);X.ellipse(x0,ya,a,a*.62,0,0,Math.PI);X.closePath()};
+ X.save();X.globalAlpha=al;cam(1,r0*.3);X.fillStyle=mixa(cor,'#12060c',.55);X.fill();cam(1,0);X.fillStyle=grad(X,0,y1,0,y0,mixa(cor,'#ffffff',.3),cor,mixa(cor,'#12060c',.08));X.fill();
+ X.lineCap='round';X.strokeStyle='#ffffff';X.globalAlpha=al*.7;X.beginPath();X.moveTo(x0-r0*.42,y0-r0*.62);X.lineTo(x1-r1*.42,y1+r1*.62);X.lineWidth=Math.max(.8,r0*.17);X.stroke();X.restore()}
 /* teclado da gaita: uma tecla branca por faixa, que afunda e toma a cor da nota. As pretas são só enfeite, na ordem de dó a sol: o toque nelas vale a branca vizinha (faixaEm) */
 /* quanto o teclado abre para baixo. O desenho e o toque usam a mesma conta */
 const abreG=y=>1+.11*Math.max(0,y-G.hit)/G.tec;
@@ -2558,7 +2559,7 @@ function desenha(agora){
  const tre=mal==='treme'&&mov?Math.sin(T*21)*.2*lw:0;if(tre){X.save();X.translate(tre,Math.sin(T*31)*4)}
  for(let i=i1-1;i>=s.i0;i--){const n=s.notas[i];if(n.e===1)continue;const z=(n.t-t)/cheg;if(n.e===2&&z<-.2&&!(n.d&&n.t+n.d>t-.2))continue;
   const x0=n.e===3?0:z;
-  if(ii===3){/* a barra para na tecla e vai sendo engolida por ela */const a=n.e===2?Math.max(-.2,z):Math.max(-.04,x0),b=Math.min(1,z+Math.max(n.d||0,.075*cheg)/cheg);if(b<=a)continue;const es=n.fr>=0&&n.e===0,e0=esc(a),e1=esc(b);if(es&&a<.95){X.globalCompositeOperation='lighter';brilha(X,xis(n.f,e0,L),yps(e0),lw*.6*e0,'#fff3b0',.6*Math.min(1,(1-a)*3));X.globalCompositeOperation='source-over'}
+  if(ii===3){/* a barra para na tecla e vai sendo engolida por ela */const a=n.e===2?Math.max(-.2,z):Math.max(-.04,x0),b=Math.min(1,z+Math.max(n.d||0,.085*cheg)/cheg);if(b<=a)continue;const es=n.fr>=0&&n.e===0,e0=esc(a),e1=esc(b);if(es&&a<.95){X.globalCompositeOperation='lighter';brilha(X,xis(n.f,e0,L),yps(e0),lw*.6*e0,'#fff3b0',.6*Math.min(1,(1-a)*3));X.globalCompositeOperation='source-over'}
    barraG(n.f,L,e0,e1,n.e===2?'#7d737c':n.e===3?mixa(CF[n.f],'#ffffff',.35):es?'#ffe9a6':CF[n.f],(n.e===2?.4:1)*Math.min(1,(1-a)*7));if(n.e===3){X.globalCompositeOperation='lighter';brilha(X,xis(n.f,1,L),G.hit,lw*(.7+(mov?Math.sin(T*30)*.06:0)),CF[n.f],.7);X.globalCompositeOperation='source-over';FX.ap[n.f]=1;if(mov&&Math.random()<.5)faisca(n.f,L,1)}continue}
   if(n.e===3&&ii<2)FX.vib[n.f]=Math.max(FX.vib[n.f],.75);
   if(n.d){const a=Math.max(-.05,x0),b=Math.min(1,(n.t+n.d-t)/cheg);if(b>a){const e0=esc(a),e1=esc(b),w0=lw*(ii===1?.18:.13);X.beginPath();X.moveTo(xis(n.f,e0,L)-w0*e0,yps(e0));X.lineTo(xis(n.f,e0,L)+w0*e0,yps(e0));X.lineTo(xis(n.f,e1,L)+w0*e1,yps(e1));X.lineTo(xis(n.f,e1,L)-w0*e1,yps(e1));X.closePath();X.fillStyle=n.e===2?'#8a7a80':n.e===3?mixa(CF[n.f],'#ffffff',.6):CF[n.f];X.fill()}}
